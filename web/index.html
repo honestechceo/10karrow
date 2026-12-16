@@ -278,7 +278,7 @@ function pick(x,y,exact){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0
 
 /* ---------- hearts and hints: iPhone app only. The website has no video ads, so it has no limits (add #hearts to its address to try them) ----------
    Every number is here. A live update can change them without App Store review. */
-const RULES={word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,fuse:30,fuseMax:5};
+const RULES={word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,fuse:{word:30,tower:50},fuseMax:5};
 const LIMITS=APP||location.hash=='#hearts',rule=()=>T.word?RULES.word:RULES.tower;
 let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
 // app/ads.js provides window.ArrowAds once the ad account exists: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
@@ -348,14 +348,15 @@ const SCALE=[0,2,4,7,9];
 // takes an arrow out of the puzzle; the drawing catches up by itself
 function take(a,wait=0){a.alive=false;left--;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1;
  if(T.word){const l=T.L[a.l];if(!--l.left){pops.push({l,t0:performance.now()+(260+wait)});[0,4,7,12].forEach((n,k)=>setTimeout(()=>tone(523*2**(n/12),523*2**(n/12),240,'triangle',.13),(260+wait)+k*70))}}}
-/* ---------- fuses: RULES.fuse arrows in a row with no mistake earns one. Light it on a stuck arrow and it blows up everything in its way ---------- */
-let fuses=0,run=0,arm=false,target=null,route=[],sayTo=0,sayT=0;
-const readFuse=()=>{try{const f=JSON.parse(store.get('arrows:fuse'));fuses=clamp(f.n|0,0,RULES.fuseMax);run=clamp(f.p|0,0,RULES.fuse-1)}catch(e){fuses=run=0}};
-const keepFuse=()=>{store.set('arrows:fuse',JSON.stringify({n:fuses,p:run}));fuseHud()};
-function fuseHud(){const b=$('fuse');b.classList.toggle('has',fuses>0);b.classList.toggle('arm',arm);$('fb').hidden=!fuses;$('fb').textContent=fuses;$('fl').textContent=arm?(target?'Light it':'Cancel'):'Fuse';$('fp').style.width=(fuses>=RULES.fuseMax?100:100*run/RULES.fuse)+'%'}
+/* ---------- fuses: need() arrows in a row with no mistake earns one; words and towers keep separate streaks. Light it on a stuck arrow and it blows up everything in its way ---------- */
+const mode=()=>T.word?'word':'tower',need=()=>RULES.fuse[mode()];
+let fuses=0,runs={word:0,tower:0},arm=false,target=null,route=[],sayTo=0,sayT=0;
+const readFuse=()=>{try{const f=JSON.parse(store.get('arrows:fuse'));fuses=clamp(f.n|0,0,RULES.fuseMax);runs={word:clamp(f.p|0,0,RULES.fuse.word-1),tower:clamp((f.t??f.p)|0,0,RULES.fuse.tower-1)}}catch(e){fuses=0;runs={word:0,tower:0}}};
+const keepFuse=()=>{store.set('arrows:fuse',JSON.stringify({n:fuses,p:runs.word,t:runs.tower}));fuseHud()};
+function fuseHud(){const b=$('fuse');b.classList.toggle('has',fuses>0);b.classList.toggle('arm',arm);$('fb').hidden=!fuses;$('fb').textContent=fuses;$('fl').textContent=arm?(target?'Light it':'Cancel'):'Fuse';$('fp').style.width=(fuses>=RULES.fuseMax?100:100*runs[mode()]/need())+'%'}
 function say(x,ms=3600){const t=$('tip');t.textContent=x;t.hidden=false;t.style.opacity=1;sayTo=performance.now()+ms;clearTimeout(sayT);sayT=setTimeout(()=>t.style.opacity=0,ms)}
-function cleanRun(){if(fuses>=RULES.fuseMax)return;if(++run>=RULES.fuse){run=0;fuses++;$('fuse').classList.remove('won');void $('fuse').offsetWidth;$('fuse').classList.add('won');
-  setTimeout(()=>{say(store.get('arrows:fused')?`${RULES.fuse} in a row! You earned a fuse.`:`${RULES.fuse} in a row! You earned a fuse. Tap Fuse, then pick a stuck arrow to blast its way out.`,5200);[0,7,12,16].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},60)}keepFuse()}
+function cleanRun(){if(fuses>=RULES.fuseMax)return;if(++runs[mode()]>=need()){runs[mode()]=0;const k=need();fuses++;$('fuse').classList.remove('won');void $('fuse').offsetWidth;$('fuse').classList.add('won');
+  setTimeout(()=>{say(store.get('arrows:fused')?`${k} in a row! You earned a fuse.`:`${k} in a row! You earned a fuse. Tap Fuse, then pick a stuck arrow to blast its way out.`,5200);[0,7,12,16].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},60)}keepFuse()}
 const base=a=>a.red?2:1;
 function unmark(){for(const a of target?[target,...route]:[])if(a.alive){a.col=a==hinted?3:base(a);paint(a,true)}target=null;route=[]}
 function disarm(){unmark();arm=false;fuseHud()}
@@ -374,7 +375,7 @@ function light(){const a=target,hits=blockers(a),burn=calm?150:650,t0=performanc
  if(!left)finish();save();if(!left)winT=setTimeout(won,burn+last+1500)}
 function tapFuse(){if(!left||!$('sheet').hidden)return;if(arm){if(target)light();else{disarm();sayTo=0;$('tip').style.opacity=0}return}
  if(LIMITS&&hearts<=0&&!waited())return outOfHearts();
- if(!fuses)return say(`Free ${RULES.fuse} arrows in a row with no mistakes to earn a fuse. ${run} so far.`);
+ if(!fuses)return say(`Free ${need()} arrows in a row with no mistakes to earn a fuse. ${runs[mode()]} so far.`);
  arm=true;fuseHud();say('Pick a stuck arrow. It will blow up everything in its way.',60000)}
 function noise(ms,vol,hz){if(!sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!='running')ac.resume();const n=ac.sampleRate*ms/1e3|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;
  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type=hz>2e3?'highpass':'lowpass';f.frequency.value=hz;g.gain.value=vol;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
@@ -391,7 +392,7 @@ function shoot(a){
   if(performance.now()>sayTo)$('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
   if(!left){finish();save();winT=setTimeout(won,T.word?1500:1100)}
  }else{
-  a.red=true;a.col=2;miss++;streak=0;run=0;keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
+  a.red=true;a.col=2;miss++;streak=0;runs[mode()]=0;keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
   const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(150,70,240,'sawtooth',.12);
   buzz('bad');if(LIMITS){hearts--;if(hearts<=0&&!T.word)waitTo=Date.now()+RULES.tower.waitMin*6e4}hud();later();
   if(LIMITS&&hearts<=0){save();setTimeout(()=>{if(hearts<=0&&$('levels').hidden)outOfHearts()},650)}}
@@ -535,6 +536,6 @@ boot();
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RULES,get fuses(){return fuses},get run(){return run},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>

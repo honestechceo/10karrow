@@ -24,7 +24,7 @@ Only in the iPhone app, because the website has no video ads. Try them in a brow
 
 ## Fuses and candy canes
 
-30 arrows in a row with no mistake earns a fuse (`RULES.fuse`, up to 5 held). Light it on a stuck arrow and it blows up everything in its path. The candy cane look turns on by itself from December 1 to January 6, with a switch on the Levels screen; `#candy` previews it any time of year.
+30 arrows in a row with no mistake on a word level, or 50 on a tower, earns a fuse (`RULES.fuse`, up to 5 held). Light it on a stuck arrow and it blows up everything in its path. The candy cane look turns on by itself from December 1 to January 6, with a switch on the Levels screen; `#candy` previews it any time of year.
 
 ## Live updates
 
