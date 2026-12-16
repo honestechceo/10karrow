@@ -2,7 +2,22 @@
   "appId": "com.honestech.tenthousandarrows",
   "appName": "10,000 Arrows",
   "webDir": "www",
-  "server": { "iosScheme": "capacitor" },
+  "server": {
+    "iosScheme": "capacitor"
+  },
   "backgroundColor": "#000000",
-  "ios": { "backgroundColor": "#000000", "scrollEnabled": false }
+  "ios": {
+    "backgroundColor": "#000000",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "resetWhenUpdate": true,
+      "autoDeletePrevious": true,
+      "autoDeleteFailed": true,
+      "statsUrl": "",
+      "appReadyTimeout": 15000
+    }
+  }
 }

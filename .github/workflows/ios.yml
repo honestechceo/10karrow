@@ -11,10 +11,10 @@
 name: iPhone app
 on:
   pull_request:
-    paths: ["web/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
+    paths: ["web/**", "app/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
   push:
     branches: [main]
-    paths: ["web/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
+    paths: ["web/**", "app/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
   workflow_dispatch:
     inputs:
       upload:
@@ -48,6 +48,7 @@ jobs:
       - name: Game files (www/)
         run: |
           node scripts/prepare-web.mjs
+          node scripts/live-version.mjs
           ls www
       - name: Make the Xcode project
         run: |

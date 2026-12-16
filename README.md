@@ -1,9 +1,9 @@
 # 10,000 Arrows
 
-60 word levels holding exactly 10,000 arrows. Each level is a word in block letters packed with arrows; a cleared letter lights up. Plus giant towers of 100, 1,000 and 10,000 arrows.
+1,436 word levels in 75 packs. Each level is a word in block letters packed with arrows; a cleared letter lights up. Plus giant towers of 100, 1,000 and 10,000 arrows.
 
 - `web/index.html` is the game and `web/levels.js` holds the levels. Open `web/index.html` in a browser to play.
-- To change the words, edit the list in `scripts/make_masks.py`, then run it and `scripts/make_levels.py`. Every layout is checked to be beatable.
+- To add levels, add packs at the END of `scripts/words.txt` and run `scripts/make_levels.py`. Released levels keep their layout, and every new one is checked to be beatable.
 - Every push to `main` that changes the game builds the iPhone app and uploads it to TestFlight (`.github/workflows/ios.yml`).
 - Raise `APP_VERSION` in that file for a new App Store version. Build numbers go up on their own.
 
@@ -17,3 +17,11 @@
 iPhone only, portrait, works offline. No ads, accounts or tracking.
 
 Headline font: Archivo Black, SIL Open Font License.
+
+## Live updates
+
+Every push to `main` that changes `web/` or `app/` also publishes a live update. The iPhone app downloads it in the background and switches the next time the game restarts, with no App Store review. A broken update rolls back by itself.
+
+Changes to plugins (`package.json`), `capacitor.config.json`, anything in `ci/`, or `APP_VERSION` need a new App Store build; older builds ignore live updates made after that. Big new features should still go through App Review.
+
+Never change the layout code (`build`, `buildWord`, `carve`, `rng`, `SIZES`) or the seeds in `web/levels.js` for released levels: saved games rebuild from them.
