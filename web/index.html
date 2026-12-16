@@ -82,7 +82,8 @@ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t
 const DX=[1,-1,0,0],DY=[0,0,1,-1];
 
 /* ---------- tower: every face is a grid; arrows are carved in a solvable order ---------- */
-function build(N,seed){
+// wrap: arrows may bend around the edges onto the next side. Games saved before that (no v in the save) rebuild without it, so never change either path
+function build(N,seed,wrap){
  const {w,h}=SIZES[N],r=rng(seed),F=[],W=1.5*w;
  const face=(o,u,v,n,gw,gh,open,mask)=>F.push({o,u,v,n,gw,gh,open,mask,g:new Int32Array(gw*gh).fill(-1)});
  for(const [a,b] of [[[1,0,0],[0,0,1]],[[0,0,1],[-1,0,0]],[[-1,0,0],[0,0,-1]],[[0,0,-1],[1,0,0]]]){
@@ -93,17 +94,55 @@ function build(N,seed){
  const plus=(i,j)=>(i>=w&&i<2*w)||(j>=w&&j<2*w);
  face([-W,h,-W],[1,0,0],[0,0,1],[0,1,0],3*w,3*w,[1,1,1,1],plus);
  face([-W,0,-W],[1,0,0],[0,0,1],[0,-1,0],3*w,3*w,[1,1,1,1],plus);
- let A=[];F.forEach((f,fi)=>carve(f,fi,A,r));
- const made=A.length;if(made<N)return build(N,seed+1);
+ let A=[];if(wrap)weave(F,A,r,16);else F.forEach((f,fi)=>carve(f,fi,A,r));
+ const made=A.length;if(made<N)return build(N,seed+1,wrap);
  // dropping an arrow never makes the rest unsolvable, so trim the shortest to land on N exactly
  if(made>N){const ord=A.map((a,i)=>[a.p.length+r()*.9,i]).sort((a,b)=>a[0]-b[0]),cut=new Set(ord.slice(0,made-N).map(x=>x[1]));A=A.filter((a,i)=>!cut.has(i))}
- number(A,F);return{N,seed,w,h,F,A,made,key:String(N)};
+ number(A,F);return{N,seed,w,h,F,A,made,key:String(N),v:wrap?1:0};
 }
+// a.p: the cells from tail to head, each [x, y, side]. a.tr: the same as lines to draw, one piece per side. a.q: the piece with the head
+const side=(a,c)=>c[2]??a.f;
 function number(A,F){
- A.forEach((a,id)=>{const g=F[a.f];a.id=id;a.alive=true;a.col=1;for(const [i,j] of a.p)g.g[j*g.gw+i]=id;
-  const q=[];a.p.forEach((c,k)=>{const b=a.p[k-1],n=a.p[k+1];if(!b||!n||(n[0]-c[0]!=c[0]-b[0])||(n[1]-c[1]!=c[1]-b[1]))q.push([c[0]+.5,c[1]+.5])});
-  a.q=q;a.len=a.p.length-1});
+ A.forEach((a,id)=>{a.id=id;a.alive=true;a.col=1;a.tr=[];let q=null,qf=-1;
+  a.p.forEach((c,k)=>{const f=side(a,c),b=a.p[k-1],n=a.p[k+1],g=F[f];g.g[c[1]*g.gw+c[0]]=id;const bs=b&&side(a,b)==f,ns=n&&side(a,n)==f;
+   if(f!=qf){qf=f;q=[];a.tr.push([f,q]);if(b)q.push(seam(F,f,c,side(a,b),b))}
+   const en=n&&!ns?seam(F,f,c,side(a,n),n):null,B=bs?[b[0]+.5,b[1]+.5]:b?q[0]:null,Z=ns?[n[0]+.5,n[1]+.5]:en,x=c[0]+.5,y=c[1]+.5;
+   if(!B||!Z||Math.abs((x-B[0])*(Z[1]-y)-(y-B[1])*(Z[0]-x))>1e-6)q.push([x,y]);
+   if(en)q.push(en)});
+  a.q=a.tr[a.tr.length-1][1];a.len=a.p.length-1});
 }
+// the middle of the edge that a cell shares with a cell on another side
+const rim=(f,x,y,e)=>[0,1,2].map(i=>f.o[i]+f.u[i]*(x+.5+DX[e]*.5)+f.v[i]*(y+.5+DY[e]*.5));
+function seam(F,f,c,f2,c2){for(let e=0;e<4;e++){const p=rim(F[f],c[0],c[1],e);for(let k=0;k<4;k++){const q=rim(F[f2],c2[0],c2[1],k);if(Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2])<.01)return[c[0]+.5+DX[e]*.5,c[1]+.5+DY[e]*.5]}}return[c[0]+.5,c[1]+.5]}
+/* Like carve below, but over every side at once, so a body can run across an edge. Arrows are still carved in an order that solves the puzzle:
+   each head has a straight way off its own side through cells that were carved, and so leave, before it. */
+function weave(F,A,r,size){
+ const base=[];let total=0;for(const f of F){base.push(total);total+=f.gw*f.gh}
+ const full=new Uint8Array(total),fc=new Int16Array(total),nb=new Int32Array(total*4).fill(-1),own=new Int32Array(total).fill(-1),rims=new Map();let left=0,holes=0;
+ F.forEach((f,fi)=>{for(let j=0;j<f.gh;j++)for(let i=0;i<f.gw;i++){const n=base[fi]+j*f.gw+i;fc[n]=fi;if(!f.mask||f.mask(i,j)){full[n]=1;left++}}});
+ // neighbors: the next cell on the same side, or across the edge, with the direction of travel over there
+ F.forEach((f,fi)=>{for(let j=0;j<f.gh;j++)for(let i=0;i<f.gw;i++){const n=base[fi]+j*f.gw+i;if(!full[n])continue;for(let e=0;e<4;e++){const x=i+DX[e],y=j+DY[e],m=base[fi]+y*f.gw+x;
+  if(x>=0&&y>=0&&x<f.gw&&y<f.gh&&full[m])nb[n*4+e]=m<<2|e;else{const k=rim(f,i,j,e).map(v=>Math.round(v*2)).join(),o=rims.get(k);if(o===undefined)rims.set(k,n*4+e);else{nb[n*4+e]=(o>>2)<<2|(o&3)^1;nb[o]=n<<2|e^1}}}}});
+ const lines=[];F.forEach((f,fi)=>{for(let d=0;d<4;d++)if(f.open[d])for(let k=0;k<(d<2?f.gh:f.gw);k++)lines.push([fi,d,k,0])});
+ const first=L=>{const [fi,d,k]=L,f=F[fi],N=d<2?f.gw:f.gh;for(;L[3]<N;L[3]++){const z=d==0||d==2?N-1-L[3]:L[3],n=base[fi]+(d<2?k*f.gw+z:z*f.gw+k);if(full[n])return n}return-1};
+ const cell=n=>{const f=fc[n],m=n-base[f];return[m%F[f].gw,m/F[f].gw|0,f]};
+ while(left>0){
+  let done=false,skip=false,lone=-1;const st=r()*lines.length|0;
+  for(let q=0;q<lines.length;q++){
+   const L=lines[(st+q*7919)%lines.length],c=first(L);if(c<0)continue;const d=L[1],back=nb[c*4+(d^1)];
+   if(back<0||!full[back>>2]){if(lone<0)lone=c;continue}
+   if(r()<(F[L[0]].at!==undefined?.93:L[3]?.25:.8)){skip=true;continue} // few heads on the sides of letters
+   const ids=[c,back>>2];full[c]=0;full[back>>2]=0;let pd=back&3,turns=fc[c]==fc[back>>2]?0:1;const want=3+r()*r()*size|0,eager=r()<.6;
+   while(ids.length<want){const x=ids[ids.length-1];let b=-1,bs=1e9,bd=0;
+    for(let e=0;e<4;e++){const m=nb[x*4+e];if(m<0||!full[m>>2])continue;let n=0;for(let k=0;k<4;k++){const z=nb[(m>>2)*4+k];if(z>=0&&full[z>>2])n++}
+     const over=fc[m>>2]!=fc[x],v=n+r()*1.6+(e==pd?-.35:0)+(over?(turns<2&&eager?-2.2:1.2):0);if(v<bs){bs=v;b=m>>2;bd=m&3}}
+    if(b<0)break;if(fc[b]!=fc[x])turns++;ids.push(b);full[b]=0;pd=bd}
+   left-=ids.length;for(const x of ids)own[x]=A.length;A.push({f:fc[c],d,p:ids.reverse().map(cell),tail:ids[0]});done=true;break;
+  }
+  if(!done&&!skip){if(lone<0)break;full[lone]=0;left--;let k=-1;for(let e=0;e<4;e++){const m=nb[lone*4+e];if(m<0)continue;const q=own[m>>2];if(q>=0&&A[q].tail==m>>2&&(k<0||A[q].p.length<A[k].p.length))k=q}
+   if(k>=0){A[k].p.unshift(cell(lone));A[k].tail=lone;own[lone]=k}else holes++}
+ }
+ return holes}
 function carve(f,fi,A,r){
   const {gw,gh}=f,own=f.fill?new Int32Array(gw*gh).fill(-1):null,full=new Uint8Array(gw*gh);let left=0;
   for(let j=0;j<gh;j++)for(let i=0;i<gw;i++)if(!f.mask||f.mask(i,j)){full[j*gw+i]=1;left++}
@@ -135,27 +174,37 @@ function carve(f,fi,A,r){
 }
 // ---------- word levels: one face, masked to the letters, with the whole word as a single puzzle
 const LV=window.LEVELS,COUNT=LV.levels.length,nice=w=>w=='TEN/THOU/SAND'?'TEN THOUSAND':w.replace(/\//g,'');
-LV.levels=LV.levels.map(([word,H,seed,cut,n])=>({word,H,seed,cut,n}));{let i=0;LV.chapters.forEach((c,k)=>{c.from=i;for(let e=i+c[2];i<e;i++)LV.levels[i].c=k;c.to=i})}
+// levels with a wrap layout list it after the original: seed and arrow count. The original stays for games saved before it
+LV.levels=LV.levels.map(([word,H,seed,cut,n0,ws,wn])=>({word,H,seed,cut,n0,ws,wrap:ws!=null,n:ws?wn:n0}));{let i=0;LV.chapters.forEach((c,k)=>{c.from=i;for(let e=i+c[2];i<e;i++)LV.levels[i].c=k;c.to=i})}
 // the word drawn on the grid: rows centered, 2 cells between letters, 3 between rows
-function letters({word,H}){const rows=word.split('/').map(r=>[...r].map(ch=>LV.glyphs[H][ch])),ws=rows.map(r=>r.reduce((a,g)=>a+g[0]+2,-2)),gw=Math.max(...ws),gh=rows.length*(H+3)-3,on=new Uint8Array(gw*gh);
- rows.forEach((r,j)=>{let x=(gw-ws[j])>>1;for(const [w,b] of r){const raw=atob(b);for(let k=0;k<w*H;k++)if(raw.charCodeAt(k>>3)>>(k&7)&1)on[((k/w|0)+j*(H+3))*gw+x+k%w]=1;x+=w+2}});return{gw,gh,on}}
-function buildWord(i,seed,cut){
- const v=LV.levels[i],{c,word}=v,{gw,gh,on}=letters(v);seed=seed??v.seed;cut=cut??v.cut;
+function letters({word,H},gap=2,rg=3){const rows=word.split('/').map(r=>[...r].map(ch=>LV.glyphs[H][ch])),ws=rows.map(r=>r.reduce((a,g)=>a+g[0]+gap,-gap)),gw=Math.max(...ws),gh=rows.length*(H+rg)-rg,on=new Uint8Array(gw*gh);
+ rows.forEach((r,j)=>{let x=(gw-ws[j])>>1;for(const [w,b] of r){const raw=atob(b);for(let k=0;k<w*H;k++)if(raw.charCodeAt(k>>3)>>(k&7)&1)on[((k/w|0)+j*(H+rg))*gw+x+k%w]=1;x+=w+gap}});return{gw,gh,on}}
+const THICK=3;
+// the sides of the block letters, where there is room to look at them: straight runs of wall, THICK cells deep
+function walls(on,gw,gh){const F=[],has=(x,y)=>x>=0&&y>=0&&x<gw&&y<gh&&on[y*gw+x];
+ for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const up=dx!=0,A=up?gw:gh,B=up?gh:gw,ok=(p,q)=>{const x=up?p:q,y=up?q:p;if(!has(x,y))return false;for(let k=1;k<=THICK;k++)if(has(x+dx*k,y+dy*k))return false;return true};
+  for(let p=0;p<A;p++)for(let q=0;q<B;q++)if(ok(p,q)){const q0=q;while(q+1<B&&ok(p,q+1))q++;const len=q-q0+1,free=(from,step)=>{for(let z=from;z>=0&&z<B;z+=step)if(up?has(p+dx,z):has(z,p+dy))return 0;return 1};
+   const X=up?p+(dx>0?1:0):q0,Y=up?q0:p+(dy>0?1:0);
+   F.push({o:[X-gw/2,gh/2-Y,0],u:up?[0,-1,0]:[1,0,0],v:[0,0,-1],n:[dx,-dy,0],gw:len,gh:THICK,open:[free(q+1,1),free(q0-1,-1),1,0],g:new Int32Array(len*THICK).fill(-1),at:up?q0*gw+p:p*gw+q0})}}
+ return F}
+function buildWord(i,seed,cut,wrap){
+ const v=LV.levels[i],{c,word}=v;wrap=wrap??v.wrap;const {gw,gh,on}=wrap?letters(v,4,5):letters(v);seed=seed??(wrap?v.ws:v.seed);cut=cut??(wrap?0:v.cut);
  const f={o:[-gw/2,gh/2,0],u:[1,0,0],v:[0,-1,0],n:[0,0,1],gw,gh,open:[1,1,1,1],mask:(x,y)=>on[y*gw+x],g:new Int32Array(gw*gh).fill(-1),fill:20};
- let A=[];carve(f,0,A,rng(seed));const made=A.length;
+ let A=[];const F=[f];if(wrap){F.push(...walls(on,gw,gh));f.holes=weave(F,A,rng(seed),18);A=A.filter(a=>a.p.some(c=>!side(a,c)))} // only arrows that touch the front stay
+ else carve(f,0,A,rng(seed));const made=A.length;
  if(cut){const o=A.map((a,k)=>[a.p.length*1e4+k,k]).sort((a,b)=>a[0]-b[0]),x=new Set(o.slice(0,cut).map(q=>q[1]));A=A.filter((a,k)=>!x.has(k))}
- number(A,[f]);
+ number(A,F);
  // letters are the separate pieces of the mask, read left to right within each row
  const lt=new Int8Array(gw*gh).fill(-1),L=[];for(let k=0;k<on.length;k++)if(on[k]&&lt[k]<0){const q=[k],id=L.length;lt[k]=id;const l={cells:[],left:0,x0:gw,x1:0,y0:gh,y1:0,z:0};
   while(q.length){const n=q.pop(),x=n%gw,y=n/gw|0;l.cells.push(n);l.x0=Math.min(l.x0,x);l.x1=Math.max(l.x1,x+1);l.y0=Math.min(l.y0,y);l.y1=Math.max(l.y1,y+1);
    for(let e=0;e<4;e++){const X=x+DX[e],Y=y+DY[e],m=Y*gw+X;if(X>=0&&Y>=0&&X<gw&&Y<gh&&on[m]&&lt[m]<0){lt[m]=id;q.push(m)}}}L.push(l)}
- for(const a of A){const q=a.p[a.p.length-1];a.l=lt[q[1]*gw+q[0]];L[a.l].left++}
- return{N:A.length,seed,w:gw,h:gh,F:[f],A,made,holes:f.holes||0,key:'L'+(i+1),lvl:i,word:nice(word),c,on,lt,L};
+ for(const a of A){const q=a.p[a.p.length-1];a.l=lt[a.f?F[a.f].at:q[1]*gw+q[0]];L[a.l].left++}
+ return{N:A.length,seed,w:gw,h:gh,F,A,made,v:wrap?1:0,holes:f.holes||0,key:'L'+(i+1),lvl:i,word:nice(word),c,on,lt,L};
 }
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // block letters: a front, stepped sides and an outline; a cleared letter takes the chapter color
 function wordBody(body,ed){
- const {w,h,on,lt,L,F:[f]}=T,DEEP=-Math.min(5,h*.2),has=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&on[y*w+x];
+ const {w,h,on,lt,L,F:[f]}=T,DEEP=T.v?-THICK:-Math.min(5,h*.2),has=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&on[y*w+x];
  const quad=(a,b,c,d,k)=>{for(const p of [a,b,c,c,b,d])body.push(...p,k)};
  for(const l of L){const z=l.z,sh=k=>l.left?k*.16:5+k;
   for(const n of l.cells){const x=n%w,y=n/w|0;
@@ -164,6 +213,7 @@ function wordBody(body,ed){
     const A=[x+a[0],y+a[1]],B=[x+b[0],y+b[1]];quad(at(f,...A,z),at(f,...B,z),at(f,...A,DEEP),at(f,...B,DEEP),sh(k));ed.push(...at(f,...A,z+.02),4,...at(f,...B,z+.02),4)}}}
 }
 
+const clear=a=>{for(const c of a.p){const f=T.F[side(a,c)];f.g[c[1]*f.gw+c[0]]=-1}};
 // cells between an arrow's head and its first blocker; null when the way out is clear
 function gap(a){const f=T.F[a.f];let [i,j]=a.p[a.p.length-1],n=0;
  for(;;){i+=DX[a.d];j+=DY[a.d];if(i<0||j<0||i>=f.gw||j>=f.gh)return null;if(f.g[j*f.gw+i]>=0)return n;n++}}
@@ -190,29 +240,30 @@ let HW=.115;
 // holiday look: on from December 1 to January 6, with a switch on the Levels screen
 const season=()=>{const d=new Date();return d.getMonth()==11||(d.getMonth()==0&&d.getDate()<=6)};
 let candy=false;const setCandy=()=>{candy=(season()||location.hash=='#candy')&&store.get('arrows:candy')!=='0';HW=candy?.155:.115};
-function emit(out,f,q,col,s=1,l=.04){let run=0;
- const v=(x,y,d)=>{const p=at(f,x,y,l);out.push(p[0],p[1],p[2],col,d)},n=q.length,hw=HW*s;
+function emit(out,tr,col,s=1,l=.04){let run=0;const hw=HW*s;
+ tr.forEach(([fi,q],pi)=>{const f=T.F[fi],n=q.length,end=pi==tr.length-1,v=(x,y,d)=>{const p=at(f,x,y,l);out.push(p[0],p[1],p[2],col,d)};
  for(let k=0;k<n-1;k++){let [x0,y0]=q[k],[x1,y1]=q[k+1];const L=Math.hypot(x1-x0,y1-y0)||1,dx=(x1-x0)/L,dy=(y1-y0)/L;
-  const e=k==n-2?-.05:hw,a=run-hw,b=run+L+e,g=hw*1.1;x0-=dx*hw;y0-=dy*hw;x1+=dx*e;y1+=dy*e;const ox=-dy*hw,oy=dx*hw;
+  // square joints at bends; at an edge only far enough to meet the piece on the other side
+  const h=k||!pi?hw:l,e=k<n-2?hw:end?-.05:l,a=run-h,b=run+L+e,g=hw*1.1;x0-=dx*h;y0-=dy*h;x1+=dx*e;y1+=dy*e;const ox=-dy*hw,oy=dx*hw;
   v(x0+ox,y0+oy,a+g);v(x0-ox,y0-oy,a-g);v(x1+ox,y1+oy,b+g);v(x1+ox,y1+oy,b+g);v(x0-ox,y0-oy,a-g);v(x1-ox,y1-oy,b-g);run+=L;
-  if(k==n-2){const [hx,hy]=q[n-1],b=(HW>.12?.36:.31)*s;v(hx+dx*.42*s,hy+dy*.42*s,.263);v(hx-dx*.1-dy*b,hy-dy*.1+dx*b,.263);v(hx-dx*.1+dy*b,hy-dy*.1-dx*b,.263)}}
+  if(end&&k==n-2){const [hx,hy]=q[n-1],b=(HW>.12?.36:.31)*s;v(hx+dx*.42*s,hy+dy*.42*s,.263);v(hx-dx*.1-dy*b,hy-dy*.1+dx*b,.263);v(hx-dx*.1+dy*b,hy-dy*.1-dx*b,.263)}}})
 }
 // little squares: the spark on a fuse, and the pieces of an arrow that was blown up
 function bit(out,f,x,y,l,r,col,turn=0){const c=Math.cos(turn)*r,d=Math.sin(turn)*r,k=[[c,d],[-d,c],[-c,-d],[d,-c]].map(([a,b])=>at(f,x+a,y+b,l));for(const i of [0,1,2,0,2,3])out.push(...k[i],col,0)}
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
-function burst(out,f,a,t){const k=t/.62,z=1-k;a.p.forEach(([x,y],i)=>{const g=a.id*31+i*7,w=rnd(g)*TAU,v=(2+rnd(g+1)*6)*t*(1.4-k*.5);
+function burst(out,a,t){const k=t/.62,z=1-k;a.p.forEach((c,i)=>{const [x,y]=c,f=T.F[side(a,c)],g=a.id*31+i*7,w=rnd(g)*TAU,v=(2+rnd(g+1)*6)*t*(1.4-k*.5);
   bit(out,f,x+.5+Math.cos(w)*v,y+.5+Math.sin(w)*v,.1+(3+rnd(g+2)*7)*t*(1.2-k),.34*z,[3,3.7,1][i%3],w+t*9)});
- if(t<.16){const [x,y]=a.p[a.p.length>>1];bit(out,f,x+.5,y+.5,.12,(.5+t*14)*(1-t/.2),3.7,t*8);bit(out,f,x+.5,y+.5,.14,(.4+t*9)*(1-t/.2),1.6,-t*8)}}
+ if(t<.16){const c=a.p[a.p.length>>1],[x,y]=c,f=T.F[side(a,c)];bit(out,f,x+.5,y+.5,.12,(.5+t*14)*(1-t/.2),3.7,t*8);bit(out,f,x+.5,y+.5,.14,(.4+t*9)*(1-t/.2),1.6,-t*8)}}
 // holding an arrow: light it up with the path it would take. Green runs all the way out; orange stops at what is in the way
 function preview(out,a,now){const f=T.F[a.f],n=gap(a),col=n===null?4.3:3.7,[hx,hy]=a.q[a.q.length-1],far=n===null?edge(a)+9:n,flow=calm?0:now*.006%1;
- emit(out,f,a.q,col,1.18,.07);
+ emit(out,a.tr,col,1.18,.07);
  for(let i=0;i<far;i++){const d=i+.75+flow;if(d>far+.4)break;const z=n===null?clamp((far-d)/6,.25,1):1;bit(out,f,hx+DX[a.d]*d,hy+DY[a.d]*d,.09,.3*z,col)}
- if(n!==null)emit(out,f,blockers(a)[0][0].q,col,1.18,.07)}
+ if(n!==null)emit(out,blockers(a)[0][0].tr,col,1.18,.07)}
 // the stretch of the arrow's track (body + straight run out) from s to s+len
-function slide(a,s){const q=a.q.slice(),h=q[q.length-1];q.push([h[0]+DX[a.d]*(s+1),h[1]+DY[a.d]*(s+1)]);
- const out=[];let pos=0;const e=s+a.len;
- for(let k=0;k<q.length-1;k++){const [x0,y0]=q[k],[x1,y1]=q[k+1],L=Math.abs(x1-x0)+Math.abs(y1-y0),p=t=>[x0+(x1-x0)*t/L,y0+(y1-y0)*t/L];
-  if(pos+L>s&&pos<e){if(!out.length)out.push(p(Math.max(0,s-pos)));out.push(p(Math.min(L,e-pos)))}pos+=L}
+function slide(a,s){const out=[],e=s+a.len;let pos=0;
+ a.tr.forEach(([f,pts],i)=>{const q=pts.slice();if(i==a.tr.length-1){const h=q[q.length-1];q.push([h[0]+DX[a.d]*(s+1),h[1]+DY[a.d]*(s+1)])}let o=null;
+  for(let k=0;k<q.length-1;k++){const [x0,y0]=q[k],[x1,y1]=q[k+1],L=Math.abs(x1-x0)+Math.abs(y1-y0),p=t=>[x0+(x1-x0)*t/L,y0+(y1-y0)*t/L];
+   if(L>1e-9&&pos+L>s+1e-6&&pos<e-1e-6){if(!o)out.push([f,o=[p(Math.max(0,s-pos))]]);o.push(p(Math.min(L,e-pos)))}pos+=L}});
  return out}
 function upload(only){
  const put=(b,d,u)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u)};
@@ -222,12 +273,12 @@ function upload(only){
   if(f.mask){R(0,w,3*w,2*w);R(w,0,2*w,w);R(w,2*w,2*w,3*w)}
   else{R(0,0,f.gw,f.gh);const k=[[0,0],[f.gw,0],[f.gw,f.gh],[0,f.gh]];k.forEach((p,i)=>ed.push(...at(f,...p,.02),4,...at(f,...k[(i+1)%4],.02),4))}}
  put(bBody,new Float32Array(body),gl.DYNAMIC_DRAW);put(bEdge,new Float32Array(ed),gl.DYNAMIC_DRAW);nBody=body.length/4;nEdge=ed.length/4;dirty=true;if(only)return;
- const arr=[];for(const a of T.A){a.off=arr.length;emit(arr,T.F[a.f],a.q,a.col);a.n=arr.length-a.off}
+ const arr=[];for(const a of T.A){a.off=arr.length;emit(arr,a.tr,a.col);a.n=arr.length-a.off}
  arrData=new Float32Array(arr);for(const a of T.A)if(!a.alive)arrData.fill(0,a.off,a.off+a.n);
  put(bArr,arrData,gl.DYNAMIC_DRAW);
  nArr=arr.length/5;
 }
-function paint(a,show){let d;if(show){const o=[];emit(o,T.F[a.f],a.q,a.col);d=new Float32Array(o)}else d=new Float32Array(a.n);
+function paint(a,show){let d;if(show){const o=[];emit(o,a.tr,a.col);d=new Float32Array(o)}else d=new Float32Array(a.n);
  gl.bindBuffer(gl.ARRAY_BUFFER,bArr);gl.bufferSubData(gl.ARRAY_BUFFER,a.off*4,d);dirty=true}
 
 /* ---------- camera ---------- */
@@ -235,7 +286,7 @@ const TAN=Math.tan(.54),ROLL=16;let VW=1,VH=1,dirty=true,fly=null,vel=[0,0];
 const cam={yaw:.62,t:0,ppc:15,x:0,y:0,pit:0},KEYS=['yaw','t','x','y','pit'];let B={};
 const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15,zoomedWord=()=>T.word&&zoomed();
 const ppcMin=()=>T.word?fit()*(sway?.3:.8):Math.min(VH/(T.h*1.15+3*T.w),VW/(T.w*4.2)),ppcMax=56;
-const home=()=>{if(T.word)return{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
+const home=()=>{if(T.word)return T.v?{yaw:-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*.88}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
 const ext=()=>ROLL+1.5*T.w;
 /* Towers: cam.yaw is how far around the outside wall the view has walked (a full lap = 2 pi), not a plain angle.
    Up close the camera follows the cross-shaped outline and faces the wall in front of it, inner walls included;
@@ -325,22 +376,23 @@ function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.se
 let unsaved=false;
 function save(){unsaved=false;if(T.word&&!left&&DONE[T.lvl+1]){store.del('arrows:'+T.key);store.set('arrows:at',T.key);return}
  const n=Math.ceil(T.N/8),al=new Uint8Array(n),rd=new Uint8Array(n);for(const a of T.A){if(a.alive)al[a.id>>3]|=1<<(a.id&7);if(a.red)rd[a.id>>3]|=1<<(a.id&7)}
- const s=b=>btoa(String.fromCharCode(...b));store.set('arrows:'+T.key,JSON.stringify({seed:T.seed,al:s(al),rd:s(rd),miss,secs:Math.round(secs),...(LIMITS?{h:hearts,he:earned,hw:waitTo}:{})}));store.set('arrows:at',T.key)}
+ const s=b=>btoa(String.fromCharCode(...b));store.set('arrows:'+T.key,JSON.stringify({seed:T.seed,v:T.v,al:s(al),rd:s(rd),miss,secs:Math.round(secs),...(LIMITS?{h:hearts,he:earned,hw:waitTo}:{})}));store.set('arrows:at',T.key)}
 const later=()=>{unsaved=true;clearTimeout(saveT);saveT=setTimeout(save,400)};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let DONE={};const readDone=()=>{try{DONE=JSON.parse(store.get('arrows:done'))||{}}catch(e){DONE={}}};
 const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
 function load(N,fresh){
  if(T&&unsaved)save();clearTimeout(saveT);clearTimeout(winT);N=String(N);let s=null;if(!fresh)try{s=JSON.parse(store.get('arrows:'+N))}catch(e){}
- if(isLv(N)){const i=+N.slice(1)-1;T=buildWord(i);if(s&&s.seed!==T.seed)s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else T=build(+N,s?s.seed:Math.random()*1e9|0);
+ if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],old=l.wrap&&s&&!s.v&&s.seed===l.seed&&alive(N)>0;T=old?buildWord(i,l.seed,l.cut,false):buildWord(i);if(s&&(s.seed!==T.seed||(s.v|0)!=T.v))s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
  pops=[];sway=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
- if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
+ if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;clear(a)}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
  {const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
  const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){Object.assign(cam,h,{yaw:-.95,pit:.5,ppc:h.ppc*.8});go(h,1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
  if(T.word){if(!T.lvl&&!DONE[1])tip='Tap an arrow to free it, or hold it to see its path first. The path has to be clear.';else if(h.ppc<8&&!seen.includes('z')){tip='Small arrows? Pinch to zoom in, then drag to move around.';store.set('arrows:tip',seen+'z')}}
  else if(!seen.includes('t')){tip='Drag to turn the tower, pinch to zoom.';store.set('arrows:tip',seen+'t')}
+ if(T.v&&!seen.includes('w')&&(T.word||Object.keys(DONE).length||seen.includes('t'))){tip=T.word?'Some arrows now wrap around the sides. Drag to look around, or use two fingers when zoomed in.':'New: some arrows wrap around the corners. Follow the body to find where it points.';store.set('arrows:tip',(store.get('arrows:tip')||'')+'w')}
  if(!tip&&!seen.includes('h')&&(Object.keys(DONE).length||left<T.N)){tip='New: hold an arrow to see its path. Let go to send it, or slide away to cancel.';store.set('arrows:tip',seen+'h')}
  $('tip').textContent=tip;$('tip').style.opacity=1;$('tip').hidden=!tip;
  badge();dirty=true;if(!left)won();else if(LIMITS&&hearts<=0)outOfHearts();
@@ -353,7 +405,7 @@ const starsFor=m=>m<1?3:m<4?2:1,starHTML=n=>'★'.repeat(n)+(n<3?`<i>${'★'.rep
 function finish(){if(!T.word)return;const k=T.lvl+1,n=starsFor(miss);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
 const SCALE=[0,2,4,7,9];
 // takes an arrow out of the puzzle; the drawing catches up by itself
-function take(a,wait=0){a.alive=false;left--;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1;
+function take(a,wait=0){a.alive=false;left--;clear(a);
  if(T.word){const l=T.L[a.l];if(!--l.left){pops.push({l,t0:performance.now()+(260+wait)});[0,4,7,12].forEach((n,k)=>setTimeout(()=>tone(523*2**(n/12),523*2**(n/12),240,'triangle',.13),(260+wait)+k*70))}}}
 /* ---------- fuses: need() arrows in a row with no mistake earns one; words and towers keep separate streaks. Light it on a stuck arrow and it blows up everything in its way ---------- */
 const mode=()=>T.word?'word':'tower',need=()=>RULES.fuse[mode()];
@@ -409,7 +461,7 @@ function hint(again){let best=again?hinted:null,bs=1e9;
   const s=proj(p),vis=c>.25&&dot(add(p,B.e,-1),B.f)>0?0:60,q=Math.hypot(s[0]-VW/2,s[1]-VH/2)/cam.ppc+vis+(a==hinted?5:0);if(q<bs){bs=q;best=a}}
  if(!best)return false;if(hinted&&hinted.alive){hinted.col=hinted.red?2:1;paint(hinted,true)}
  hinted=best;best.col=3;paint(best,true);
- if(T.word){const p=at(T.F[0],...best.q[best.q.length-1]),near=fit()<11||zoomed();go({...cam,yaw:0,pit:0,x:near?p[0]:0,y:near?p[1]:0,ppc:near?Math.max(cam.ppc,15):cam.ppc},600);return true}
+ if(T.word){const f=T.F[best.f],p=at(f,...best.q[best.q.length-1]),near=fit()<11||zoomed()||best.f>0,tilt=T.v?{yaw:f.n[0]*.8,pit:f.n[1]*.62}:{yaw:0,pit:0};go({...cam,...tilt,x:near?p[0]:0,y:near?p[1]:0,ppc:near?Math.max(cam.ppc,15):cam.ppc},600);return true}
  const f=T.F[best.f],p=at(f,...best.q[best.q.length-1]),ppc=Math.max(cam.ppc,15);let t,yaw=cam.yaw;
  if(f.n[1]){const k=ROLL+1.5*T.w-Math.hypot(p[0],p[2]);yaw=lapAt(Math.atan2(p[0],p[2]));t=f.n[1]>0?T.h+k:-k}
  else{t=p[1];let e=1e9;for(let i=0;i<360;i++){const q=wall(i/360*TAU),d=Math.hypot(q.x-p[0],q.z-p[2]);if(d<e){e=d;yaw=i/360*TAU}}}
@@ -441,21 +493,21 @@ $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  $('levels').hidden=true;if(b.dataset.c){store.set('arrows:candy',candy?'0':'1');setCandy();upload();dirty=true}else if(b.dataset.m)transfer();else if(b.dataset.r)load(T.key,true);else if(b.dataset.k&&(b.dataset.k!=T.key||!left))load(b.dataset.k,!alive(b.dataset.k))};
 /* ---------- transfer code: every tower, level and star, to carry from the website to the app (or any phone to another) ----------
    "ARROWS1." + base64url of: checksum (4 bytes), header length (2), header JSON, then the raw bit lists the header points to */
-const KEYS_ALL=()=>[...Object.keys(SIZES),...LV.levels.map((l,i)=>'L'+(i+1))],sizeOf=k=>isLv(k)?LV.levels[+k.slice(1)-1].n:SIZES[k]?+k:0;
+const KEYS_ALL=()=>[...Object.keys(SIZES),...LV.levels.map((l,i)=>'L'+(i+1))],sizeOf=(k,v)=>isLv(k)?LV.levels[+k.slice(1)-1][v?'n':'n0']:SIZES[k]?+k:0;
 const sumOf=b=>{let h=2166136261;for(const x of b)h=Math.imul(h^x,16777619);return h>>>0},bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),b64=b=>{let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t)};
 function exportCode(){save();const head={at:T.key,done:LV.levels.map((l,i)=>DONE[i+1]||0).join('').replace(/0+$/,''),s:[]},blobs=[];
- for(const k of KEYS_ALL()){const N=sizeOf(k),c=alive(k);if(c<0||c==N||(isLv(k)&&!c))continue;
-  const s=JSON.parse(store.get('arrows:'+k)),red=bytes(s.rd),any=red.some(x=>x);head.s.push([k,s.seed,s.miss|0,s.secs|0,any?1:0]);blobs.push(bytes(s.al));if(any)blobs.push(red)}
+ let wraps=0;for(const k of KEYS_ALL()){const c=alive(k);if(c<0||(isLv(k)&&!c))continue;
+  const s=JSON.parse(store.get('arrows:'+k)),v=s.v|0;if(c==sizeOf(k,v)||bytes(s.al).length!=Math.ceil(sizeOf(k,v)/8))continue;if(v)wraps=1;const red=bytes(s.rd),any=red.some(x=>x);head.s.push([k,s.seed,s.miss|0,s.secs|0,any?1:0,...(v?[v]:[])]);blobs.push(bytes(s.al));if(any)blobs.push(red)}
  const h=new TextEncoder().encode(JSON.stringify(head)),body=[h.length>>8,h.length&255,...h];for(const b of blobs)for(const x of b)body.push(x);
- const c=sumOf(body);return 'ARROWS1.'+b64([c>>>24,c>>>16&255,c>>>8&255,c&255,...body]).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+ const c=sumOf(body);return (wraps?'ARROWS2.':'ARROWS1.')+b64([c>>>24,c>>>16&255,c>>>8&255,c&255,...body]).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 // returns what was added, or throws if the code is damaged. Whoever is further along wins, so nothing is ever lost.
 function importCode(text){
- const m=String(text).replace(/\s+/g,'').match(/ARROWS1\.([\w-]+)/);if(!m)throw 0;
+ const m=String(text).replace(/\s+/g,'').match(/ARROWS[12]\.([\w-]+)/);if(!m)throw 0;
  const raw=bytes(m[1].replace(/-/g,'+').replace(/_/g,'/')),body=raw.subarray(4);if(raw.length<8||sumOf(body)!==((raw[0]<<24|raw[1]<<16|raw[2]<<8|raw[3])>>>0))throw 0;
  const n=body[0]<<8|body[1],head=JSON.parse(new TextDecoder().decode(body.subarray(2,2+n)));let o=2+n;const got=[],num=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max,take=[];
- for(const [k,seed,miss,secs,any] of head.s){const N=sizeOf(k),len=Math.ceil(N/8);if(!N||!num(seed,1e9)||!num(miss,1e9)||!num(secs,1e9))throw 0;
+ for(const [k,seed,miss,secs,any,v=0] of head.s){const N=sizeOf(k,v),len=Math.ceil(N/8);if(!N||!num(seed,1e9)||!num(miss,1e9)||!num(secs,1e9))throw 0;
   const al=body.slice(o,o+=len),rd=any?body.slice(o,o+=len):new Uint8Array(len);if(al.length!=len||rd.length!=len)throw 0;
-  let c=0;for(const x of al)for(let b=x;b;b&=b-1)c++;if(c>N)throw 0;take.push([k,c,{seed,al:b64(al),rd:b64(rd),miss,secs}])}
+  let c=0;for(const x of al)for(let b=x;b;b&=b-1)c++;if(c>N)throw 0;take.push([k,c,{seed,v:v?1:0,al:b64(al),rd:b64(rd),miss,secs}])}
  clearTimeout(saveT);save();
  for(const [k,c,s] of take){const mine=alive(k);if(isLv(k)&&DONE[+k.slice(1)])continue;if(mine<0||c<mine){store.set('arrows:'+k,JSON.stringify(s));got.push([k,c])}}
  let lv=0;for(let i=1;i<=String(head.done).length;i++){const d=+String(head.done)[i-1];if(d&&isLv('L'+i)&&num(d,3)&&d>(DONE[i]||0)){if(!DONE[i])lv++;DONE[i]=d}}store.set('arrows:done',JSON.stringify(DONE));
@@ -483,7 +535,7 @@ const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute(
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
 const pts=new Map();let G=null,holdT=0;
 let movedAt=-1e9;
-const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(two||zoomed()){cam.x-=dx/cam.ppc;cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*1.9;cam.pit+=dy/VW*1.6}return}const k=walk(),e=.01,lap=angle(cam.yaw+e)-angle(cam.yaw-e);cam.yaw-=dx/cam.ppc*mix(2*e/Math.max(lap,e*.5)/Math.max(reach(),.6*T.w),TAU/12/T.w,k);cam.t+=dy/cam.ppc;dirty=true};
+const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(T.v&&two&&zoomed()?false:two||zoomed()){cam.x-=dx/cam.ppc;cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*1.9;cam.pit+=dy/VW*1.6}return}const k=walk(),e=.01,lap=angle(cam.yaw+e)-angle(cam.yaw-e);cam.yaw-=dx/cam.ppc*mix(2*e/Math.max(lap,e*.5)/Math.max(reach(),.6*T.w),TAU/12/T.w,k);cam.t+=dy/cam.ppc;dirty=true};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);
  // a touch that catches a moving view only stops it: it never counts as a tap on whatever slid under the finger
  const caught=!!fly||Math.hypot(...vel)>.02||performance.now()-movedAt<220;vel=[0,0];fly=null;dirty=true;
@@ -522,11 +574,11 @@ function frame(now){
  if(moves.length||hinted||pops.length||(G&&G.hold))dirty=true;if(!dirty)return;dirty=false;
  if(pops.length){pops=pops.filter(p=>{const k=(now-p.t0)/420;p.l.z=k<=0||k>=1?0:Math.sin(Math.PI*k)*Math.min(4,T.h*.16);return k<1});upload(true)}
  const dyn=[];moves=moves.filter(m=>{const t=Math.max(0,now-m.t0)/1e3,a=m.a,f=T.F[a.f];
-  if(m.boom){if(now<m.t0)return true;if(!m.lit){m.lit=true;paint(a,false);if(m.snd)boom(m.snd)}if(t>.6)return false;burst(dyn,f,a,t);return true}
-  if(m.fuse&&now<m.t0){const k=clamp(1-(m.t0-now)/m.fuse,0,1);emit(dyn,f,a.q,3,1.12,.08);const q=slide(a,0),s=k*a.len;let pos=0,x=a.q[0][0],y=a.q[0][1];for(let i=0;i<q.length-1;i++){const L=Math.abs(q[i+1][0]-q[i][0])+Math.abs(q[i+1][1]-q[i][1]);if(s<=pos+L){x=mix(q[i][0],q[i+1][0],(s-pos)/L);y=mix(q[i][1],q[i+1][1],(s-pos)/L);break}pos+=L}
+  if(m.boom){if(now<m.t0)return true;if(!m.lit){m.lit=true;paint(a,false);if(m.snd)boom(m.snd)}if(t>.6)return false;burst(dyn,a,t);return true}
+  if(m.fuse&&now<m.t0){const k=clamp(1-(m.t0-now)/m.fuse,0,1);emit(dyn,a.tr,3,1.12,.08);const s=k*a.len;let pos=0,x=0,y=0,f=T.F[a.tr[0][0]];[x,y]=a.tr[0][1][0];find:for(const [fi,q] of a.tr)for(let i=0;i<q.length-1;i++){const L=Math.abs(q[i+1][0]-q[i][0])+Math.abs(q[i+1][1]-q[i][1]);if(L&&s<=pos+L+1e-6){f=T.F[fi];x=mix(q[i][0],q[i+1][0],(s-pos)/L);y=mix(q[i][1],q[i+1][1],(s-pos)/L);break find}pos+=L}
    for(let i=0;i<5;i++)bit(dyn,f,x+Math.cos(now*.03+i*1.9)*.35*rnd(i+now),y+Math.sin(now*.041+i*2.3)*.35*rnd(i+now+9),.2,.2+.16*rnd(now+i),i%2?3.7:1.6,now*.01*i);return true}
-  if(m.bump){if(t>.3){paint(a,true);dirty=true;const o=[];emit(o,f,a.q,a.col);dyn.push(...o);return false}emit(dyn,f,slide(a,m.bump*Math.sin(Math.PI*t/.3)),2,1,.07);return true}
-  const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,f,slide(a,s),m.fuse?3:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
+  if(m.bump){if(t>.3){paint(a,true);dirty=true;const o=[];emit(o,a.tr,a.col);dyn.push(...o);return false}emit(dyn,slide(a,m.bump*Math.sin(Math.PI*t/.3)),2,1,.07);return true}
+  const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,slide(a,s),m.fuse?3:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
  if(G&&G.hold&&G.a.alive)preview(dyn,G.a,now);
  aim();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform1f(uC,candy?1:0);gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D*1.1,B.D*1.6+T.w*4);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
@@ -546,6 +598,6 @@ boot();
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>

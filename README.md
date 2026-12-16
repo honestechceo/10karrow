@@ -18,6 +18,10 @@ iPhone only, portrait, works offline. No ads, accounts or tracking.
 
 Headline font: Archivo Black, SIL Open Font License.
 
+## Arrows that wrap around the sides
+
+New towers, and about two thirds of the word levels from 21 on, have arrows that bend around an edge onto the next side (`weave`). Saves carry `v: 1` for these layouts. Saves without it rebuild with the original layout (`carve`), and so do transfer codes that start with `ARROWS1`. Both layout paths, and both seeds of a wrapped level, must never change.
+
 ## Hearts and hints
 
 Only in the iPhone app, because the website has no video ads. Try them in a browser by adding `#hearts` to the address. All the numbers are in `RULES` in `web/index.html`, and a live update can change them. Until the ad network is connected (`window.ArrowAds`), refills are free.
