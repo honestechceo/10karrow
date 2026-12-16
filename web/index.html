@@ -26,9 +26,10 @@ h1 span{display:block}h1 .d{width:.69em;text-align:center}h1 .roll{animation:rol
 #tip{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);margin:auto;max-width:340px;text-align:center;pointer-events:none;background:#000d;padding:12px 16px;border-radius:14px;transition:opacity .4s}
 footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;padding:34px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000 70%);pointer-events:none}
 footer div{display:flex;gap:6px;padding:6px;border-radius:26px;background:#1d1d20}
-footer button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:92px;height:56px;border-radius:20px;background:none;font-size:13px;font-weight:700}
+footer button{position:relative;overflow:hidden;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:clamp(66px,20.5vw,88px);height:56px;border-radius:20px;background:none;font-size:13px;font-weight:700}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#hint{position:relative;background:#fff;color:#000}#hb{position:absolute;top:5px;right:16px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#000;color:#fff;font-size:13px;line-height:20px;text-align:center}#snd[aria-pressed=false]{color:#8d8d93}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=true] .off{display:none}
+#hint{background:#fff;color:#000}#fuse{color:#8d8d93}#fuse.has{color:#ffb020}#fuse.arm{background:#ffb020;color:#000}#fuse.won{animation:gain2 .7s}@keyframes gain2{30%{transform:scale(1.18);background:#5a3a08}}#fp{position:absolute;left:0;bottom:0;height:4px;width:0;background:#ffb020;transition:width .2s}#fb{background:#ffb020!important;color:#000!important}
+#hb,#fb{position:absolute;top:5px;right:12px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#000;color:#fff;font-size:13px;line-height:20px;text-align:center}#snd[aria-pressed=false]{color:#8d8d93}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=true] .off{display:none}
 #sheet{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px}
 #sheet.low{background:none;place-items:end center;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #stars{font-size:40px;line-height:1;letter-spacing:6px;margin:0 0 10px!important;color:var(--tint,#ffc414)!important}#stars i{font-style:normal;color:#4a4a50}
@@ -61,7 +62,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 <div id="flash"></div>
 <header><div><span class="pill" id="where"></span><h1 id="t"></h1><span class="pill" id="miss"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="x" d="M2 2l8 8M10 2l-8 8"/><path class="h" d="M6 10.6C2.6 8.2 1 6.400 1 4.300A2.600 2.600 0 0 1 6 3.200 2.600 2.600 0 0 1 11 4.300C11 6.400 9.400 8.200 6 10.600z"/></svg><span id="mn">0</span></span></div><p id="stat">&nbsp;</p><div id="bar"><i></i></div></header>
 <div id="tip"></div>
-<footer><div><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.2 1 1.9h6c0-.7.3-1.3 1-1.9a6.5 6.5 0 0 0-4-11.6z"/></svg>Hint<b id="hb" hidden></b></button><button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Sound</button><button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Levels</button></div></footer>
+<footer><div><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.2 1 1.9h6c0-.7.3-1.3 1-1.9a6.5 6.5 0 0 0-4-11.6z"/></svg>Hint<b id="hb" hidden></b></button><button id="fuse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14.5" r="6.5"/><path d="M14.5 9.800l2-2c1-1 2.500-.6 2.800.4M20.500 3.200v1.600M22.800 5.500h-1.600M22.200 8.200l-.9-.8"/></svg><span id="fl">Fuse</span><b id="fb" hidden></b><i id="fp"></i></button><button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Sound</button><button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Levels</button></div></footer>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="sh"><p id="stars" hidden></p><h2 id="sh"></h2><p id="sp"></p><div id="sb"></div></div></div>
 <div id="levels" hidden></div>
 <script src="levels.js"></script>
@@ -170,26 +171,37 @@ function edge(a){const f=T.F[a.f],[i,j]=a.p[a.p.length-1];return[f.gw-i,i+1,f.gh
 /* ---------- drawing ---------- */
 const gl=cv.getContext('webgl',{antialias:true,alpha:false});
 if(!gl){$('tip').textContent='This game needs WebGL, which this browser has switched off.'}
+const DER=gl.getExtension('OES_standard_derivatives');
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();
-gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec4 a;uniform mat4 m;uniform vec3 e;uniform vec2 fog;uniform float pulse;uniform vec3 tint;varying vec3 c;
+gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec4 a;attribute float b;uniform float candy;varying float st;varying float on;uniform mat4 m;uniform vec3 e;uniform vec2 fog;uniform float pulse;uniform vec3 tint;varying vec3 c;
 void main(){gl_Position=m*vec4(a.xyz,1.);float k=a.w;
-vec3 q=k<1.?vec3(k):k<1.5?vec3(1.):k<2.5?vec3(1.,.29,.21):k<3.5?mix(vec3(1.,.8,.05),vec3(1.,.55,.0),pulse):k<4.5?vec3(.42):tint*(k-5.);
-float f=clamp((distance(a.xyz,e)-fog.x)/fog.y,0.,1.);c=q*mix(1.,k<1.?.55:.42,f);}`));
-gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}`));
-gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);gl.useProgram(P);const U=n=>gl.getUniformLocation(P,n),uM=U('m'),uE=U('e'),uF=U('fog'),uP=U('pulse'),uT=U('tint');
+vec3 q=k<1.?vec3(k):k<1.5?vec3(1.):k<2.5?mix(vec3(1.,.29,.21),vec3(.3,.72,1.),candy):k>3.6&&k<3.8?vec3(1.,.45,.08):k<3.5?mix(vec3(1.,.8,.05),vec3(1.,.55,.0),pulse):k<4.5?vec3(.42):tint*(k-5.);
+float f=clamp((distance(a.xyz,e)-fog.x)/fog.y,0.,1.);c=q*mix(1.,k<1.?.55:.42,f);st=b;on=k>.99&&k<1.5?candy:0.;}`));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,(DER?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;varying vec3 c;varying float st;varying float on;
+void main(){vec3 k=c;if(on>.5){float x=abs(fract(st*1.9)-.5)*2.,w=${DER?'clamp(fwidth(st)*3.8,.02,1.)':'.15'};float r=smoothstep(.5-w,.5+w,x);k*=mix(vec3(1.),vec3(.9,.05,.13),r);}gl_FragColor=vec4(k,1.);}`));
+gl.bindAttribLocation(P,0,'a');gl.bindAttribLocation(P,1,'b');gl.linkProgram(P);gl.useProgram(P);const U=n=>gl.getUniformLocation(P,n),uM=U('m'),uE=U('e'),uF=U('fog'),uP=U('pulse'),uT=U('tint'),uC=U('candy');
 gl.enableVertexAttribArray(0);
 gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);
 const bBody=gl.createBuffer(),bEdge=gl.createBuffer(),bArr=gl.createBuffer(),bDyn=gl.createBuffer();
 let T,nBody=0,nEdge=0,nArr=0,arrData;
 const at=(f,x,y,l=.04)=>[f.o[0]+f.u[0]*x+f.v[0]*y+f.n[0]*l,f.o[1]+f.u[1]*x+f.v[1]*y+f.n[1]*l,f.o[2]+f.u[2]*x+f.v[2]*y+f.n[2]*l];
-const HW=.115;
-function emit(out,f,q,col,s=1,l=.04){
- const v=(x,y)=>{const p=at(f,x,y,l);out.push(p[0],p[1],p[2],col)},n=q.length,hw=HW*s;
+let HW=.115;
+// holiday look: on from December 1 to January 6, with a switch on the Levels screen
+const season=()=>{const d=new Date();return d.getMonth()==11||(d.getMonth()==0&&d.getDate()<=6)};
+let candy=false;const setCandy=()=>{candy=(season()||location.hash=='#candy')&&store.get('arrows:candy')!=='0';HW=candy?.155:.115};
+function emit(out,f,q,col,s=1,l=.04){let run=0;
+ const v=(x,y,d)=>{const p=at(f,x,y,l);out.push(p[0],p[1],p[2],col,d)},n=q.length,hw=HW*s;
  for(let k=0;k<n-1;k++){let [x0,y0]=q[k],[x1,y1]=q[k+1];const L=Math.hypot(x1-x0,y1-y0)||1,dx=(x1-x0)/L,dy=(y1-y0)/L;
-  const e=k==n-2?-.05:hw;x0-=dx*hw;y0-=dy*hw;x1+=dx*e;y1+=dy*e;const ox=-dy*hw,oy=dx*hw;
-  v(x0+ox,y0+oy);v(x0-ox,y0-oy);v(x1+ox,y1+oy);v(x1+ox,y1+oy);v(x0-ox,y0-oy);v(x1-ox,y1-oy);
-  if(k==n-2){const [hx,hy]=q[n-1],b=.31*s;v(hx+dx*.42*s,hy+dy*.42*s);v(hx-dx*.1-dy*b,hy-dy*.1+dx*b);v(hx-dx*.1+dy*b,hy-dy*.1-dx*b)}}
+  const e=k==n-2?-.05:hw,a=run-hw,b=run+L+e,g=hw*1.1;x0-=dx*hw;y0-=dy*hw;x1+=dx*e;y1+=dy*e;const ox=-dy*hw,oy=dx*hw;
+  v(x0+ox,y0+oy,a+g);v(x0-ox,y0-oy,a-g);v(x1+ox,y1+oy,b+g);v(x1+ox,y1+oy,b+g);v(x0-ox,y0-oy,a-g);v(x1-ox,y1-oy,b-g);run+=L;
+  if(k==n-2){const [hx,hy]=q[n-1],b=(HW>.12?.36:.31)*s;v(hx+dx*.42*s,hy+dy*.42*s,.263);v(hx-dx*.1-dy*b,hy-dy*.1+dx*b,.263);v(hx-dx*.1+dy*b,hy-dy*.1-dx*b,.263)}}
 }
+// little squares: the spark on a fuse, and the pieces of an arrow that was blown up
+function bit(out,f,x,y,l,r,col,turn=0){const c=Math.cos(turn)*r,d=Math.sin(turn)*r,k=[[c,d],[-d,c],[-c,-d],[d,-c]].map(([a,b])=>at(f,x+a,y+b,l));for(const i of [0,1,2,0,2,3])out.push(...k[i],col,0)}
+const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+function burst(out,f,a,t){const k=t/.62,z=1-k;a.p.forEach(([x,y],i)=>{const g=a.id*31+i*7,w=rnd(g)*TAU,v=(2+rnd(g+1)*6)*t*(1.4-k*.5);
+  bit(out,f,x+.5+Math.cos(w)*v,y+.5+Math.sin(w)*v,.1+(3+rnd(g+2)*7)*t*(1.2-k),.34*z,[3,3.7,1][i%3],w+t*9)});
+ if(t<.16){const [x,y]=a.p[a.p.length>>1];bit(out,f,x+.5,y+.5,.12,(.5+t*14)*(1-t/.2),3.7,t*8);bit(out,f,x+.5,y+.5,.14,(.4+t*9)*(1-t/.2),1.6,-t*8)}}
 // the stretch of the arrow's track (body + straight run out) from s to s+len
 function slide(a,s){const q=a.q.slice(),h=q[q.length-1];q.push([h[0]+DX[a.d]*(s+1),h[1]+DY[a.d]*(s+1)]);
  const out=[];let pos=0;const e=s+a.len;
@@ -207,7 +219,7 @@ function upload(only){
  const arr=[];for(const a of T.A){a.off=arr.length;emit(arr,T.F[a.f],a.q,a.col);a.n=arr.length-a.off}
  arrData=new Float32Array(arr);for(const a of T.A)if(!a.alive)arrData.fill(0,a.off,a.off+a.n);
  put(bArr,arrData,gl.DYNAMIC_DRAW);
- nArr=arr.length/4;
+ nArr=arr.length/5;
 }
 function paint(a,show){let d;if(show){const o=[];emit(o,T.F[a.f],a.q,a.col);d=new Float32Array(o)}else d=new Float32Array(a.n);
  gl.bindBuffer(gl.ARRAY_BUFFER,bArr);gl.bufferSubData(gl.ARRAY_BUFFER,a.off*4,d);dirty=true}
@@ -253,19 +265,20 @@ function hit(x,y){const X=(2*x/VW-1)*TAN*B.as,Y=(1-2*y/VH)*TAN,d=add(add(B.f,B.r
 // forgiving touch: if the finger is not right on a free arrow, take the closest free one it can see within a fingertip.
 // Squarely on a blocked arrow, only a free one within 12px is taken instead, so real mistakes still count; a wall seen edge-on never costs one.
 const TIP=22;
-function pick(x,y){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0)]:-1,direct=id>=0?T.A[id]:null;
- if(direct&&gap(direct)===null)return direct;
+// exact: choosing an arrow for a fuse, so take the one under the finger, stuck or not
+function pick(x,y,exact){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0)]:-1,direct=id>=0?T.A[id]:null;
+ if(direct&&(exact||gap(direct)===null))return direct;
  const near=[],lim=TIP*TIP;for(const f of T.F){if(dot(add(f.o,B.e,-1),f.n)>=0)continue;
   // walk only the rows that can fall under the fingertip
   for(let j=0;j<f.gh;j++){const A=proj(at(f,0,j+.5)),C=proj(at(f,f.gw,j+.5));if(Math.min(A[1],C[1])>y+TIP||Math.max(A[1],C[1])<y-TIP)continue;
    for(let i=0;i<f.gw;i++){const q=f.g[j*f.gw+i];if(q<0)continue;const s=proj(at(f,i+.5,j+.5)),d=(s[0]-x)**2+(s[1]-y)**2;if(d<lim)near.push([d,q,s,f])}}}
- near.sort((a,b)=>a[0]-b[0]);for(const [d,q,s,f] of near){if(direct&&h.flat>.2&&d>144)break;if(gap(T.A[q])!==null)continue;const v=hit(...s);if(v&&v.f==f)return T.A[q]}
+ near.sort((a,b)=>a[0]-b[0]);for(const [d,q,s,f] of near){if(direct&&h.flat>.2&&d>144)break;if(!exact&&gap(T.A[q])!==null)continue;const v=hit(...s);if(v&&v.f==f)return T.A[q]}
  if(direct)return h.flat>.2?direct:null;
  return null}
 
 /* ---------- hearts and hints: iPhone app only. The website has no video ads, so it has no limits (add #hearts to its address to try them) ----------
    Every number is here. A live update can change them without App Store review. */
-const RULES={word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3};
+const RULES={word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,fuse:30,fuseMax:5};
 const LIMITS=APP||location.hash=='#hearts',rule=()=>T.word?RULES.word:RULES.tower;
 let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
 // app/ads.js provides window.ArrowAds once the ad account exists: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
@@ -285,6 +298,7 @@ function outOfHearts(){
  else{sheet('Out of hearts','',[[get,'',refill,true],['Levels','',menu]]);
   const tick=()=>{if($('sheet').hidden||$('sh').textContent!='Out of hearts'||T.key!=key)return clearInterval(sheetT);if(waited()){clearInterval(sheetT);$('sheet').hidden=true;return}$('sp').textContent=`Your tower is safe. ${r.wait} free hearts in ${clockLeft()}.`};clearInterval(sheetT);tick();sheetT=setInterval(tick,500)}}
 function useHint(){
+ if(arm)disarm();
  if(!LIMITS)return hint();if(hinted&&hinted.alive)return hint(true); // looking again at the same hint is free
  const n=hintsLeft();if(n>0){if(hint())setHints(n-1);return}
  const go=()=>video(()=>hint(),()=>{});if(hasAds())sheet('No free hints left',`You get ${RULES.hints} free hints a day. Watch a video for one more.`,[['Watch a video','',go,true],['Not now','',()=>{}]]);else go()}
@@ -313,7 +327,7 @@ const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
 function load(N,fresh){
  if(T&&unsaved)save();clearTimeout(saveT);clearTimeout(winT);N=String(N);let s=null;if(!fresh)try{s=JSON.parse(store.get('arrows:'+N))}catch(e){}
  if(isLv(N)){const i=+N.slice(1)-1;T=buildWord(i);if(s&&s.seed!==T.seed)s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else T=build(+N,s?s.seed:Math.random()*1e9|0);
- pops=[];sway=0;$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
+ pops=[];sway=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
  {const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
@@ -331,20 +345,53 @@ function tone(fr,to,ms,type,vol){if(!sound)return;try{ac=ac||new(window.AudioCon
 const starsFor=m=>m<1?3:m<4?2:1,starHTML=n=>'★'.repeat(n)+(n<3?`<i>${'★'.repeat(3-n)}</i>`:'');
 function finish(){if(!T.word)return;const k=T.lvl+1,n=starsFor(miss);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
 const SCALE=[0,2,4,7,9];
+// takes an arrow out of the puzzle; the drawing catches up by itself
+function take(a,wait=0){a.alive=false;left--;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1;
+ if(T.word){const l=T.L[a.l];if(!--l.left){pops.push({l,t0:performance.now()+(260+wait)});[0,4,7,12].forEach((n,k)=>setTimeout(()=>tone(523*2**(n/12),523*2**(n/12),240,'triangle',.13),(260+wait)+k*70))}}}
+/* ---------- fuses: RULES.fuse arrows in a row with no mistake earns one. Light it on a stuck arrow and it blows up everything in its way ---------- */
+let fuses=0,run=0,arm=false,target=null,route=[],sayTo=0,sayT=0;
+const readFuse=()=>{try{const f=JSON.parse(store.get('arrows:fuse'));fuses=clamp(f.n|0,0,RULES.fuseMax);run=clamp(f.p|0,0,RULES.fuse-1)}catch(e){fuses=run=0}};
+const keepFuse=()=>{store.set('arrows:fuse',JSON.stringify({n:fuses,p:run}));fuseHud()};
+function fuseHud(){const b=$('fuse');b.classList.toggle('has',fuses>0);b.classList.toggle('arm',arm);$('fb').hidden=!fuses;$('fb').textContent=fuses;$('fl').textContent=arm?(target?'Light it':'Cancel'):'Fuse';$('fp').style.width=(fuses>=RULES.fuseMax?100:100*run/RULES.fuse)+'%'}
+function say(x,ms=3600){const t=$('tip');t.textContent=x;t.hidden=false;t.style.opacity=1;sayTo=performance.now()+ms;clearTimeout(sayT);sayT=setTimeout(()=>t.style.opacity=0,ms)}
+function cleanRun(){if(fuses>=RULES.fuseMax)return;if(++run>=RULES.fuse){run=0;fuses++;$('fuse').classList.remove('won');void $('fuse').offsetWidth;$('fuse').classList.add('won');
+  setTimeout(()=>{say(store.get('arrows:fused')?`${RULES.fuse} in a row! You earned a fuse.`:`${RULES.fuse} in a row! You earned a fuse. Tap Fuse, then pick a stuck arrow to blast its way out.`,5200);[0,7,12,16].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},60)}keepFuse()}
+const base=a=>a.red?2:1;
+function unmark(){for(const a of target?[target,...route]:[])if(a.alive){a.col=a==hinted?3:base(a);paint(a,true)}target=null;route=[]}
+function disarm(){unmark();arm=false;fuseHud()}
+function blockers(a){const f=T.F[a.f],out=[],seen=new Set();let [i,j]=a.p[a.p.length-1];for(let n=0;;n++){i+=DX[a.d];j+=DY[a.d];if(i<0||j<0||i>=f.gw||j>=f.gh)return out;const q=f.g[j*f.gw+i];if(q>=0&&!seen.has(q)){seen.add(q);out.push([T.A[q],n])}}}
+function aimFuse(a){if(!a||!a.alive||moves.some(m=>m.a==a))return;if(a==target)return light();
+ if(gap(a)===null)return say('That one is already free. Pick an arrow that is stuck.');
+ unmark();target=a;route=blockers(a).map(x=>x[0]);for(const b of route){b.col=3.7;paint(b,true)}a.col=3;paint(a,true);fuseHud();
+ say(`It will blow up ${route.length} ${route.length==1?'arrow':'arrows'}. Tap Light it, or pick another.`,60000)}
+function light(){const a=target,hits=blockers(a),burn=calm?150:650,t0=performance.now()+burn,far=edge(a)+a.len+45;if(!hits.length)return disarm();
+ arm=false;target=null;route=[];fuses--;store.set('arrows:fused','1');$('tip').style.opacity=0;sayTo=0;
+ if(hinted&&(hinted==a||hits.some(h=>h[0]==hinted)))hinted=null;
+ const when=d=>(Math.sqrt(676+480*d)-26)/240*1e3;let last=0;
+ take(a,burn);paint(a,false);moves.push({a,t0,end:far,fuse:burn});
+ hits.forEach(([b,d],i)=>{const w=when(d);last=w;b.col=3.7;take(b,burn+w);moves.push({a:b,t0:t0+w,boom:true,snd:i%3==0||i==hits.length-1?Math.max(.35,1-i*.05):0})});
+ hiss(burn);buzz('win');setTimeout(()=>buzz('bad'),burn+40);keepFuse();hud();
+ if(!left)finish();save();if(!left)winT=setTimeout(won,burn+last+1500)}
+function tapFuse(){if(!left||!$('sheet').hidden)return;if(arm){if(target)light();else{disarm();sayTo=0;$('tip').style.opacity=0}return}
+ if(LIMITS&&hearts<=0&&!waited())return outOfHearts();
+ if(!fuses)return say(`Free ${RULES.fuse} arrows in a row with no mistakes to earn a fuse. ${run} so far.`);
+ arm=true;fuseHud();say('Pick a stuck arrow. It will blow up everything in its way.',60000)}
+function noise(ms,vol,hz){if(!sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!='running')ac.resume();const n=ac.sampleRate*ms/1e3|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;
+ const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b;f.type=hz>2e3?'highpass':'lowpass';f.frequency.value=hz;g.gain.value=vol;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
+const hiss=ms=>noise(ms,.09,4200),boom=v=>{noise(420,.5*v,700);tone(120,38,360,'sine',.3*v)};
+
 function shoot(a){
  if(!a||!a.alive||moves.some(m=>m.a==a))return;
  if(LIMITS&&hearts<=0&&!waited()){outOfHearts();return}
  const g=gap(a);if(hinted==a){hinted=null;a.col=a.red?2:1}
  if(g===null){
-  a.alive=false;left--;streak++;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1;
-  paint(a,false);moves.push({a,t0:performance.now(),end:edge(a)+a.len+45});
+  streak++;take(a);paint(a,false);cleanRun();moves.push({a,t0:performance.now(),end:edge(a)+a.len+45});
   const k=Math.min(streak-1,14),fr=392*2**((SCALE[k%5]+12*(k/5|0))/12);tone(fr,fr*1.5,160,'triangle',.16);
   if(LIMITS&&!T.word&&hearts<RULES.tower.max&&++earned>=RULES.tower.earnEvery){earned=0;addHearts(1)}
-  $('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
-  if(T.word){const l=T.L[a.l];if(!--l.left){pops.push({l,t0:performance.now()+260});[0,4,7,12].forEach((n,k)=>setTimeout(()=>tone(523*2**(n/12),523*2**(n/12),240,'triangle',.13),260+k*70))}}
+  if(performance.now()>sayTo)$('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
   if(!left){finish();save();winT=setTimeout(won,T.word?1500:1100)}
  }else{
-  a.red=true;a.col=2;miss++;streak=0;paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
+  a.red=true;a.col=2;miss++;streak=0;run=0;keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
   const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(150,70,240,'sawtooth',.12);
   buzz('bad');if(LIMITS){hearts--;if(hearts<=0&&!T.word)waitTo=Date.now()+RULES.tower.waitMin*6e4}hud();later();
   if(LIMITS&&hearts<=0){save();setTimeout(()=>{if(hearts<=0&&$('levels').hidden)outOfHearts()},650)}}
@@ -374,16 +421,16 @@ const unlocked=()=>{let n=1;while(n<=COUNT&&DONE[n])n++;return Math.min(n,COUNT)
 let openPack=-1;
 function tiles(c){const up=unlocked(),P=LV.chapters[c];let h='';for(let i=P.from;i<P.to;i++){const n=i+1,l=LV.levels[i],d=DONE[n],k=d||n>up?-1:alive('L'+n);
  h+=`<button data-k="L${n}" ${n>up&&!d?'disabled':''} class="${d?'done':n==up?'next':''}" aria-label="Level ${n}${d?`, ${nice(l.word)}, ${d} of 3 stars`:n>up?', locked':''}"><b class="${d?'w':''}">${d?nice(l.word):n}</b><span>${d?'★'.repeat(d):n>up?'Locked':k>0&&k<l.n?`${k} left`:`${l.n} arrows`}</span></button>`}return h}
-function menu(){save();
+function menu(){if(arm)disarm();sayTo=0;$('tip').style.opacity=0;save();
  const up=unlocked();let stars=0,done=0,freed=0;for(const n in DONE)if(LV.levels[n-1]){stars+=DONE[n];done++;freed+=LV.levels[n-1].n}
  openPack=LV.levels[up-1].c;
- $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-x="1">Keep playing</button></div><p>${fmt(done)} of ${fmt(COUNT)} levels, ${fmt(stars)} stars, ${fmt(freed)} arrows freed</p><div class="row"><button data-r="1">Restart this ${T.word?'level':'tower'}</button><button data-m="1">Move progress</button>${[10000,1000,100].filter(N=>String(N)!=T.key&&alive(N)>0&&alive(N)<N).map(N=>`<button data-k="${N}">Back to ${fmt(N)} tower, ${fmt(alive(N))} left</button>`).join('')}</div>`
+ $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-x="1">Keep playing</button></div><p>${fmt(done)} of ${fmt(COUNT)} levels, ${fmt(stars)} stars, ${fmt(freed)} arrows freed</p><div class="row"><button data-r="1">Restart this ${T.word?'level':'tower'}</button><button data-m="1">Move progress</button>${season()||location.hash=='#candy'?`<button data-c="1">Candy canes ${candy?'on':'off'}</button>`:''}${[10000,1000,100].filter(N=>String(N)!=T.key&&alive(N)>0&&alive(N)<N).map(N=>`<button data-k="${N}">Back to ${fmt(N)} tower, ${fmt(alive(N))} left</button>`).join('')}</div>`
   +`<h3>Giant towers</h3><div class="grid">${[100,1000,10000].map(N=>{const c=alive(N);return`<button data-k="${N}"><b>${N==10000?'10K':fmt(N)}</b><span>${c<0||c==N?'arrows':c?`${fmt(c)} left`:'Cleared'}</span></button>`}).join('')}</div><h3>Word packs</h3>`
   +LV.chapters.map(([name,col,size],c)=>{const P=LV.chapters[c];let d=0;for(let i=P.from;i<P.to;i++)if(DONE[i+1])d++;return`<section style="--tint:${col}"><button class="pack" data-p="${c}" aria-expanded="${c==openPack}"><i style="width:${100*d/size}%"></i><b>${name}</b><span>${P.from>=up&&!d?'Locked':`${d} of ${size}`}</span></button><div class="grid">${c==openPack?tiles(c):''}</div></section>`}).join('')+'</div>';
  $('levels').hidden=false;$('levels').scrollTop=0;const at=$('levels').querySelector('.next');if(at&&up>6)at.scrollIntoView({block:'center'})}
 $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.p){const c=+b.dataset.p,was=c==openPack;for(const q of $('levels').querySelectorAll('section')){q.querySelector('.grid').innerHTML='';q.firstChild.setAttribute('aria-expanded',false)}openPack=was?-1:c;if(!was){b.setAttribute('aria-expanded',true);b.nextSibling.innerHTML=tiles(c);b.scrollIntoView({block:'start'})}return}
- $('levels').hidden=true;if(b.dataset.m)transfer();else if(b.dataset.r)load(T.key,true);else if(b.dataset.k&&(b.dataset.k!=T.key||!left))load(b.dataset.k,!alive(b.dataset.k))};
+ $('levels').hidden=true;if(b.dataset.c){store.set('arrows:candy',candy?'0':'1');setCandy();upload();dirty=true}else if(b.dataset.m)transfer();else if(b.dataset.r)load(T.key,true);else if(b.dataset.k&&(b.dataset.k!=T.key||!left))load(b.dataset.k,!alive(b.dataset.k))};
 /* ---------- transfer code: every tower, level and star, to carry from the website to the app (or any phone to another) ----------
    "ARROWS1." + base64url of: checksum (4 bytes), header length (2), header JSON, then the raw bit lists the header points to */
 const KEYS_ALL=()=>[...Object.keys(SIZES),...LV.levels.map((l,i)=>'L'+(i+1))],sizeOf=k=>isLv(k)?LV.levels[+k.slice(1)-1].n:SIZES[k]?+k:0;
@@ -422,7 +469,7 @@ function won(){if(left)return;
   sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}.`,
    [[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)]],true,starsFor(miss));return}
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
-$('menu').onclick=menu;$('hint').onclick=useHint;
+$('menu').onclick=menu;$('hint').onclick=useHint;$('fuse').onclick=tapFuse;
 const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
 
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
@@ -432,7 +479,7 @@ const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(two|
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);
  // a touch that catches a moving view only stops it: it never counts as a tap on whatever slid under the finger
  const caught=!!fly||Math.hypot(...vel)>.02||performance.now()-movedAt<220;vel=[0,0];fly=null;dirty=true;
- if(pts.size==1)G={x:e.clientX,y:e.clientY,t:performance.now(),cam:{...cam},a:pick(e.clientX,e.clientY),drag:false,lt:performance.now(),caught,off:[0,0],lock:null};else if(G){G.multi=true}});
+ if(pts.size==1)G={x:e.clientX,y:e.clientY,t:performance.now(),cam:{...cam},a:pick(e.clientX,e.clientY,arm),drag:false,lt:performance.now(),caught,off:[0,0],lock:null};else if(G){G.multi=true}});
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||!G)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
  if(pts.size==2){const o=[...pts].find(q=>q[0]!=e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(a>10)cam.ppc=clamp(cam.ppc*b/a,ppcMin(),ppcMax);turn(dx/2,dy/2,true)}
  else if(pts.size==1){if(!G.drag){const X=e.clientX-G.x,Y=e.clientY-G.y;if(Math.hypot(X,Y)<=10)return;G.drag=true;G.lt=performance.now();G.lock=Math.abs(X)>2*Math.abs(Y)?1:Math.abs(Y)>2*Math.abs(X)?0:null;p[0]=e.clientX;p[1]=e.clientY;return}
@@ -443,9 +490,9 @@ cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||!G)ret
  p[0]=e.clientX;p[1]=e.clientY});
 const up=e=>{if(!pts.delete(e.pointerId)||!G)return;if(pts.size)return;const g=G,n=performance.now();G=null;
  if(e.type=='pointercancel'||g.multi){vel=[0,0];return}
- if(!g.drag){if(!g.caught&&n-g.t<650)shoot(g.a);return}
+ if(!g.drag){if(!g.caught&&n-g.t<650)arm?aimFuse(g.a):shoot(g.a);return}
  const sx=e.clientX-g.x,sy=e.clientY-g.y,L=Math.hypot(sx,sy);
- if(!g.caught&&g.a&&g.a.alive&&n-g.t<300&&L>18&&L<130&&gap(g.a)===null){const now={...cam};Object.assign(cam,g.cam);aim();const f=T.F[g.a.f],h=g.a.q[g.a.q.length-1],p=proj(at(f,...h)),q=proj(at(f,h[0]+DX[g.a.d],h[1]+DY[g.a.d])),vx=q[0]-p[0],vy=q[1]-p[1];
+ if(!arm&&!g.caught&&g.a&&g.a.alive&&n-g.t<300&&L>18&&L<130&&gap(g.a)===null){const now={...cam};Object.assign(cam,g.cam);aim();const f=T.F[g.a.f],h=g.a.q[g.a.q.length-1],p=proj(at(f,...h)),q=proj(at(f,h[0]+DX[g.a.d],h[1]+DY[g.a.d])),vx=q[0]-p[0],vy=q[1]-p[1];
   if((vx*sx+vy*sy)/L/(Math.hypot(vx,vy)||1)>.8){vel=[0,0];dirty=true;shoot(g.a);return}Object.assign(cam,now)}
  if(n-g.lt>60||calm||Math.hypot(...vel)<.25)vel=[0,0];else{const c=Math.min(1,1.4/Math.hypot(...vel));vel=[vel[0]*c,vel[1]*c]}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -456,7 +503,7 @@ function size(){VW=innerWidth;VH=innerHeight;const d=Math.min(devicePixelRatio||
 addEventListener('resize',size);
 
 let last=performance.now();
-function draw(buf,n,mode){if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.drawArrays(mode,0,n)}
+function draw(buf,n,mode,five){if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(0,4,gl.FLOAT,false,five?20:0,0);if(five){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,16)}else{gl.disableVertexAttribArray(1);gl.vertexAttrib1f(1,0)}gl.drawArrays(mode,0,n)}
 function frame(now){
  requestAnimationFrame(frame);const dt=Math.min(100,now-last);last=now;if(left&&!document.hidden&&$('sheet').hidden&&$('levels').hidden)secs+=dt/1e3;
  if(fly){const k=clamp((now-fly.t0)/fly.ms,0,1),q=ease(k);for(const p of KEYS)cam[p]=mix(fly.from[p],fly.to[p],q);cam.ppc=fly.from.ppc*(fly.to.ppc/fly.from.ppc)**q;if(k>=1)fly=null;dirty=true}
@@ -465,26 +512,29 @@ function frame(now){
  if(moves.length||hinted||pops.length)dirty=true;if(!dirty)return;dirty=false;
  if(pops.length){pops=pops.filter(p=>{const k=(now-p.t0)/420;p.l.z=k<=0||k>=1?0:Math.sin(Math.PI*k)*Math.min(4,T.h*.16);return k<1});upload(true)}
  const dyn=[];moves=moves.filter(m=>{const t=Math.max(0,now-m.t0)/1e3,a=m.a,f=T.F[a.f];
+  if(m.boom){if(now<m.t0)return true;if(!m.lit){m.lit=true;paint(a,false);if(m.snd)boom(m.snd)}if(t>.6)return false;burst(dyn,f,a,t);return true}
+  if(m.fuse&&now<m.t0){const k=clamp(1-(m.t0-now)/m.fuse,0,1);emit(dyn,f,a.q,3,1.12,.08);const q=slide(a,0),s=k*a.len;let pos=0,x=a.q[0][0],y=a.q[0][1];for(let i=0;i<q.length-1;i++){const L=Math.abs(q[i+1][0]-q[i][0])+Math.abs(q[i+1][1]-q[i][1]);if(s<=pos+L){x=mix(q[i][0],q[i+1][0],(s-pos)/L);y=mix(q[i][1],q[i+1][1],(s-pos)/L);break}pos+=L}
+   for(let i=0;i<5;i++)bit(dyn,f,x+Math.cos(now*.03+i*1.9)*.35*rnd(i+now),y+Math.sin(now*.041+i*2.3)*.35*rnd(i+now+9),.2,.2+.16*rnd(now+i),i%2?3.7:1.6,now*.01*i);return true}
   if(m.bump){if(t>.3){paint(a,true);dirty=true;const o=[];emit(o,f,a.q,a.col);dyn.push(...o);return false}emit(dyn,f,slide(a,m.bump*Math.sin(Math.PI*t/.3)),2,1,.07);return true}
-  const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,f,slide(a,s),a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
+  const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,f,slide(a,s),m.fuse?3:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
  aim();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D*1.1,B.D*1.6+T.w*4);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
+ gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform1f(uC,candy?1:0);gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D*1.1,B.D*1.6+T.w*4);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
- draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES);
- if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,bDyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);draw(bDyn,dyn.length/4,gl.TRIANGLES)}
+ draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES,true);
+ if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,bDyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);draw(bDyn,dyn.length/5,gl.TRIANGLES,true)}
 }
 // iOS can drop the graphics context while the app is in the background: save, then start clean
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEventListener('webglcontextrestored',()=>location.reload());
 async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();await Promise.all(keys.filter(k=>k.startsWith('arrows:')&&store.get(k)===null).map(async k=>{const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}))};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
- sound=store.get('arrows:sound')!=='0';sb();size();readDone();
+ sound=store.get('arrows:sound')!=='0';setCandy();sb();size();readDone();readFuse();
  let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k])k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();load(k,!alive(k));requestAnimationFrame(frame)}
 boot();
 // website only: people leave the game open for days, so when they come back, save and load the newest version
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RULES,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RULES,get fuses(){return fuses},get run(){return run},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>

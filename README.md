@@ -22,6 +22,10 @@ Headline font: Archivo Black, SIL Open Font License.
 
 Only in the iPhone app, because the website has no video ads. Try them in a browser by adding `#hearts` to the address. All the numbers are in `RULES` in `web/index.html`, and a live update can change them. Until the ad network is connected (`window.ArrowAds`), refills are free.
 
+## Fuses and candy canes
+
+30 arrows in a row with no mistake earns a fuse (`RULES.fuse`, up to 5 held). Light it on a stuck arrow and it blows up everything in its path. The candy cane look turns on by itself from December 1 to January 6, with a switch on the Levels screen; `#candy` previews it any time of year.
+
 ## Live updates
 
 Every push to `main` that changes `web/` or `app/` also publishes a live update. The iPhone app downloads it in the background and switches the next time the game restarts, with no App Store review. A broken update rolls back by itself.
