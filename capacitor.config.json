@@ -1,0 +1,8 @@
+{
+  "appId": "com.honestech.tenthousandarrows",
+  "appName": "10,000 Arrows",
+  "webDir": "www",
+  "server": { "iosScheme": "capacitor" },
+  "backgroundColor": "#000000",
+  "ios": { "backgroundColor": "#000000", "scrollEnabled": false }
+}
