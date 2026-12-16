@@ -295,7 +295,7 @@ const unlocked=()=>{let n=1;while(n<=COUNT&&DONE[n])n++;return Math.min(n,COUNT)
 function menu(){save();
  const up=unlocked(),stars=Object.values(DONE).reduce((a,b)=>a+b,0),freed=LV.levels.reduce((a,l,i)=>a+(DONE[i+1]?l[7]:0),0),total=LV.levels.reduce((a,l)=>a+l[7],0);
  const tile=i=>{const n=i+1,l=LV.levels[i],d=DONE[n],c=d?0:alive('L'+n);return`<button data-k="L${n}" ${n>up?'disabled':''} class="${d?'done':n==up?'next':''}" aria-label="Level ${n}${d?`, ${nice(l[1])}, ${d} of 3 stars`:n>up?', locked':''}"><b class="${d?'w':''}">${d?nice(l[1]):n}</b><span>${d?'★'.repeat(d):n>up?'Locked':c>0&&c<l[7]?`${c} left`:`${l[7]} arrows`}</span></button>`};
- $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-x="1">Keep playing</button></div><p>${fmt(freed)} of ${fmt(total)} arrows freed, ${stars} of ${COUNT*3} stars</p><div class="row"><button data-r="1">Restart this ${T.word?'level':'tower'}</button></div>`
+ $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-x="1">Keep playing</button></div><p>${fmt(freed)} of ${fmt(total)} arrows freed, ${stars} of ${COUNT*3} stars</p><div class="row"><button data-r="1">Restart this ${T.word?'level':'tower'}</button>${[10000,1000,100].filter(N=>String(N)!=T.key&&alive(N)>0&&alive(N)<N).map(N=>`<button data-k="${N}">Back to ${fmt(N)} tower, ${fmt(alive(N))} left</button>`).join('')}</div>`
   +LV.chapters.map(([name,col],c)=>`<h3>${name}</h3><div class="grid" style="--tint:${col}">${LV.levels.map((l,i)=>l[0]==c?tile(i):'').join('')}</div>`).join('')
   +`<h3>Giant towers</h3><div class="grid">${[100,1000,10000].map(N=>{const c=alive(N);return`<button data-k="${N}"><b>${N==10000?'10K':fmt(N)}</b><span>${c<0||c==N?'arrows':c?`${fmt(c)} left`:'Cleared'}</span></button>`}).join('')}</div></div>`;
  $('levels').hidden=false;$('levels').scrollTop=0;const at=$('levels').querySelector('.next');if(at&&up>9)at.scrollIntoView({block:'center'})}
@@ -357,7 +357,7 @@ async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();for(const k of keys)if(k.startsWith('arrows:')&&store.get(k)===null){const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
  sound=store.get('arrows:sound')!=='0';sb();size();readDone();
- let k=store.get('arrows:at')||'L1';if(!isLv(k)&&!SIZES[k])k='L1';if(isLv(k)&&!alive(k))k='L'+unlocked();load(k,!alive(k));requestAnimationFrame(frame)}
+ let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k])k='L1';if(isLv(k)&&!alive(k))k='L'+unlocked();load(k,!alive(k));requestAnimationFrame(frame)}
 boot();
 window.arrowGame={buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
