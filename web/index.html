@@ -175,7 +175,7 @@ const DER=gl.getExtension('OES_standard_derivatives');
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();
 gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec4 a;attribute float b;uniform float candy;varying float st;varying float on;uniform mat4 m;uniform vec3 e;uniform vec2 fog;uniform float pulse;uniform vec3 tint;varying vec3 c;
 void main(){gl_Position=m*vec4(a.xyz,1.);float k=a.w;
-vec3 q=k<1.?vec3(k):k<1.5?vec3(1.):k<2.5?mix(vec3(1.,.29,.21),vec3(.3,.72,1.),candy):k>3.6&&k<3.8?vec3(1.,.45,.08):k<3.5?mix(vec3(1.,.8,.05),vec3(1.,.55,.0),pulse):k<4.5?vec3(.42):tint*(k-5.);
+vec3 q=k<1.?vec3(k):k<1.5?vec3(1.):k<2.5?mix(vec3(1.,.29,.21),vec3(.3,.72,1.),candy):k>3.6&&k<3.8?vec3(1.,.45,.08):k>4.2&&k<4.4?vec3(.25,1.,.5):k<3.5?mix(vec3(1.,.8,.05),vec3(1.,.55,.0),pulse):k<4.5?vec3(.42):tint*(k-5.);
 float f=clamp((distance(a.xyz,e)-fog.x)/fog.y,0.,1.);c=q*mix(1.,k<1.?.55:.42,f);st=b;on=k>.99&&k<1.5?candy:0.;}`));
 gl.attachShader(P,sh(gl.FRAGMENT_SHADER,(DER?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;varying vec3 c;varying float st;varying float on;
 void main(){vec3 k=c;if(on>.5){float x=abs(fract(st*1.9)-.5)*2.,w=${DER?'clamp(fwidth(st)*3.8,.02,1.)':'.15'};float r=smoothstep(.5-w,.5+w,x);k*=mix(vec3(1.),vec3(.9,.05,.13),r);}gl_FragColor=vec4(k,1.);}`));
@@ -202,6 +202,11 @@ const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
 function burst(out,f,a,t){const k=t/.62,z=1-k;a.p.forEach(([x,y],i)=>{const g=a.id*31+i*7,w=rnd(g)*TAU,v=(2+rnd(g+1)*6)*t*(1.4-k*.5);
   bit(out,f,x+.5+Math.cos(w)*v,y+.5+Math.sin(w)*v,.1+(3+rnd(g+2)*7)*t*(1.2-k),.34*z,[3,3.7,1][i%3],w+t*9)});
  if(t<.16){const [x,y]=a.p[a.p.length>>1];bit(out,f,x+.5,y+.5,.12,(.5+t*14)*(1-t/.2),3.7,t*8);bit(out,f,x+.5,y+.5,.14,(.4+t*9)*(1-t/.2),1.6,-t*8)}}
+// holding an arrow: light it up with the path it would take. Green runs all the way out; orange stops at what is in the way
+function preview(out,a,now){const f=T.F[a.f],n=gap(a),col=n===null?4.3:3.7,[hx,hy]=a.q[a.q.length-1],far=n===null?edge(a)+9:n,flow=calm?0:now*.006%1;
+ emit(out,f,a.q,col,1.18,.07);
+ for(let i=0;i<far;i++){const d=i+.75+flow;if(d>far+.4)break;const z=n===null?clamp((far-d)/6,.25,1):1;bit(out,f,hx+DX[a.d]*d,hy+DY[a.d]*d,.09,.3*z,col)}
+ if(n!==null)emit(out,f,blockers(a)[0][0].q,col,1.18,.07)}
 // the stretch of the arrow's track (body + straight run out) from s to s+len
 function slide(a,s){const q=a.q.slice(),h=q[q.length-1];q.push([h[0]+DX[a.d]*(s+1),h[1]+DY[a.d]*(s+1)]);
  const out=[];let pos=0;const e=s+a.len;
@@ -333,8 +338,9 @@ function load(N,fresh){
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
  const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){Object.assign(cam,h,{yaw:-.95,pit:.5,ppc:h.ppc*.8});go(h,1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
- if(T.word){if(!T.lvl&&!DONE[1])tip='Tap an arrow to free it, or flick it the way it points. Its path has to be clear.';else if(h.ppc<8&&!seen.includes('z')){tip='Small arrows? Pinch to zoom in, then drag to move around.';store.set('arrows:tip',seen+'z')}}
+ if(T.word){if(!T.lvl&&!DONE[1])tip='Tap an arrow to free it, or hold it to see its path first. The path has to be clear.';else if(h.ppc<8&&!seen.includes('z')){tip='Small arrows? Pinch to zoom in, then drag to move around.';store.set('arrows:tip',seen+'z')}}
  else if(!seen.includes('t')){tip='Drag to turn the tower, pinch to zoom.';store.set('arrows:tip',seen+'t')}
+ if(!tip&&!seen.includes('h')&&(Object.keys(DONE).length||left<T.N)){tip='New: hold an arrow to see its path. Let go to send it, or slide away to cancel.';store.set('arrows:tip',seen+'h')}
  $('tip').textContent=tip;$('tip').style.opacity=1;$('tip').hidden=!tip;
  badge();dirty=true;if(!left)won();else if(LIMITS&&hearts<=0)outOfHearts();
 }
@@ -474,23 +480,25 @@ $('menu').onclick=menu;$('hint').onclick=useHint;$('fuse').onclick=tapFuse;
 const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
 
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
-const pts=new Map();let G=null;
+const pts=new Map();let G=null,holdT=0;
 let movedAt=-1e9;
 const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(two||zoomed()){cam.x-=dx/cam.ppc;cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*1.9;cam.pit+=dy/VW*1.6}return}const k=walk(),e=.01,lap=angle(cam.yaw+e)-angle(cam.yaw-e);cam.yaw-=dx/cam.ppc*mix(2*e/Math.max(lap,e*.5)/Math.max(reach(),.6*T.w),TAU/12/T.w,k);cam.t+=dy/cam.ppc;dirty=true};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);
  // a touch that catches a moving view only stops it: it never counts as a tap on whatever slid under the finger
  const caught=!!fly||Math.hypot(...vel)>.02||performance.now()-movedAt<220;vel=[0,0];fly=null;dirty=true;
- if(pts.size==1)G={x:e.clientX,y:e.clientY,t:performance.now(),cam:{...cam},a:pick(e.clientX,e.clientY,arm),drag:false,lt:performance.now(),caught,off:[0,0],lock:null};else if(G){G.multi=true}});
+ if(pts.size==1)G={x:e.clientX,y:e.clientY,t:performance.now(),cam:{...cam},a:pick(e.clientX,e.clientY,arm),drag:false,lt:performance.now(),caught,off:[0,0],lock:null};else if(G){G.multi=true;G.hold=false}
+ clearTimeout(holdT);const g=G;if(g&&!g.multi&&g.a&&!arm&&!(LIMITS&&hearts<=0))holdT=setTimeout(()=>{if(G==g&&!g.drag&&!g.multi&&g.a.alive&&!moves.some(m=>m.a==g.a)){g.hold=true;dirty=true;buzz('ok')}},230)});
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||!G)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
  if(pts.size==2){const o=[...pts].find(q=>q[0]!=e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(a>10)cam.ppc=clamp(cam.ppc*b/a,ppcMin(),ppcMax);turn(dx/2,dy/2,true)}
- else if(pts.size==1){if(!G.drag){const X=e.clientX-G.x,Y=e.clientY-G.y;if(Math.hypot(X,Y)<=10)return;G.drag=true;G.lt=performance.now();G.lock=Math.abs(X)>2*Math.abs(Y)?1:Math.abs(Y)>2*Math.abs(X)?0:null;p[0]=e.clientX;p[1]=e.clientY;return}
+ else if(pts.size==1){if(!G.drag){const X=e.clientX-G.x,Y=e.clientY-G.y;if(Math.hypot(X,Y)<=(G.hold?18:10))return;G.drag=true;if(G.hold){G.hold=false;dirty=true}G.lt=performance.now();G.lock=Math.abs(X)>2*Math.abs(Y)?1:Math.abs(Y)>2*Math.abs(X)?0:null;p[0]=e.clientX;p[1]=e.clientY;return}
   if(G.drag){let dx=e.clientX-p[0],dy=e.clientY-p[1];
    // a mostly sideways (or up and down) drag stays on that line until the finger clearly leaves it
    if(G.lock!==null&&!zoomedWord()){G.off[G.lock]+=G.lock?dy:dx;if(Math.abs(G.off[G.lock])>36)G.lock=null;else if(G.lock)dy=0;else dx=0}
    turn(dx,dy);const n=performance.now(),k=Math.max(8,n-G.lt);vel=[mix(vel[0],dx/k,.5),mix(vel[1],dy/k,.5)];G.lt=n}else return}
  p[0]=e.clientX;p[1]=e.clientY});
-const up=e=>{if(!pts.delete(e.pointerId)||!G)return;if(pts.size)return;const g=G,n=performance.now();G=null;
+const up=e=>{if(!pts.delete(e.pointerId)||!G)return;if(pts.size)return;const g=G,n=performance.now();G=null;clearTimeout(holdT);dirty=true;
  if(e.type=='pointercancel'||g.multi){vel=[0,0];return}
+ if(!g.drag&&g.hold){if(gap(g.a)===null)shoot(g.a);else say('Blocked, so it stayed put. No mistake counted.',2200);return} // the player saw the path, so a blocked one is not a mistake
  if(!g.drag){if(!g.caught&&n-g.t<650)arm?aimFuse(g.a):shoot(g.a);return}
  const sx=e.clientX-g.x,sy=e.clientY-g.y,L=Math.hypot(sx,sy);
  if(!arm&&!g.caught&&g.a&&g.a.alive&&n-g.t<300&&L>18&&L<130&&gap(g.a)===null){const now={...cam};Object.assign(cam,g.cam);aim();const f=T.F[g.a.f],h=g.a.q[g.a.q.length-1],p=proj(at(f,...h)),q=proj(at(f,h[0]+DX[g.a.d],h[1]+DY[g.a.d])),vx=q[0]-p[0],vy=q[1]-p[1];
@@ -510,7 +518,7 @@ function frame(now){
  if(fly){const k=clamp((now-fly.t0)/fly.ms,0,1),q=ease(k);for(const p of KEYS)cam[p]=mix(fly.from[p],fly.to[p],q);cam.ppc=fly.from.ppc*(fly.to.ppc/fly.from.ppc)**q;if(k>=1)fly=null;dirty=true}
  if(!pts.size&&(Math.abs(vel[0])+Math.abs(vel[1])>.01)){turn(vel[0]*dt,vel[1]*dt);const k=.988**dt;vel=[vel[0]*k,vel[1]*k];if(Math.hypot(...vel)<.02)vel=[0,0]}
  if(sway&&!calm&&!fly&&!pts.size&&now>sway&&$('sheet').className=='low'&&!$('sheet').hidden){cam.yaw=.5*Math.sin((now-sway)/1100);cam.pit=.18*Math.sin((now-sway)/1700);dirty=true}
- if(moves.length||hinted||pops.length)dirty=true;if(!dirty)return;dirty=false;
+ if(moves.length||hinted||pops.length||(G&&G.hold))dirty=true;if(!dirty)return;dirty=false;
  if(pops.length){pops=pops.filter(p=>{const k=(now-p.t0)/420;p.l.z=k<=0||k>=1?0:Math.sin(Math.PI*k)*Math.min(4,T.h*.16);return k<1});upload(true)}
  const dyn=[];moves=moves.filter(m=>{const t=Math.max(0,now-m.t0)/1e3,a=m.a,f=T.F[a.f];
   if(m.boom){if(now<m.t0)return true;if(!m.lit){m.lit=true;paint(a,false);if(m.snd)boom(m.snd)}if(t>.6)return false;burst(dyn,f,a,t);return true}
@@ -518,6 +526,7 @@ function frame(now){
    for(let i=0;i<5;i++)bit(dyn,f,x+Math.cos(now*.03+i*1.9)*.35*rnd(i+now),y+Math.sin(now*.041+i*2.3)*.35*rnd(i+now+9),.2,.2+.16*rnd(now+i),i%2?3.7:1.6,now*.01*i);return true}
   if(m.bump){if(t>.3){paint(a,true);dirty=true;const o=[];emit(o,f,a.q,a.col);dyn.push(...o);return false}emit(dyn,f,slide(a,m.bump*Math.sin(Math.PI*t/.3)),2,1,.07);return true}
   const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,f,slide(a,s),m.fuse?3:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
+ if(G&&G.hold&&G.a.alive)preview(dyn,G.a,now);
  aim();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform1f(uC,candy?1:0);gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D*1.1,B.D*1.6+T.w*4);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
