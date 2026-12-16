@@ -14,15 +14,21 @@ button:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 110px 30px #e0200fcc}
 #flash.on{animation:fl .55s ease-out}@keyframes fl{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-header{position:fixed;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 40px;text-align:center;pointer-events:none;background:linear-gradient(#000 45%,#0000)}
-h1{margin:0;font:400 clamp(24px,7.8vw,46px)/1.05 "Archivo Black","Arial Black",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-#bar{height:4px;margin:12px auto 8px;max-width:420px;background:#333;border-radius:4px;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:#fff}
-#stat{margin:0;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
+header{position:fixed;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px 44px;pointer-events:none;background:linear-gradient(#000 55%,#0000)}
+header>div:first-child{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;max-width:620px;margin:auto}
+h1{margin:0;font:400 clamp(38px,13vw,72px)/1 "Archivo Black","Arial Black",sans-serif;display:flex;overflow:hidden;white-space:nowrap}
+h1 span{display:block}h1 .d{width:.69em;text-align:center}h1 .roll{animation:roll .26s cubic-bezier(.2,.9,.3,1)}@keyframes roll{0%{transform:translateY(-70%);opacity:0}}
+.pill{justify-self:start;display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;background:#2b2b2e;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#miss{justify-self:end}#miss svg{width:11px;height:11px;stroke:var(--bad);stroke-width:3.4}#miss.hit{animation:hit .45s}@keyframes hit{0%,60%{background:var(--bad)}30%{transform:scale(1.14)}}
+#stat{margin:2px 0 10px;text-align:center;font-size:15px;font-weight:600;color:#c9c9cd}
+#bar{height:6px;margin:auto;max-width:420px;background:#333;border-radius:6px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--tint,#fff);transition:width .25s}
 #tip{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);margin:auto;max-width:340px;text-align:center;pointer-events:none;background:#000d;padding:12px 16px;border-radius:14px;transition:opacity .4s}
-footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;gap:10px;padding:30px 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(#0000,#000 75%);pointer-events:none}
-footer button{pointer-events:auto;min-height:48px;padding:0 20px;border-radius:24px;background:#2b2b2e;font-weight:700}
-#hint{background:#fff;color:#000}
+footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;padding:34px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000 70%);pointer-events:none}
+footer div{display:flex;gap:6px;padding:6px;border-radius:26px;background:#1d1d20}
+footer button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:92px;height:56px;border-radius:20px;background:none;font-size:13px;font-weight:700}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#hint{background:#fff;color:#000}#snd[aria-pressed=false]{color:#8d8d93}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=true] .off{display:none}
 #sheet{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px}
 #sheet.low{background:none;place-items:end center;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #stars{font-size:40px;line-height:1;letter-spacing:6px;margin:0 0 10px!important;color:var(--tint,#ffc414)!important}#stars i{font-style:normal;color:#4a4a50}
@@ -53,9 +59,9 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 </style></head><body>
 <canvas id="c" aria-label="Puzzle board. Tap an arrow to free it, drag to turn the view."></canvas>
 <div id="flash"></div>
-<header><h1 id="t">Arrows Await</h1><div id="bar"><i></i></div><p id="stat">&nbsp;</p></header>
+<header><div><span class="pill" id="where"></span><h1 id="t"></h1><span class="pill" id="miss"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg><span id="mn">0</span></span></div><p id="stat">&nbsp;</p><div id="bar"><i></i></div></header>
 <div id="tip"></div>
-<footer><button id="hint">Hint</button><button id="snd" aria-pressed="true">Sound on</button><button id="menu">Levels</button></footer>
+<footer><div><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.2 1 1.9h6c0-.7.3-1.3 1-1.9a6.5 6.5 0 0 0-4-11.6z"/></svg>Hint</button><button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Sound</button><button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Levels</button></div></footer>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="sh"><p id="stars" hidden></p><h2 id="sh"></h2><p id="sp"></p><div id="sb"></div></div></div>
 <div id="levels" hidden></div>
 <script src="levels.js"></script>
@@ -243,8 +249,15 @@ function pick(x,y){aim();
 /* ---------- play ---------- */
 let winT=0,pops=[],sway=0,left=0,miss=0,streak=0,secs=0,moves=[],hinted=null,sound=true,ac=null,saveT=0;
 const fmt=n=>n.toLocaleString('en-US');
-function hud(){$('t').textContent=left?`${left} ${left==1?'Arrow Awaits':'Arrows Await'}`:'All Arrows Free';
- $('bar').firstChild.style.width=100*(1-left/T.N)+'%';$('stat').textContent=`${T.word?`Level ${T.lvl+1}, `:''}${miss} ${miss==1?'mistake':'mistakes'}${streak>2?`, ${streak} in a row`:''}`}
+let shown='';
+// the countdown: only the digits that changed roll in
+function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.setAttribute('aria-label',n+' arrows left');
+ if(n!=shown){h.innerHTML=[...n].map((c,i)=>`<span class="${c==','?'':'d'}${!fresh&&old.slice(-n.length)[i]!=c?' roll':''}" aria-hidden="true">${c}</span>`).join('');shown=n}
+ $('where').textContent=T.word?'Level '+(T.lvl+1):'Tower';
+ if(!fresh&&+$('mn').textContent<miss){$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit')}
+ $('mn').textContent=miss;$('miss').setAttribute('aria-label',miss+(miss==1?' mistake':' mistakes'));
+ $('bar').firstChild.style.width=100*(1-left/T.N)+'%';$('bar').style.setProperty('--tint',T.word?LV.chapters[T.c][1]:'#fff');
+ $('stat').textContent=!left?'all free':`${left==1?'arrow':'arrows'} left${streak>2?`, ${streak} in a row`:''}`}
 let unsaved=false;
 function save(){unsaved=false;if(T.word&&!left&&DONE[T.lvl+1]){store.del('arrows:'+T.key);store.set('arrows:at',T.key);return}
  const n=Math.ceil(T.N/8),al=new Uint8Array(n),rd=new Uint8Array(n);for(const a of T.A){if(a.alive)al[a.id>>3]|=1<<(a.id&7);if(a.red)rd[a.id>>3]|=1<<(a.id&7)}
@@ -258,7 +271,7 @@ function load(N,fresh){
  if(isLv(N)){const i=+N.slice(1)-1;T=buildWord(i);if(s&&s.seed!==T.seed)s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else T=build(+N,s?s.seed:Math.random()*1e9|0);
  pops=[];sway=0;$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
- left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud();save();
+ left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
  const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){Object.assign(cam,h,{yaw:-.95,pit:.5,ppc:h.ppc*.8});go(h,1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
  if(T.word){if(!T.lvl&&!DONE[1])tip='Tap an arrow to free it, or flick it the way it points. Its path has to be clear.';else if(h.ppc<8&&!seen.includes('z')){tip='Small arrows? Pinch to zoom in, then drag to move around.';store.set('arrows:tip',seen+'z')}}
@@ -361,7 +374,7 @@ function won(){if(left)return;
    [[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)]],true,starsFor(miss));return}
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
 $('menu').onclick=menu;$('hint').onclick=hint;
-const sb=()=>{$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
+const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
 
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
 const pts=new Map();let G=null;
