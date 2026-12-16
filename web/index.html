@@ -207,17 +207,20 @@ function paint(a,show){let d;if(show){const o=[];emit(o,T.F[a.f],a.q,a.col);d=ne
  gl.bindBuffer(gl.ARRAY_BUFFER,bArr);gl.bufferSubData(gl.ARRAY_BUFFER,a.off*4,d);dirty=true}
 
 /* ---------- camera ---------- */
-const TAN=Math.tan(.54),PIT=26;let VW=1,VH=1,dirty=true,fly=null,vel=[0,0];
+const TAN=Math.tan(.54),ROLL=16;let VW=1,VH=1,dirty=true,fly=null,vel=[0,0];
 const cam={yaw:.62,t:0,ppc:15,x:0,y:0,pit:0},KEYS=['yaw','t','x','y','pit'];let B={};
-const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15;
+const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15,zoomedWord=()=>T.word&&zoomed();
 const ppcMin=()=>T.word?fit()*(sway?.3:.8):Math.min(VH/(T.h*1.15+3*T.w),VW/(T.w*4.2)),ppcMax=56;
-const home=()=>{if(T.word)return{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.62,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.27),ppc}};
-function pitch(t){return t<0?mix(-.2,-1.4,-t/PIT):t>T.h?mix(.45,1.42,(t-T.h)/PIT):mix(-.2,.45,Math.min(1,t/T.h/.6))}
+const home=()=>{if(T.word)return{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.62,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
+const ext=()=>ROLL+1.5*T.w;
+function pitch(t){return t<0?mix(-.2,-1.25,Math.min(1,-t/ROLL)):t>T.h?mix(.45,1.25,Math.min(1,(t-T.h)/ROLL)):mix(-.2,.45,Math.min(1,t/T.h/.6))}
+// how far from the tower's middle the view is aimed: the outer wall, or less while sliding across the top or bottom
+const reach=()=>1.5*T.w-Math.max(0,(cam.t<0?-cam.t:cam.t-T.h)-ROLL);
 function aim(){
- cam.ppc=clamp(cam.ppc,ppcMin(),ppcMax);cam.t=clamp(cam.t,-PIT,T.h+PIT);
+ cam.ppc=clamp(cam.ppc,ppcMin(),ppcMax);cam.t=clamp(cam.t,-ext(),T.h+ext());
  const W=!!T.word;if(W){cam.yaw=clamp(cam.yaw,-1,1);cam.pit=clamp(cam.pit,-.75,.75);const mx=Math.max(0,T.w/2-VW/cam.ppc*.25),my=sway?1e3:Math.max(0,T.h/2-VH/cam.ppc*.2);cam.x=clamp(cam.x,-mx,mx);cam.y=clamp(cam.y,-my,my)}
- const D=(W?0:1.5*T.w)+VH/cam.ppc/2/TAN,p=W?cam.pit:pitch(cam.t),x=W?cam.x:0,y=W?cam.y:clamp(cam.t,0,T.h),n=[Math.sin(cam.yaw)*Math.cos(p),Math.sin(p),Math.cos(cam.yaw)*Math.cos(p)];
- const e=add([x,y,0],n,D),f=n.map(x=>-x),r=norm(cross(f,[0,1,0])),u=cross(r,f),near=1.5,far=D+T.h*2+T.w*4,as=VW/VH;
+ const D=VH/cam.ppc/2/TAN,r0=W?0:reach(),p=W?cam.pit:pitch(cam.t),x=W?cam.x:Math.sin(cam.yaw)*r0,y=W?cam.y:clamp(cam.t,0,T.h),z0=W?0:Math.cos(cam.yaw)*r0,n=[Math.sin(cam.yaw)*Math.cos(p),Math.sin(p),Math.cos(cam.yaw)*Math.cos(p)];
+ const e=add([x,y,z0],n,D),f=n.map(x=>-x),r=norm(cross(f,[0,1,0])),u=cross(r,f),near=1.5,far=D+T.h*2+T.w*6,as=VW/VH;
  const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1],A=1/TAN/as,C=1/TAN,q=(far+near)/(near-far),z=2*far*near/(near-far),M=[];
  for(let c=0;c<4;c++){M[c*4]=V[c*4]*A;M[c*4+1]=V[c*4+1]*C;M[c*4+2]=V[c*4+2]*q+V[c*4+3]*z;M[c*4+3]=-V[c*4+2]}
  B={e,f,r,u,M,D,as};
@@ -229,12 +232,12 @@ function pick(x,y){aim();
   const p=add(add(B.e,d,t),f.o,-1),u=dot(p,f.u),v=dot(p,f.v);if(u<0||v<0||u>=f.gw||v>=f.gh||f.mask&&!f.mask(u|0,v|0))return;best={t,f,u,v}});
  if(!best)return null;
  // forgiving touch: a finger covers several cells when zoomed out, so prefer a free arrow right beside it
- const {f,u,v,t}=best,px=VH/2/TAN/t,rad=clamp(13/px,.5,2.2),direct=f.g[(v|0)*f.gw+(u|0)];
+ const {f,u,v,t}=best,px=VH/2/TAN/t,rad=clamp(22/px,.5,2.4),direct=f.g[(v|0)*f.gw+(u|0)];
  if(direct>=0&&gap(T.A[direct])===null)return T.A[direct];
  let near=null,nd=9,free=null,fd=9;const R=Math.ceil(rad);
  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const cx=(u|0)+i,cy=(v|0)+j;if(cx<0||cy<0||cx>=f.gw||cy>=f.gh)continue;const id=f.g[cy*f.gw+cx];if(id<0)continue;
   const q=Math.hypot(cx+.5-u,cy+.5-v);if(q>rad+.4)continue;if(q<nd){nd=q;near=T.A[id]}if(q<fd&&gap(T.A[id])===null){fd=q;free=T.A[id]}}
- if(direct>=0)return free&&px<17&&fd<rad?free:T.A[direct];
+ if(direct>=0)return free&&fd*px<22?free:T.A[direct];
  return free||near}
 
 /* ---------- play ---------- */
@@ -292,8 +295,12 @@ function hint(){let best=null,bs=1e9;
  hinted=best;best.col=3;paint(best,true);
  if(T.word){const p=at(T.F[0],...best.q[best.q.length-1]),near=fit()<11||zoomed();go({...cam,yaw:0,pit:0,x:near?p[0]:0,y:near?p[1]:0,ppc:near?Math.max(cam.ppc,15):cam.ppc},600);return}
  const f=T.F[best.f],p=at(f,...best.q[best.q.length-1]),ppc=Math.max(cam.ppc,15);let t,yaw=cam.yaw;
- if(f.n[1])t=f.n[1]>0?T.h+PIT*.75:-PIT*.75;else{t=p[1];yaw=Math.atan2(f.n[0]*T.w*1.2+p[0]*.6,f.n[2]*T.w*1.2+p[2]*.6)}
- yaw=cam.yaw+Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw));go({...cam,yaw,t:clamp(t,-PIT,T.h+PIT),ppc},600)}
+ if(f.n[1]){const k=ROLL+1.5*T.w-Math.hypot(p[0],p[2]);yaw=Math.atan2(p[0],p[2]);t=f.n[1]>0?T.h+k:-k}else{t=p[1];yaw=Math.atan2(f.n[0]*T.w*1.2+p[0]*.6,f.n[2]*T.w*1.2+p[2]*.6)}
+ // try angles around that one and keep the clearest: on screen, not behind another wall, facing the player
+ const was={...cam};let top=-1e9,by=yaw,bt=t;for(let k=-14;k<=14;k++)for(const dt of [0,-9,9]){Object.assign(cam,{yaw:yaw+k*.11,t:t+dt,ppc});aim();const s=proj(p),u=proj(at(f,best.q[best.q.length-1][0]+1,best.q[best.q.length-1][1])),v=proj(at(f,best.q[best.q.length-1][0],best.q[best.q.length-1][1]+1));
+  if(s[0]<30||s[0]>VW-30||s[1]<130||s[1]>VH-130||pick(...s)!==best)continue;const size=Math.abs((u[0]-s[0])*(v[1]-s[1])-(u[1]-s[1])*(v[0]-s[0]))/ppc/ppc,q=size-Math.hypot(s[0]-VW/2,s[1]-VH/2)/VH*.8-Math.abs(dt)*.01;if(q>top){top=q;by=cam.yaw;bt=cam.t}}
+ Object.assign(cam,was);aim();yaw=by;t=bt;
+ yaw=cam.yaw+Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw));go({...cam,yaw,t:clamp(t,-ext(),T.h+ext()),ppc},600)}
 
 /* ---------- sheet ---------- */
 function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';$('stars').hidden=!stars;$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=h;$('sp').textContent=p;const b=$('sb');b.textContent='';
@@ -358,22 +365,27 @@ const sb=()=>{$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttr
 
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
 const pts=new Map();let G=null;
-const turn=(dx,dy,two)=>{dirty=true;if(T.word){if(two||zoomed()){cam.x-=dx/cam.ppc;cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*1.9;cam.pit+=dy/VW*1.6}return}cam.yaw-=dx/cam.ppc/(1.5*T.w);cam.t+=dy/cam.ppc*(cam.t>T.h||cam.t<0?.9:1);dirty=true};
-cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);vel=[0,0];
- if(fly&&fly.ms>1000){Object.assign(cam,fly.to)}fly=null;dirty=true;
- if(pts.size==1)G={x:e.clientX,y:e.clientY,t:performance.now(),cam:{...cam},a:pick(e.clientX,e.clientY),drag:false,lt:performance.now()};else if(G){G.multi=true}});
+let movedAt=-1e9;
+const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(two||zoomed()){cam.x-=dx/cam.ppc;cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*1.9;cam.pit+=dy/VW*1.6}return}cam.yaw-=dx/cam.ppc/Math.max(reach(),.6*T.w);cam.t+=dy/cam.ppc;dirty=true};
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);
+ // a touch that catches a moving view only stops it: it never counts as a tap on whatever slid under the finger
+ const caught=!!fly||Math.hypot(...vel)>.02||performance.now()-movedAt<220;vel=[0,0];fly=null;dirty=true;
+ if(pts.size==1)G={x:e.clientX,y:e.clientY,t:performance.now(),cam:{...cam},a:pick(e.clientX,e.clientY),drag:false,lt:performance.now(),caught,off:[0,0],lock:null};else if(G){G.multi=true}});
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p||!G)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
  if(pts.size==2){const o=[...pts].find(q=>q[0]!=e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(a>10)cam.ppc=clamp(cam.ppc*b/a,ppcMin(),ppcMax);turn(dx/2,dy/2,true)}
- else if(pts.size==1){if(!G.drag&&Math.hypot(e.clientX-G.x,e.clientY-G.y)>9)G.drag=true;
-  if(G.drag){turn(dx,dy);const n=performance.now(),k=Math.max(8,n-G.lt);vel=[mix(vel[0],dx/k,.5),mix(vel[1],dy/k,.5)];G.lt=n}else return}
+ else if(pts.size==1){if(!G.drag){const X=e.clientX-G.x,Y=e.clientY-G.y;if(Math.hypot(X,Y)<=10)return;G.drag=true;G.lt=performance.now();G.lock=Math.abs(X)>2*Math.abs(Y)?1:Math.abs(Y)>2*Math.abs(X)?0:null;p[0]=e.clientX;p[1]=e.clientY;return}
+  if(G.drag){let dx=e.clientX-p[0],dy=e.clientY-p[1];
+   // a mostly sideways (or up and down) drag stays on that line until the finger clearly leaves it
+   if(G.lock!==null&&!zoomedWord()){G.off[G.lock]+=G.lock?dy:dx;if(Math.abs(G.off[G.lock])>36)G.lock=null;else if(G.lock)dy=0;else dx=0}
+   turn(dx,dy);const n=performance.now(),k=Math.max(8,n-G.lt);vel=[mix(vel[0],dx/k,.5),mix(vel[1],dy/k,.5)];G.lt=n}else return}
  p[0]=e.clientX;p[1]=e.clientY});
 const up=e=>{if(!pts.delete(e.pointerId)||!G)return;if(pts.size)return;const g=G,n=performance.now();G=null;
  if(e.type=='pointercancel'||g.multi){vel=[0,0];return}
- if(!g.drag){shoot(g.a);return}
+ if(!g.drag){if(!g.caught&&n-g.t<650)shoot(g.a);return}
  const sx=e.clientX-g.x,sy=e.clientY-g.y,L=Math.hypot(sx,sy);
- if(g.a&&g.a.alive&&n-g.t<380&&L>18&&gap(g.a)===null){const now={...cam};Object.assign(cam,g.cam);aim();const f=T.F[g.a.f],h=g.a.q[g.a.q.length-1],p=proj(at(f,...h)),q=proj(at(f,h[0]+DX[g.a.d],h[1]+DY[g.a.d])),vx=q[0]-p[0],vy=q[1]-p[1];
+ if(!g.caught&&g.a&&g.a.alive&&n-g.t<300&&L>18&&L<130&&gap(g.a)===null){const now={...cam};Object.assign(cam,g.cam);aim();const f=T.F[g.a.f],h=g.a.q[g.a.q.length-1],p=proj(at(f,...h)),q=proj(at(f,h[0]+DX[g.a.d],h[1]+DY[g.a.d])),vx=q[0]-p[0],vy=q[1]-p[1];
   if((vx*sx+vy*sy)/L/(Math.hypot(vx,vy)||1)>.8){vel=[0,0];dirty=true;shoot(g.a);return}Object.assign(cam,now)}
- if(n-g.lt>80||calm)vel=[0,0]};
+ if(n-g.lt>60||calm||Math.hypot(...vel)<.25)vel=[0,0];else{const c=Math.min(1,1.4/Math.hypot(...vel));vel=[vel[0]*c,vel[1]*c]}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;cam.ppc=clamp(cam.ppc*Math.exp(-e.deltaY*.0015),ppcMin(),ppcMax);dirty=true},{passive:false});
 for(const t of ['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
@@ -386,7 +398,7 @@ function draw(buf,n,mode){if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.ver
 function frame(now){
  requestAnimationFrame(frame);const dt=Math.min(100,now-last);last=now;if(left&&!document.hidden&&$('sheet').hidden&&$('levels').hidden)secs+=dt/1e3;
  if(fly){const k=clamp((now-fly.t0)/fly.ms,0,1),q=ease(k);for(const p of KEYS)cam[p]=mix(fly.from[p],fly.to[p],q);cam.ppc=fly.from.ppc*(fly.to.ppc/fly.from.ppc)**q;if(k>=1)fly=null;dirty=true}
- if(!pts.size&&(Math.abs(vel[0])+Math.abs(vel[1])>.01)){turn(vel[0]*dt,vel[1]*dt);const k=.994**dt;vel=[vel[0]*k,vel[1]*k]}
+ if(!pts.size&&(Math.abs(vel[0])+Math.abs(vel[1])>.01)){turn(vel[0]*dt,vel[1]*dt);const k=.988**dt;vel=[vel[0]*k,vel[1]*k];if(Math.hypot(...vel)<.02)vel=[0,0]}
  if(sway&&!calm&&!fly&&!pts.size&&now>sway&&$('sheet').className=='low'&&!$('sheet').hidden){cam.yaw=.5*Math.sin((now-sway)/1100);cam.pit=.18*Math.sin((now-sway)/1700);dirty=true}
  if(moves.length||hinted||pops.length)dirty=true;if(!dirty)return;dirty=false;
  if(pops.length){pops=pops.filter(p=>{const k=(now-p.t0)/420;p.l.z=k<=0||k>=1?0:Math.sin(Math.PI*k)*Math.min(4,T.h*.16);return k<1});upload(true)}
@@ -394,7 +406,7 @@ function frame(now){
   if(m.bump){if(t>.3){paint(a,true);dirty=true;const o=[];emit(o,f,a.q,a.col);dyn.push(...o);return false}emit(dyn,f,slide(a,m.bump*Math.sin(Math.PI*t/.3)),2,1,.07);return true}
   const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,f,slide(a,s),a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
  aim();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D-1.2*T.w,B.D*.9+T.w*3);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
+ gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D*1.1,B.D*1.6+T.w*4);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
  draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES);
  if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,bDyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);draw(bDyn,dyn.length/4,gl.TRIANGLES)}
