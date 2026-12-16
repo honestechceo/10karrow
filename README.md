@@ -18,6 +18,10 @@ iPhone only, portrait, works offline. No ads, accounts or tracking.
 
 Headline font: Archivo Black, SIL Open Font License.
 
+## Hearts and hints
+
+Only in the iPhone app, because the website has no video ads. Try them in a browser by adding `#hearts` to the address. All the numbers are in `RULES` in `web/index.html`, and a live update can change them. Until the ad network is connected (`window.ArrowAds`), refills are free.
+
 ## Live updates
 
 Every push to `main` that changes `web/` or `app/` also publishes a live update. The iPhone app downloads it in the background and switches the next time the game restarts, with no App Store review. A broken update rolls back by itself.

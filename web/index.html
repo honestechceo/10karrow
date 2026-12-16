@@ -19,7 +19,7 @@ header>div:first-child{display:grid;grid-template-columns:1fr auto 1fr;align-ite
 h1{margin:0;font:400 clamp(38px,13vw,72px)/1 "Archivo Black","Arial Black",sans-serif;display:flex;overflow:hidden;white-space:nowrap}
 h1 span{display:block}h1 .d{width:.69em;text-align:center}h1 .roll{animation:roll .26s cubic-bezier(.2,.9,.3,1)}@keyframes roll{0%{transform:translateY(-70%);opacity:0}}
 .pill{justify-self:start;display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;background:#2b2b2e;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-#miss{justify-self:end}#miss svg{width:11px;height:11px;stroke:var(--bad);stroke-width:3.4}#miss.hit{animation:hit .45s}@keyframes hit{0%,60%{background:var(--bad)}30%{transform:scale(1.14)}}
+#miss{justify-self:end}#miss svg{width:11px;height:11px;stroke:var(--bad);stroke-width:3.4}#miss .h{display:none;fill:var(--bad);stroke:none}#miss.life .x{display:none}#miss.life .h{display:block}#miss.life svg{width:17px;height:17px}#miss.gain{animation:gain .5s}@keyframes gain{40%{transform:scale(1.25);background:#5a1f19}}#miss.hit{animation:hit .45s}@keyframes hit{0%,60%{background:var(--bad)}30%{transform:scale(1.14)}}
 #stat{margin:2px 0 10px;text-align:center;font-size:15px;font-weight:600;color:#c9c9cd}
 #bar{height:6px;margin:auto;max-width:420px;background:#333;border-radius:6px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--tint,#fff);transition:width .25s}
@@ -28,7 +28,7 @@ footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;padding
 footer div{display:flex;gap:6px;padding:6px;border-radius:26px;background:#1d1d20}
 footer button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:92px;height:56px;border-radius:20px;background:none;font-size:13px;font-weight:700}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#hint{background:#fff;color:#000}#snd[aria-pressed=false]{color:#8d8d93}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=true] .off{display:none}
+#hint{position:relative;background:#fff;color:#000}#hb{position:absolute;top:5px;right:16px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#000;color:#fff;font-size:13px;line-height:20px;text-align:center}#snd[aria-pressed=false]{color:#8d8d93}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=true] .off{display:none}
 #sheet{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px}
 #sheet.low{background:none;place-items:end center;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #stars{font-size:40px;line-height:1;letter-spacing:6px;margin:0 0 10px!important;color:var(--tint,#ffc414)!important}#stars i{font-style:normal;color:#4a4a50}
@@ -59,9 +59,9 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 </style></head><body>
 <canvas id="c" aria-label="Puzzle board. Tap an arrow to free it, drag to turn the view."></canvas>
 <div id="flash"></div>
-<header><div><span class="pill" id="where"></span><h1 id="t"></h1><span class="pill" id="miss"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg><span id="mn">0</span></span></div><p id="stat">&nbsp;</p><div id="bar"><i></i></div></header>
+<header><div><span class="pill" id="where"></span><h1 id="t"></h1><span class="pill" id="miss"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="x" d="M2 2l8 8M10 2l-8 8"/><path class="h" d="M6 10.6C2.6 8.2 1 6.400 1 4.300A2.600 2.600 0 0 1 6 3.200 2.600 2.600 0 0 1 11 4.300C11 6.400 9.400 8.200 6 10.600z"/></svg><span id="mn">0</span></span></div><p id="stat">&nbsp;</p><div id="bar"><i></i></div></header>
 <div id="tip"></div>
-<footer><div><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.2 1 1.9h6c0-.7.3-1.3 1-1.9a6.5 6.5 0 0 0-4-11.6z"/></svg>Hint</button><button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Sound</button><button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Levels</button></div></footer>
+<footer><div><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.2 1 1.9h6c0-.7.3-1.3 1-1.9a6.5 6.5 0 0 0-4-11.6z"/></svg>Hint<b id="hb" hidden></b></button><button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Sound</button><button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Levels</button></div></footer>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="sh"><p id="stars" hidden></p><h2 id="sh"></h2><p id="sp"></p><div id="sb"></div></div></div>
 <div id="levels" hidden></div>
 <script src="levels.js"></script>
@@ -263,6 +263,32 @@ function pick(x,y){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0)]:-1,
  if(direct)return h.flat>.2?direct:null;
  return null}
 
+/* ---------- hearts and hints: iPhone app only. The website has no video ads, so it has no limits (add #hearts to its address to try them) ----------
+   Every number is here. A live update can change them without App Store review. */
+const RULES={word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3};
+const LIMITS=APP||location.hash=='#hearts',rule=()=>T.word?RULES.word:RULES.tower;
+let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
+// app/ads.js provides window.ArrowAds once the ad account exists: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
+const hasAds=()=>!!window.ArrowAds;
+// runs give() if the video was watched, or if there was no video to show: a player is never stuck because an ad is missing
+async function video(give,back){if(watching)return;watching=true;let r='none';try{if(hasAds())r=await window.ArrowAds.rewarded()}catch(e){}watching=false;if(r=='closed')back();else give()}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function hintsLeft(){try{const h=JSON.parse(store.get('arrows:hints'));if(h&&h.d==today())return Math.max(0,h.n|0)}catch(e){}return RULES.hints}
+const setHints=n=>{store.set('arrows:hints',JSON.stringify({d:today(),n}));badge()},badge=()=>{$('hb').hidden=!LIMITS;$('hb').textContent=hintsLeft()||'+'};
+function addHearts(n){hearts=Math.min(rule().max,Math.max(0,hearts)+n);waitTo=0;hud();$('miss').classList.remove('gain');void $('miss').offsetWidth;$('miss').classList.add('gain');save()}
+const clockLeft=()=>{const s=Math.max(0,Math.ceil((waitTo-Date.now())/1000));return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function waited(){if(LIMITS&&!T.word&&hearts<=0&&waitTo&&Date.now()>=waitTo){addHearts(RULES.tower.wait);return true}return false}
+function outOfHearts(){
+ if(!left||hearts>0||waited())return;const r=rule(),key=T.key,same=f=>()=>{if(T.key==key)f()},refill=()=>video(same(()=>addHearts(r.video)),same(outOfHearts)),
+  get=hasAds()?`Watch a video for ${r.video} hearts`:`Get ${r.video} hearts`;
+ if(T.word)sheet('Out of hearts',`${fmt(left)} ${left==1?'arrow':'arrows'} to go. Keep your place, or start this level over.`,[[get,'',refill,true],['Start over','',()=>load(T.key,true)],['Levels','',menu]]);
+ else{sheet('Out of hearts','',[[get,'',refill,true],['Levels','',menu]]);
+  const tick=()=>{if($('sheet').hidden||$('sh').textContent!='Out of hearts'||T.key!=key)return clearInterval(sheetT);if(waited()){clearInterval(sheetT);$('sheet').hidden=true;return}$('sp').textContent=`Your tower is safe. ${r.wait} free hearts in ${clockLeft()}.`};clearInterval(sheetT);tick();sheetT=setInterval(tick,500)}}
+function useHint(){
+ if(!LIMITS)return hint();if(hinted&&hinted.alive)return hint(true); // looking again at the same hint is free
+ const n=hintsLeft();if(n>0){if(hint())setHints(n-1);return}
+ const go=()=>video(()=>hint(),()=>{});if(hasAds())sheet('No free hints left',`You get ${RULES.hints} free hints a day. Watch a video for one more.`,[['Watch a video','',go,true],['Not now','',()=>{}]]);else go()}
+
 /* ---------- play ---------- */
 let winT=0,pops=[],sway=0,left=0,miss=0,streak=0,secs=0,moves=[],hinted=null,sound=true,ac=null,saveT=0;
 const fmt=n=>n.toLocaleString('en-US');
@@ -271,14 +297,15 @@ let shown='';
 function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.setAttribute('aria-label',n+' arrows left');
  if(n!=shown){h.innerHTML=[...n].map((c,i)=>`<span class="${c==','?'':'d'}${!fresh&&old.slice(-n.length)[i]!=c?' roll':''}" aria-hidden="true">${c}</span>`).join('');shown=n}
  $('where').textContent=T.word?'Level '+(T.lvl+1):'Tower';
- if(!fresh&&+$('mn').textContent<miss){$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit')}
- $('mn').textContent=miss;$('miss').setAttribute('aria-label',miss+(miss==1?' mistake':' mistakes'));
+ const num=LIMITS?hearts:miss;$('miss').classList.toggle('life',LIMITS);
+ if(!fresh&&(LIMITS?+$('mn').textContent>num:+$('mn').textContent<num)){$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit')}
+ $('mn').textContent=num;$('miss').setAttribute('aria-label',num+(LIMITS?(num==1?' heart left':' hearts left'):num==1?' mistake':' mistakes'));
  $('bar').firstChild.style.width=100*(1-left/T.N)+'%';$('bar').style.setProperty('--tint',T.word?LV.chapters[T.c][1]:'#fff');
  $('stat').textContent=!left?'all free':`${left==1?'arrow':'arrows'} left${streak>2?`, ${streak} in a row`:''}`}
 let unsaved=false;
 function save(){unsaved=false;if(T.word&&!left&&DONE[T.lvl+1]){store.del('arrows:'+T.key);store.set('arrows:at',T.key);return}
  const n=Math.ceil(T.N/8),al=new Uint8Array(n),rd=new Uint8Array(n);for(const a of T.A){if(a.alive)al[a.id>>3]|=1<<(a.id&7);if(a.red)rd[a.id>>3]|=1<<(a.id&7)}
- const s=b=>btoa(String.fromCharCode(...b));store.set('arrows:'+T.key,JSON.stringify({seed:T.seed,al:s(al),rd:s(rd),miss,secs:Math.round(secs)}));store.set('arrows:at',T.key)}
+ const s=b=>btoa(String.fromCharCode(...b));store.set('arrows:'+T.key,JSON.stringify({seed:T.seed,al:s(al),rd:s(rd),miss,secs:Math.round(secs),...(LIMITS?{h:hearts,he:earned,hw:waitTo}:{})}));store.set('arrows:at',T.key)}
 const later=()=>{unsaved=true;clearTimeout(saveT);saveT=setTimeout(save,400)};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let DONE={};const readDone=()=>{try{DONE=JSON.parse(store.get('arrows:done'))||{}}catch(e){DONE={}}};
@@ -288,13 +315,14 @@ function load(N,fresh){
  if(isLv(N)){const i=+N.slice(1)-1;T=buildWord(i);if(s&&s.seed!==T.seed)s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else T=build(+N,s?s.seed:Math.random()*1e9|0);
  pops=[];sway=0;$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
+ {const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
  const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){Object.assign(cam,h,{yaw:-.95,pit:.5,ppc:h.ppc*.8});go(h,1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
  if(T.word){if(!T.lvl&&!DONE[1])tip='Tap an arrow to free it, or flick it the way it points. Its path has to be clear.';else if(h.ppc<8&&!seen.includes('z')){tip='Small arrows? Pinch to zoom in, then drag to move around.';store.set('arrows:tip',seen+'z')}}
  else if(!seen.includes('t')){tip='Drag to turn the tower, pinch to zoom.';store.set('arrows:tip',seen+'t')}
  $('tip').textContent=tip;$('tip').style.opacity=1;$('tip').hidden=!tip;
- dirty=true;if(!left)won();
+ badge();dirty=true;if(!left)won();else if(LIMITS&&hearts<=0)outOfHearts();
 }
 function go(to,ms){fly={from:{...cam},to,t0:performance.now(),ms:calm?1:ms};dirty=true}
 function tone(fr,to,ms,type,vol){if(!sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!='running')ac.resume();
@@ -305,25 +333,28 @@ function finish(){if(!T.word)return;const k=T.lvl+1,n=starsFor(miss);DONE[k]=Mat
 const SCALE=[0,2,4,7,9];
 function shoot(a){
  if(!a||!a.alive||moves.some(m=>m.a==a))return;
+ if(LIMITS&&hearts<=0&&!waited()){outOfHearts();return}
  const g=gap(a);if(hinted==a){hinted=null;a.col=a.red?2:1}
  if(g===null){
   a.alive=false;left--;streak++;const f=T.F[a.f];for(const [i,j] of a.p)f.g[j*f.gw+i]=-1;
   paint(a,false);moves.push({a,t0:performance.now(),end:edge(a)+a.len+45});
   const k=Math.min(streak-1,14),fr=392*2**((SCALE[k%5]+12*(k/5|0))/12);tone(fr,fr*1.5,160,'triangle',.16);
+  if(LIMITS&&!T.word&&hearts<RULES.tower.max&&++earned>=RULES.tower.earnEvery){earned=0;addHearts(1)}
   $('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
   if(T.word){const l=T.L[a.l];if(!--l.left){pops.push({l,t0:performance.now()+260});[0,4,7,12].forEach((n,k)=>setTimeout(()=>tone(523*2**(n/12),523*2**(n/12),240,'triangle',.13),260+k*70))}}
   if(!left){finish();save();winT=setTimeout(won,T.word?1500:1100)}
  }else{
   a.red=true;a.col=2;miss++;streak=0;paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
   const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(150,70,240,'sawtooth',.12);
-  buzz('bad');hud();later()}
+  buzz('bad');if(LIMITS){hearts--;if(hearts<=0&&!T.word)waitTo=Date.now()+RULES.tower.waitMin*6e4}hud();later();
+  if(LIMITS&&hearts<=0){save();setTimeout(()=>{if(hearts<=0&&$('levels').hidden)outOfHearts()},650)}}
 }
-function hint(){let best=null,bs=1e9;
- for(const a of T.A){if(!a.alive||gap(a)!==null)continue;const f=T.F[a.f],p=at(f,...a.q[a.q.length-1]),c=dot(norm(add(B.e,p,-1)),f.n);
+function hint(again){let best=again?hinted:null,bs=1e9;
+ if(!again)for(const a of T.A){if(!a.alive||gap(a)!==null)continue;const f=T.F[a.f],p=at(f,...a.q[a.q.length-1]),c=dot(norm(add(B.e,p,-1)),f.n);
   const s=proj(p),vis=c>.25&&dot(add(p,B.e,-1),B.f)>0?0:60,q=Math.hypot(s[0]-VW/2,s[1]-VH/2)/cam.ppc+vis+(a==hinted?5:0);if(q<bs){bs=q;best=a}}
- if(!best)return;if(hinted&&hinted.alive){hinted.col=hinted.red?2:1;paint(hinted,true)}
+ if(!best)return false;if(hinted&&hinted.alive){hinted.col=hinted.red?2:1;paint(hinted,true)}
  hinted=best;best.col=3;paint(best,true);
- if(T.word){const p=at(T.F[0],...best.q[best.q.length-1]),near=fit()<11||zoomed();go({...cam,yaw:0,pit:0,x:near?p[0]:0,y:near?p[1]:0,ppc:near?Math.max(cam.ppc,15):cam.ppc},600);return}
+ if(T.word){const p=at(T.F[0],...best.q[best.q.length-1]),near=fit()<11||zoomed();go({...cam,yaw:0,pit:0,x:near?p[0]:0,y:near?p[1]:0,ppc:near?Math.max(cam.ppc,15):cam.ppc},600);return true}
  const f=T.F[best.f],p=at(f,...best.q[best.q.length-1]),ppc=Math.max(cam.ppc,15);let t,yaw=cam.yaw;
  if(f.n[1]){const k=ROLL+1.5*T.w-Math.hypot(p[0],p[2]);yaw=lapAt(Math.atan2(p[0],p[2]));t=f.n[1]>0?T.h+k:-k}
  else{t=p[1];let e=1e9;for(let i=0;i<360;i++){const q=wall(i/360*TAU),d=Math.hypot(q.x-p[0],q.z-p[2]);if(d<e){e=d;yaw=i/360*TAU}}}
@@ -331,7 +362,7 @@ function hint(){let best=null,bs=1e9;
  const was={...cam};let top=-1e9,by=yaw,bt=t;for(let k=-14;k<=14;k++)for(const dt of [0,-9,9]){Object.assign(cam,{yaw:yaw+k*.05,t:t+dt,ppc});aim();const s=proj(p),u=proj(at(f,best.q[best.q.length-1][0]+1,best.q[best.q.length-1][1])),v=proj(at(f,best.q[best.q.length-1][0],best.q[best.q.length-1][1]+1));
   if(s[0]<30||s[0]>VW-30||s[1]<130||s[1]>VH-130||pick(...s)!==best)continue;const size=Math.abs((u[0]-s[0])*(v[1]-s[1])-(u[1]-s[1])*(v[0]-s[0]))/ppc/ppc,q=size-Math.hypot(s[0]-VW/2,s[1]-VH/2)/VH*.8-Math.abs(dt)*.01;if(q>top){top=q;by=cam.yaw;bt=cam.t}}
  Object.assign(cam,was);aim();yaw=by;t=bt;
- yaw=cam.yaw+Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw));go({...cam,yaw,t:clamp(t,-ext(),T.h+ext()),ppc},600)}
+ yaw=cam.yaw+Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw));go({...cam,yaw,t:clamp(t,-ext(),T.h+ext()),ppc},600);return true}
 
 /* ---------- sheet ---------- */
 function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';$('stars').hidden=!stars;$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=h;$('sp').textContent=p;const b=$('sb');b.textContent='';
@@ -391,7 +422,7 @@ function won(){if(left)return;
   sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}.`,
    [[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)]],true,starsFor(miss));return}
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
-$('menu').onclick=menu;$('hint').onclick=hint;
+$('menu').onclick=menu;$('hint').onclick=useHint;
 const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
 
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
@@ -420,7 +451,7 @@ const up=e=>{if(!pts.delete(e.pointerId)||!G)return;if(pts.size)return;const g=G
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;cam.ppc=clamp(cam.ppc*Math.exp(-e.deltaY*.0015),ppcMin(),ppcMax);dirty=true},{passive:false});
 for(const t of ['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
-addEventListener('keydown',e=>{if(!$('levels').hidden){if(e.key=='Escape')$('levels').hidden=true;return}if(!$('sheet').hidden)return;const k={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(k){fly=null;turn(...k)}else if(e.key=='h')hint();else if(e.key=='+'||e.key=='=')cam.ppc*=1.15,dirty=true;else if(e.key=='-')cam.ppc/=1.15,dirty=true});
+addEventListener('keydown',e=>{if(!$('levels').hidden){if(e.key=='Escape')$('levels').hidden=true;return}if(!$('sheet').hidden)return;const k={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(k){fly=null;turn(...k)}else if(e.key=='h')useHint();else if(e.key=='+'||e.key=='=')cam.ppc*=1.15,dirty=true;else if(e.key=='-')cam.ppc/=1.15,dirty=true});
 function size(){VW=innerWidth;VH=innerHeight;const d=Math.min(devicePixelRatio||1,3);cv.width=VW*d;cv.height=VH*d;dirty=true}
 addEventListener('resize',size);
 
@@ -454,6 +485,6 @@ boot();
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RULES,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>
