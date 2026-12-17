@@ -40,6 +40,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #home{position:fixed;inset:0;display:grid;place-items:center;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);background:radial-gradient(120% 70% at 50% 0,#b3121f,#3d070c 55%,#0b0b0d)}#home>div{width:100%;max-width:400px}
 .logo{margin:0 0 34px;font:400 clamp(44px,15vw,66px)/.95 "Archivo Black","Arial Black",sans-serif}
 #home button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:64px;margin-bottom:12px;padding:0 20px;border-radius:20px;background:#ffffff24;text-align:left}#home b{font-size:19px;font-weight:700}#home span{font-size:15px;color:#f0dadc}#home #hgo{background:#fff;color:#000}#home #hgo span{color:#444}#home .tot{margin-top:24px}#home .tot div{background:#0000004d}#home .tot dt{color:#f0dadc}
+@media(max-height:700px){#sheet.low #card{padding:16px}#sheet.low #stars{margin:0}#sheet.low #sb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sheet.low #sb>:first-child{grid-column:1/-1}#sheet.low #sb>*{margin:0}}
 #sheet.cover{background:#0b0b0d}
 #levels>div{max-width:560px;margin:auto}
 .top{display:flex;gap:10px;align-items:center;justify-content:space-between}.top h2{margin:0}
@@ -302,7 +303,7 @@ const rgb=(h,s=1)=>{const c=hex(h).map(x=>Math.min(63,Math.round(x*s*63)));retur
 function cube(out,c,x,y,z,w,h,d,col,turn=0){const C=Math.cos(turn),S=Math.sin(turn),P=(a,b,e)=>{const X=x+a*w/2,Z=z+e*d/2;return[c[0]+X*C+Z*S,c[1]+y+b*h,c[2]+Z*C-X*S]};
  for(const [q,k] of [[[[-1,0,1],[1,0,1],[1,1,1],[-1,1,1]],.92],[[[-1,0,-1],[1,0,-1],[1,1,-1],[-1,1,-1]],.7],[[[1,0,1],[1,0,-1],[1,1,-1],[1,1,1]],.8],[[[-1,0,1],[-1,0,-1],[-1,1,-1],[-1,1,1]],.8],[[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],1]]){const v=rgb(col,k),p=q.map(a=>P(...a));for(const i of [0,1,2,0,2,3])out.push(...p[i],v,0)}}
 // the person's pictures: flat art that always turns to the player. Missing ones fall back to the first, and that one to the blocky person below
-const ART={help:'rescue-help.webp',happy:'',fly:''},PIC={};let P2=null,bPic,u2={};
+const ART={help:'rescue-help.webp',happy:'rescue-happy.webp',fly:'rescue-fly.webp'},PIC={};let P2=null,bPic,u2={};
 function loadArt(){for(const k in ART)if(ART[k]){const i=new Image();i.onload=()=>{try{if(!P2){P2=gl.createProgram();
    gl.attachShader(P2,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;void main(){v=t;gl_Position=m*vec4(p,1.);}'));
    gl.attachShader(P2,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D s;void main(){vec4 c=texture2D(s,v);if(c.a<.06)discard;gl_FragColor=c;}'));
@@ -310,18 +311,24 @@ function loadArt(){for(const k in ART)if(ART[k]){const i=new Image();i.onload=()
   // sized to powers of two so it can be shrunk smoothly
   const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(i,0,0,512,512);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   PIC[k]={t,w:i.width/i.height};dirty=true}catch(e){}};i.src=ART[k]}}
-const TALL=5.4;let shot=null; // what to draw this frame: [picture, feet, rock, hop, stretch]
+const TALL=5.4,STRAP=[-0.165,0.166],swing=now=>calm?0:Math.sin(now*.0021)*.12;// STRAP: where the parachute ties on, as a share of his height from the middle
+let shot=null; // what to draw this frame: [picture, feet, rock, hop, stretch]
 function drawPic(){if(!shot)return;const [k,c,rock,hop,st]=shot,a=PIC[k]||PIC.help,h=TALL*st,w=TALL*a.w/Math.sqrt(st)/2,C=Math.cos(rock),S=Math.sin(rock),V=[];
  for(const [x,y] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){const X=x*w*C-y*h*S,Y=x*w*S+y*h*C;V.push(c[0]+B.r[0]*X,c[1]+hop+Y,c[2]+B.r[2]*X,(x+1)/2,1-y)}
  gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(B.M));gl.bindTexture(gl.TEXTURE_2D,a.t);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);gl.useProgram(P);shot=null}
 // a little mechanic in a cap, waving for help (or cheering)
 function person(out,at_,now,turn,happy,fly){const t=now/1e3;
- if(PIC.help){shot=[fly?'fly':happy?'happy':'help',at_,calm?0:fly?Math.sin(t*2.6)*.1:Math.sin(t*9)*.055,calm||fly?0:Math.abs(Math.sin(t*(happy?7:4.5)))*(happy?.8:.3),calm?1:1+Math.sin(t*9)*.018];return}
+ if(PIC.help){shot=[fly?'fly':happy?'happy':'help',at_,fly?swing(now):calm?0:Math.sin(t*9)*.055,calm||fly?0:Math.abs(Math.sin(t*(happy?7:4.5)))*(happy?.8:.3),calm||fly?1:1+Math.sin(t*9)*.018];return}
  const s=Math.sin(t*(happy?11:8)),hop=happy?Math.abs(Math.sin(t*6))*.7:0,c=[at_[0],at_[1]+hop,at_[2]],q=(x,y,z,w,h,d,k)=>cube(out,c,x,y,z,w,h,d,k,turn);
  for(const i of [-1,1]){q(i*.36,0,.1,.56,.34,.8,'#8a5a2b');q(i*.34,.34,0,.5,1.1,.55,'#3b4a66');q(i*(.95+.12*s*i),2.05,0,.36,1.25,.4,'#e8b48c');q(i*.86,1.75,0,.4,.5,.5,'#c8232c')}
  q(0,1.4,0,1.3,1.1,.72,'#c8232c');q(0,1.4,.02,.34,1.1,.74,'#1b1b1e');q(0,2.5,0,1,.95,.9,'#e8b48c');q(-.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(0,2.66,.44,happy?.44:.24,happy?.12:.2,.06,'#7a2a22');q(0,3.35,0,1.12,.34,1.02,'#26262b');q(0,3.35,.62,1,.12,.5,'#26262b')}
-function chute(out,c,turn){const n=10;for(let i=0;i<n;i++){const a=i/n*TAU+turn,b=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(g,r,y)=>[c[0]+Math.cos(g)*r,c[1]+y,c[2]+Math.sin(g)*r];
+function chute(out,c,turn,now){const n=10;
+ // with the picture: swing with him, and run every line to the strap in his nearer hand
+ if(PIC.fly&&now!=null){const a=swing(now),C=Math.cos(a),S=Math.sin(a),r=B.r||[1,0,0],U=(x,y)=>[c[0]+r[0]*(x*C-y*S),c[1]+x*S+y*C,c[2]+r[2]*(x*C-y*S)],tie=STRAP.map(x=>U(x*TALL,TALL*.985)),o=U(0,TALL+2.6),R0=3.7;
+  for(let i=0;i<n;i++){const g=i/n*TAU+turn,h=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(q,R1,y)=>[o[0]+Math.cos(q)*R1-r[0]*S*y,o[1]+y,o[2]+Math.sin(q)*R1-r[2]*S*y];
+   for(const [p,k] of [[P(g,R0,0),w],[P(h,R0,0),w],[P(h,R0*.65,1.6),w],[P(g,R0,0),w],[P(h,R0*.65,1.6),w],[P(g,R0*.65,1.6),w],[P(g,R0*.65,1.6),v],[P(h,R0*.65,1.6),v],[P(0,0,2.2),v]])out.push(...p,k,0);
+   const e=P(g,R0,0),q=tie[(e[0]-o[0])*r[0]+(e[2]-o[2])*r[2]<0?0:1],m=.05;for(const z of [[-1,e],[1,e],[1,q],[-1,e],[1,q],[-1,q]])out.push(z[1][0]+r[0]*m*z[0],z[1][1],z[1][2]+r[2]*m*z[0],rgb('#d0d0d4'),0)}return}for(let i=0;i<n;i++){const a=i/n*TAU+turn,b=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(g,r,y)=>[c[0]+Math.cos(g)*r,c[1]+y,c[2]+Math.sin(g)*r];
   for(const [p,k] of [[P(a,3.4,6.2),w],[P(b,3.4,6.2),w],[P(b,2.2,7.7),w],[P(a,3.4,6.2),w],[P(b,2.2,7.7),w],[P(a,2.2,7.7),w],[P(a,2.2,7.7),v],[P(b,2.2,7.7),v],[P(0,0,8.2),v]])out.push(...p,k,0);
   if(i%2==0){const p=P(a,3.4,6.2),q=[c[0],c[1]+2.6,c[2]];for(const z of [p,q,[q[0]+.09,q[1],q[2]],p,[q[0]+.09,q[1],q[2]],[p[0]+.09,p[1],p[2]]])out.push(...z,rgb('#d0d0d4'),0)}}}
 // flames stand on the outline of the building at the height the fire has reached
@@ -400,11 +407,12 @@ function aim(){
  const e=add([x,y,z0],n,D),f=n.map(x=>-x),r=norm(cross(f,[0,1,0])),u=cross(r,f),near=1.5,far=D+T.h*2+T.w*6,as=VW/VH;
  const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1],A=1/TAN/as,C=1/TAN,q=(far+near)/(near-far),z=2*far*near/(near-far),M=[];
  for(let c=0;c<4;c++){M[c*4]=V[c*4]*A;M[c*4+1]=V[c*4+1]*C;M[c*4+2]=V[c*4+2]*q+V[c*4+3]*z;M[c*4+3]=-V[c*4+2]}
- B={e,f,r,u,M,D,as,yw};
+ const up=T.res?cam.y:0;if(up)for(let c=0;c<4;c++)M[c*4+1]+=up*M[c*4+3];
+ B={e,f,r,u,M,D,as,yw,up};
 }
 const proj=p=>{const M=B.M,w=M[3]*p[0]+M[7]*p[1]+M[11]*p[2]+M[15];return[(1+(M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12])/w)/2*VW,(1-(M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13])/w)/2*VH]};
 // the wall and spot under a screen point
-function hit(x,y){const X=(2*x/VW-1)*TAN*B.as,Y=(1-2*y/VH)*TAN,d=add(add(B.f,B.r,X),B.u,Y);let best=null;
+function hit(x,y){const X=(2*x/VW-1)*TAN*B.as,Y=(1-2*y/VH-B.up)*TAN,d=add(add(B.f,B.r,X),B.u,Y);let best=null;
  T.F.forEach(f=>{const dn=dot(d,f.n);if(dn>=0)return;const t=dot(add(f.o,B.e,-1),f.n)/dn;if(t<=0||best&&t>=best.t)return;
   const p=add(add(B.e,d,t),f.o,-1),u=dot(p,f.u),v=dot(p,f.v);if(u<0||v<0||u>=f.gw||v>=f.gh||f.mask&&!f.mask(u|0,v|0))return;best={t,f,u,v,flat:-dn/Math.hypot(...d)}});
  return best}
@@ -465,7 +473,7 @@ function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.se
  $('bar').firstChild.style.width=100*(1-left/T.N)+'%';$('bar').style.setProperty('--tint',T.word?LV.chapters[T.c][1]:'#fff');
  $('how').textContent=!left?'all free':streak>2?streak+' in a row':left==1?'arrow left':'arrows left';
  $('pts').textContent=fmt(points)+' pts';const st=starCount();$('st').textContent='★ '+fmt(st);$('st').setAttribute('aria-label',st+(st==1?' star':' stars'))}
-let lost=false,timeLeft=0,revived=false,started=false,saveAt=0,lastTick=99;
+let landed=false,lost=false,timeLeft=0,revived=false,started=false,saveAt=0,lastTick=99;
 function cost(n){timeLeft=Math.max(.01,timeLeft-n);$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit');say(`-${n} seconds`,900);showClock()}
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return `${t/60|0}:${String(t%60).padStart(2,'0')}`};
 function showClock(){if(!T.res)return;const x=mmss(timeLeft);if($('mn').textContent!=x)$('mn').textContent=x;$('miss').classList.toggle('late',timeLeft<=10&&left>0)}
@@ -475,6 +483,8 @@ function tickRescue(dt){if(!T.res||lost||!left||fly&&!started)return;if(!started
 function burnedSheet(n){if(!T.res||!n)return;const key=T.key,more=RULES.rescue.more;
  sheet('Time ran out',`The fire reached the roof with ${fmt(n)} ${n==1?'arrow':'arrows'} to go. A helicopter got them out, but this rescue doesn't count.`,
   [['Try again','',()=>load(key,true),true],...(HEARTS&&!revived?[[hasAds()?`Watch a video for ${more} more seconds`:`Get ${more} more seconds`,'',()=>video(()=>{if(T.key!=key)return;revived=true;lost=false;timeLeft=more;lastTick=99;hud()},()=>burnedSheet(n))]]:[]),['Time attack menu','',rescueMenu],['Main menu','',home_]])}
+// lifts the picture into the space above the win card (cam.y is a screen shift in rescues)
+const winRoom=()=>{const a=118+(parseFloat(getComputedStyle($('sheet')).paddingBottom)-16||0),b=$('card').getBoundingClientRect().top-6;return{h:Math.max(60,b-a),y:1-(a+b)/VH}};
 const rescueStars=()=>{const f=timeLeft/T.limit;return f>=.45?3:f>=.2?2:1};
 /* ---------- points: lifetime totals. An arrow is worth RULES.points.arrow, one blown up by a fuse .blast, each new star .star ---------- */
 let points=0,freed=0,gain=0,statsNew=false;
@@ -517,7 +527,7 @@ function tone(fr,to,ms,type,vol){if(!sound)return;try{ac=ac||new(window.AudioCon
  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(to,t+ms/1e3);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1e3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1e3)}catch(e){}}
 const starsFor=m=>m<1?3:m<4?2:1,starHTML=n=>'★'.repeat(n)+(n<3?`<i>${'★'.repeat(3-n)}</i>`:'');
-function finish(){if(T.res){const k=T.res,n=rescueStars(),o=SAVED[k]||{s:0,t:0},t=Math.round(T.limit-timeLeft);if(n>o.s)score((n-o.s)*RULES.points.star,0);score(Math.floor(timeLeft)*RULES.rescue.second,0);SAVED[k]={s:Math.max(n,o.s),t:o.t?Math.min(o.t,t):t};store.set('arrows:rescue',JSON.stringify(SAVED));saveAt=performance.now()+500;return}if(!T.word)return;const k=T.lvl+1,n=starsFor(miss),more=n-(DONE[k]||0);if(more>0)score(more*RULES.points.star,0);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
+function finish(){if(T.res){const k=T.res,n=rescueStars(),o=SAVED[k]||{s:0,t:0},t=Math.round(T.limit-timeLeft);if(n>o.s)score((n-o.s)*RULES.points.star,0);score(Math.floor(timeLeft)*RULES.rescue.second,0);SAVED[k]={s:Math.max(n,o.s),t:o.t?Math.min(o.t,t):t};store.set('arrows:rescue',JSON.stringify(SAVED));saveAt=performance.now()+1100;landed=false;return}if(!T.word)return;const k=T.lvl+1,n=starsFor(miss),more=n-(DONE[k]||0);if(more>0)score(more*RULES.points.star,0);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
 const SCALE=[0,2,4,7,9];
 // takes an arrow out of the puzzle; the drawing catches up by itself
 function take(a,wait=0){a.alive=false;left--;clear(a);
@@ -660,8 +670,8 @@ function transfer(){
   const list=[...r.towers.map(([k,c])=>`${title(k)}, ${fmt(c)} left`),...(r.rescues?[`${r.rescues} ${r.rescues==1?'rescue':'rescues'}`]:[]),...(r.levels?[`${r.levels} ${r.levels==1?'level':'levels'} cleared`]:[])];
   sheet(r.any?'Progress added':'Nothing to add',r.any?(list.length?list.join('. ')+'.':'Your level is right where you left it.'):'This phone is already as far along as that code.',[['Play','',()=>{},true]])}}
 function won(){if(left)return;
- if(T.res){const n=T.res,last=n==RESCUES.length,used=T.limit-timeLeft;$('card').style.setProperty('--tint','#ff9a3c');go({...cam,t:0,yaw:near(.5,cam.yaw),ppc:(VH-270)*.36/(T.h+7)},900);
-  sheet('You saved them!',`${fmt(T.N)} arrows in ${clock(used)}, with ${Math.floor(timeLeft)} seconds to spare. +${fmt(gain)} points.`,[[last?'Time attack menu':'Next rescue','',last?rescueMenu:()=>load('R'+(n+1)),true],['Play again','',()=>load(T.key,true)],['Main menu','',home_]],true,rescueStars());return}
+ if(T.res){const n=T.res,last=n==RESCUES.length,used=T.limit-timeLeft;$('card').style.setProperty('--tint','#ff9a3c');
+  sheet('You saved them!',`${fmt(T.N)} arrows in ${clock(used)}, with ${Math.floor(timeLeft)} seconds to spare. +${fmt(gain)} points.`,[[last?'Time attack menu':'Next rescue','',last?rescueMenu:()=>load('R'+(n+1)),true],['Play again','',()=>load(T.key,true)],['Main menu','',home_]],true,rescueStars());const w=winRoom();go({...cam,t:T.h*.5+2,yaw:near(.5,cam.yaw),ppc:w.h*.8/(T.h+9),y:w.y},900);return}
  if(T.word){const n=T.lvl+1,last=n==COUNT;const ppc=Math.min(fit()*.9,VH*.3/T.h);sway=performance.now()+700;go({...home(),yaw:T.word?near(0,cam.yaw):0,pit:0,ppc,y:-VH*.2/ppc},700);
   sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,
    [...(SKY.some(b=>b.at==n)&&alive('S'+n/40)<0?[['Climb skyscraper '+n/40,'New',()=>load('S'+n/40)]]:[]),[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)],['Main menu','',home_]],true,starsFor(miss));return}
@@ -720,7 +730,8 @@ function frame(now){
   const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,slide(a,s),m.fuse?3:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
  if(G&&G.hold&&G.a.alive)preview(dyn,G.a,now);
  if(T.res){const [bx,bz,bw,bd,bh]=T.top,top=[bx+bw/2,bh,bz+bd/2],turn=B.yw??cam.yaw;
-  if(saveAt&&now>saveAt){const k=clamp((now-saveAt)/3600,0,1),R0=T.rad[0]+4,out=Math.min(1,k*3),c=[mix(top[0],Math.sin(turn)*R0+Math.cos(turn)*Math.sin(k*9)*1.2,out),top[1]*(1-k)+(k<.1?k*30:3*(1-k)),mix(top[2],Math.cos(turn)*R0-Math.sin(turn)*Math.sin(k*9)*1.2,out)];person(dyn,c,now,turn,true,k<1);if(k<1)chute(dyn,PIC.help?[c[0],c[1]+2.3,c[2]]:c,turn)}
+  if(saveAt&&now>saveAt){const k=clamp((now-saveAt)/3600,0,1),R0=T.rad[0]+4,out=Math.min(1,k*3),c=[mix(top[0],Math.sin(turn)*R0+Math.cos(turn)*Math.sin(k*9)*1.2,out),(PIC.fly&&!PIC.happy?mix(top[1]+2,top[1]*.42,k)+(calm?0:Math.sin(now*.0016)*.35):Math.max(0,top[1]*(1-k)+(k<.1?k*30:3*(1-k)))),mix(top[2],Math.cos(turn)*R0-Math.sin(turn)*Math.sin(k*9)*1.2,out)];const up=k<1||PIC.fly&&!PIC.happy;person(dyn,c,now,turn,true,up);if(up)chute(dyn,c,turn,now);
+   if(k>=1&&!landed){landed=true;if(!pts.size&&!$('sheet').hidden){const w=winRoom();go({...cam,t:2.4,ppc:Math.min(17,w.h/8),y:w.y},700)}}}
   else person(dyn,top,now,turn,!left);
   flames(dyn,T.h*(1-timeLeft/T.limit),now,left?1:clamp(1-(now-(saveAt||now))/900,0,1))}
  aim();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
