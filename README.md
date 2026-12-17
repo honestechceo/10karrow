@@ -18,9 +18,15 @@ iPhone only, portrait, works offline. No ads, accounts or tracking.
 
 Headline font: Archivo Black, SIL Open Font License.
 
-## Arrows that wrap around the sides
+## Layouts
 
-New towers, and about two thirds of the word levels from 21 on, have arrows that bend around an edge onto the next side (`weave`). Saves carry `v: 1` for these layouts. Saves without it rebuild with the original layout (`carve`), and so do transfer codes that start with `ARROWS1`. Both layout paths, and both seeds of a wrapped level, must never change.
+Saves carry `v`, the layout they were started with, and always rebuild from it:
+
+- `0` (or missing): flat. Word levels 1 to 10, and every game saved before wrapping.
+- `1`: some arrows bend around an edge onto the next side. All new towers, and word levels saved on the evening of December 16, 2026.
+- `2`: arrows cover the front, back and edges of the word. Word levels from 11 on.
+
+Each level in `web/levels.js` lists a seed for every layout it has had. Never change a released seed or the code that uses it (`carve`, `weave`, `walls`, `letters`). Transfer codes say `ARROWS1`, `2` or `3` for the newest layout inside, so an older app refuses a code it can't read.
 
 ## Hearts and hints
 

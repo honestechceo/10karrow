@@ -131,7 +131,7 @@ function weave(F,A,r,size){
   for(let q=0;q<lines.length;q++){
    const L=lines[(st+q*7919)%lines.length],c=first(L);if(c<0)continue;const d=L[1],back=nb[c*4+(d^1)];
    if(back<0||!full[back>>2]){if(lone<0)lone=c;continue}
-   if(r()<(F[L[0]].at!==undefined?.93:L[3]?.25:.8)){skip=true;continue} // few heads on the sides of letters
+   if(r()<(F[L[0]].few?.93:L[3]?.25:.8)){skip=true;continue} // few heads on the sides of letters
    const ids=[c,back>>2];full[c]=0;full[back>>2]=0;let pd=back&3,turns=fc[c]==fc[back>>2]?0:1;const want=3+r()*r()*size|0,eager=r()<.6;
    while(ids.length<want){const x=ids[ids.length-1];let b=-1,bs=1e9,bd=0;
     for(let e=0;e<4;e++){const m=nb[x*4+e];if(m<0||!full[m>>2])continue;let n=0;for(let k=0;k<4;k++){const z=nb[(m>>2)*4+k];if(z>=0&&full[z>>2])n++}
@@ -175,22 +175,24 @@ function carve(f,fi,A,r){
 // ---------- word levels: one face, masked to the letters, with the whole word as a single puzzle
 const LV=window.LEVELS,COUNT=LV.levels.length,nice=w=>w=='TEN/THOU/SAND'?'TEN THOUSAND':w.replace(/\//g,'');
 // levels with a wrap layout list it after the original: seed and arrow count. The original stays for games saved before it
-LV.levels=LV.levels.map(([word,H,seed,cut,n0,ws,wn])=>({word,H,seed,cut,n0,ws,wrap:ws!=null,n:ws?wn:n0}));{let i=0;LV.chapters.forEach((c,k)=>{c.from=i;for(let e=i+c[2];i<e;i++)LV.levels[i].c=k;c.to=i})}
+// (0 flat, 1 some arrows wrap onto the sides, 2 every side covered) and a level opens in its newest one
+LV.levels=LV.levels.map(([word,H,seed,cut,n0,ws,wn,H2,s2,n2])=>{const lay=[{H,seed,cut,n:n0}];if(ws!=null&&wn)lay[1]={H,seed:ws,cut:0,n:wn};if(H2)lay[2]={H:H2,seed:s2,cut:0,n:n2};const cur=lay.length-1;return{word,lay,cur,n:lay[cur].n}});{let i=0;LV.chapters.forEach((c,k)=>{c.from=i;for(let e=i+c[2];i<e;i++)LV.levels[i].c=k;c.to=i})}
 // the word drawn on the grid: rows centered, 2 cells between letters, 3 between rows
 function letters({word,H},gap=2,rg=3){const rows=word.split('/').map(r=>[...r].map(ch=>LV.glyphs[H][ch])),ws=rows.map(r=>r.reduce((a,g)=>a+g[0]+gap,-gap)),gw=Math.max(...ws),gh=rows.length*(H+rg)-rg,on=new Uint8Array(gw*gh);
  rows.forEach((r,j)=>{let x=(gw-ws[j])>>1;for(const [w,b] of r){const raw=atob(b);for(let k=0;k<w*H;k++)if(raw.charCodeAt(k>>3)>>(k&7)&1)on[((k/w|0)+j*(H+rg))*gw+x+k%w]=1;x+=w+gap}});return{gw,gh,on}}
-const THICK=3;
+const THICK=3,SLIM=2; // cells from front to back: with some wrapping arrows, and with every side covered
 // the sides of the block letters, where there is room to look at them: straight runs of wall, THICK cells deep
-function walls(on,gw,gh){const F=[],has=(x,y)=>x>=0&&y>=0&&x<gw&&y<gh&&on[y*gw+x];
- for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const up=dx!=0,A=up?gw:gh,B=up?gh:gw,ok=(p,q)=>{const x=up?p:q,y=up?q:p;if(!has(x,y))return false;for(let k=1;k<=THICK;k++)if(has(x+dx*k,y+dy*k))return false;return true};
+function walls(on,gw,gh,all){const F=[],has=(x,y)=>x>=0&&y>=0&&x<gw&&y<gh&&on[y*gw+x],room=all?2:THICK,deep=all?SLIM:THICK;
+ for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const up=dx!=0,A=up?gw:gh,B=up?gh:gw,ok=(p,q)=>{const x=up?p:q,y=up?q:p;if(!has(x,y))return false;for(let k=1;k<=room;k++)if(has(x+dx*k,y+dy*k))return false;return true};
   for(let p=0;p<A;p++)for(let q=0;q<B;q++)if(ok(p,q)){const q0=q;while(q+1<B&&ok(p,q+1))q++;const len=q-q0+1,free=(from,step)=>{for(let z=from;z>=0&&z<B;z+=step)if(up?has(p+dx,z):has(z,p+dy))return 0;return 1};
    const X=up?p+(dx>0?1:0):q0,Y=up?q0:p+(dy>0?1:0);
-   F.push({o:[X-gw/2,gh/2-Y,0],u:up?[0,-1,0]:[1,0,0],v:[0,0,-1],n:[dx,-dy,0],gw:len,gh:THICK,open:[free(q+1,1),free(q0-1,-1),1,0],g:new Int32Array(len*THICK).fill(-1),at:up?q0*gw+p:p*gw+q0})}}
+   F.push({o:[X-gw/2,gh/2-Y,0],u:up?[0,-1,0]:[1,0,0],v:[0,0,-1],n:[dx,-dy,0],gw:len,gh:deep,open:[free(q+1,1),free(q0-1,-1),1,all?1:0],few:!all,g:new Int32Array(len*deep).fill(-1),at:up?q0*gw+p:p*gw+q0})}}
  return F}
-function buildWord(i,seed,cut,wrap){
- const v=LV.levels[i],{c,word}=v;wrap=wrap??v.wrap;const {gw,gh,on}=wrap?letters(v,4,5):letters(v);seed=seed??(wrap?v.ws:v.seed);cut=cut??(wrap?0:v.cut);
+function buildWord(i,seed,cut,kind,H){
+ const v=LV.levels[i],{c,word}=v;kind=kind??v.cur;const y=v.lay[kind]||{},{gw,gh,on}=kind?letters({word,H:H||y.H},4,5):letters({word,H:y.H});seed=seed??y.seed;cut=cut??y.cut;
  const f={o:[-gw/2,gh/2,0],u:[1,0,0],v:[0,-1,0],n:[0,0,1],gw,gh,open:[1,1,1,1],mask:(x,y)=>on[y*gw+x],g:new Int32Array(gw*gh).fill(-1),fill:20};
- let A=[];const F=[f];if(wrap){F.push(...walls(on,gw,gh));f.holes=weave(F,A,rng(seed),18);A=A.filter(a=>a.p.some(c=>!side(a,c)))} // only arrows that touch the front stay
+ let A=[];const F=[f];if(kind==2){F.push(...walls(on,gw,gh,true),{o:[gw/2,gh/2,-SLIM],u:[-1,0,0],v:[0,-1,0],n:[0,0,-1],gw,gh,open:[1,1,1,1],mask:(x,y)=>on[y*gw+gw-1-x],back:true,g:new Int32Array(gw*gh).fill(-1)});f.holes=weave(F,A,rng(seed),26)}
+ else if(kind){F.push(...walls(on,gw,gh));f.holes=weave(F,A,rng(seed),18);A=A.filter(a=>a.p.some(c=>!side(a,c)))} // only arrows that touch the front stay
  else carve(f,0,A,rng(seed));const made=A.length;
  if(cut){const o=A.map((a,k)=>[a.p.length*1e4+k,k]).sort((a,b)=>a[0]-b[0]),x=new Set(o.slice(0,cut).map(q=>q[1]));A=A.filter((a,k)=>!x.has(k))}
  number(A,F);
@@ -198,19 +200,19 @@ function buildWord(i,seed,cut,wrap){
  const lt=new Int8Array(gw*gh).fill(-1),L=[];for(let k=0;k<on.length;k++)if(on[k]&&lt[k]<0){const q=[k],id=L.length;lt[k]=id;const l={cells:[],left:0,x0:gw,x1:0,y0:gh,y1:0,z:0};
   while(q.length){const n=q.pop(),x=n%gw,y=n/gw|0;l.cells.push(n);l.x0=Math.min(l.x0,x);l.x1=Math.max(l.x1,x+1);l.y0=Math.min(l.y0,y);l.y1=Math.max(l.y1,y+1);
    for(let e=0;e<4;e++){const X=x+DX[e],Y=y+DY[e],m=Y*gw+X;if(X>=0&&Y>=0&&X<gw&&Y<gh&&on[m]&&lt[m]<0){lt[m]=id;q.push(m)}}}L.push(l)}
- for(const a of A){const q=a.p[a.p.length-1];a.l=lt[a.f?F[a.f].at:q[1]*gw+q[0]];L[a.l].left++}
- return{N:A.length,seed,w:gw,h:gh,F,A,made,v:wrap?1:0,holes:f.holes||0,key:'L'+(i+1),lvl:i,word:nice(word),c,on,lt,L};
+ for(const a of A){const q=a.p[a.p.length-1];const g=F[a.f];a.l=lt[g.back?q[1]*gw+gw-1-q[0]:a.f?g.at:q[1]*gw+q[0]];L[a.l].left++}
+ return{N:A.length,seed,w:gw,h:gh,F,A,made,v:kind,holes:f.holes||0,key:'L'+(i+1),lvl:i,word:nice(word),c,on,lt,L};
 }
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // block letters: a front, stepped sides and an outline; a cleared letter takes the chapter color
 function wordBody(body,ed){
- const {w,h,on,lt,L,F:[f]}=T,DEEP=T.v?-THICK:-Math.min(5,h*.2),has=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&on[y*w+x];
+ const {w,h,on,lt,L,F:[f]}=T,DEEP=T.v==2?-SLIM:T.v?-THICK:-Math.min(5,h*.2),has=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&on[y*w+x];
  const quad=(a,b,c,d,k)=>{for(const p of [a,b,c,c,b,d])body.push(...p,k)};
  for(const l of L){const z=l.z,sh=k=>l.left?k*.16:5+k;
   for(const n of l.cells){const x=n%w,y=n/w|0;
-   if(!has(x-1,y)){let X=x;while(has(X,y))X++;quad(at(f,x,y,z),at(f,X,y,z),at(f,x,y+1,z),at(f,X,y+1,z),sh(.92))}
+   if(!has(x-1,y)){let X=x;while(has(X,y))X++;quad(at(f,x,y,z),at(f,X,y,z),at(f,x,y+1,z),at(f,X,y+1,z),sh(.92));if(T.v==2)quad(at(f,x,y,DEEP),at(f,X,y,DEEP),at(f,x,y+1,DEEP),at(f,X,y+1,DEEP),sh(.8))}
    for(const [dx,dy,a,b,k] of [[-1,0,[0,0],[0,1],.5],[1,0,[1,0],[1,1],.5],[0,-1,[0,0],[1,0],.72],[0,1,[0,1],[1,1],.36]])if(!has(x+dx,y+dy)){
-    const A=[x+a[0],y+a[1]],B=[x+b[0],y+b[1]];quad(at(f,...A,z),at(f,...B,z),at(f,...A,DEEP),at(f,...B,DEEP),sh(k));ed.push(...at(f,...A,z+.02),4,...at(f,...B,z+.02),4)}}}
+    const A=[x+a[0],y+a[1]],B=[x+b[0],y+b[1]];quad(at(f,...A,z),at(f,...B,z),at(f,...A,DEEP),at(f,...B,DEEP),sh(k));ed.push(...at(f,...A,z+.02),4,...at(f,...B,z+.02),4);if(T.v==2)ed.push(...at(f,...A,DEEP-.02),4,...at(f,...B,DEEP-.02),4)}}}
 }
 
 const clear=a=>{for(const c of a.p){const f=T.F[side(a,c)];f.g[c[1]*f.gw+c[0]]=-1}};
@@ -286,7 +288,7 @@ const TAN=Math.tan(.54),ROLL=16;let VW=1,VH=1,dirty=true,fly=null,vel=[0,0];
 const cam={yaw:.62,t:0,ppc:15,x:0,y:0,pit:0},KEYS=['yaw','t','x','y','pit'];let B={};
 const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15,zoomedWord=()=>T.word&&zoomed();
 const ppcMin=()=>T.word?fit()*(sway?.3:.8):Math.min(VH/(T.h*1.15+3*T.w),VW/(T.w*4.2)),ppcMax=56;
-const home=()=>{if(T.word)return T.v?{yaw:-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*.88}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
+const home=()=>{if(T.word)return T.v?{yaw:T.v==2?near(-.48,cam.yaw):-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*(T.v==2?.94:.88)}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
 const ext=()=>ROLL+1.5*T.w;
 /* Towers: cam.yaw is how far around the outside wall the view has walked (a full lap = 2 pi), not a plain angle.
    Up close the camera follows the cross-shaped outline and faces the wall in front of it, inner walls included;
@@ -306,7 +308,7 @@ function pitch(t){return t<0?mix(-.2,-1.25,Math.min(1,-t/ROLL)):t>T.h?mix(.45,1.
 const reach=()=>1.5*T.w-Math.max(0,(cam.t<0?-cam.t:cam.t-T.h)-ROLL);
 function aim(){
  cam.ppc=clamp(cam.ppc,ppcMin(),ppcMax);cam.t=clamp(cam.t,-ext(),T.h+ext());
- const W=!!T.word;if(W){cam.yaw=clamp(cam.yaw,-1,1);cam.pit=clamp(cam.pit,-.75,.75);const mx=Math.max(0,T.w/2-VW/cam.ppc*.25),my=sway?1e3:Math.max(0,T.h/2-VH/cam.ppc*.2);cam.x=clamp(cam.x,-mx,mx);cam.y=clamp(cam.y,-my,my)}
+ const W=!!T.word;if(W){if(T.v!=2)cam.yaw=clamp(cam.yaw,-1,1);const pm=T.v==2?1.15:.75;cam.pit=clamp(cam.pit,-pm,pm);const mx=Math.max(0,T.w/2-VW/cam.ppc*.25),my=sway?1e3:Math.max(0,T.h/2-VH/cam.ppc*.2);cam.x=clamp(cam.x,-mx,mx);cam.y=clamp(cam.y,-my,my)}
  const D=VH/cam.ppc/2/TAN,o=W?null:spot(),yw=W?cam.yaw:o.yaw,p=W?cam.pit:pitch(cam.t),x=W?cam.x:o.x,y=W?cam.y:clamp(cam.t,0,T.h),z0=W?0:o.z,n=[Math.sin(yw)*Math.cos(p),Math.sin(p),Math.cos(yw)*Math.cos(p)];
  const e=add([x,y,z0],n,D),f=n.map(x=>-x),r=norm(cross(f,[0,1,0])),u=cross(r,f),near=1.5,far=D+T.h*2+T.w*6,as=VW/VH;
  const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1],A=1/TAN/as,C=1/TAN,q=(far+near)/(near-far),z=2*far*near/(near-far),M=[];
@@ -383,16 +385,17 @@ let DONE={};const readDone=()=>{try{DONE=JSON.parse(store.get('arrows:done'))||{
 const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
 function load(N,fresh){
  if(T&&unsaved)save();clearTimeout(saveT);clearTimeout(winT);N=String(N);let s=null;if(!fresh)try{s=JSON.parse(store.get('arrows:'+N))}catch(e){}
- if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],old=l.wrap&&s&&!s.v&&s.seed===l.seed&&alive(N)>0;T=old?buildWord(i,l.seed,l.cut,false):buildWord(i);if(s&&(s.seed!==T.seed||(s.v|0)!=T.v))s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
+ if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],k=s?s.v|0:l.cur,was=s&&k!=l.cur&&l.lay[k]&&s.seed===l.lay[k].seed&&alive(N)>0;T=buildWord(i,undefined,undefined,was?k:l.cur);if(s&&(s.seed!==T.seed||k!=T.v))s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
  pops=[];sway=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;clear(a)}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
  {const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
- const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){Object.assign(cam,h,{yaw:-.95,pit:.5,ppc:h.ppc*.8});go(h,1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
+ const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){const all=T.v==2;Object.assign(cam,h,{yaw:all?h.yaw-4.4:-.95,pit:.5,ppc:h.ppc*.8});go(h,all?2000:1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
  if(T.word){if(!T.lvl&&!DONE[1])tip='Tap an arrow to free it, or hold it to see its path first. The path has to be clear.';else if(h.ppc<8&&!seen.includes('z')){tip='Small arrows? Pinch to zoom in, then drag to move around.';store.set('arrows:tip',seen+'z')}}
  else if(!seen.includes('t')){tip='Drag to turn the tower, pinch to zoom.';store.set('arrows:tip',seen+'t')}
- if(T.v&&!seen.includes('w')&&(T.word||Object.keys(DONE).length||seen.includes('t'))){tip=T.word?'Some arrows now wrap around the sides. Drag to look around, or use two fingers when zoomed in.':'New: some arrows wrap around the corners. Follow the body to find where it points.';store.set('arrows:tip',(store.get('arrows:tip')||'')+'w')}
+ if(T.v==2&&!seen.includes('b')){tip='Arrows cover every side now. Drag to spin the word all the way around, or use two fingers when zoomed in.';store.set('arrows:tip',(store.get('arrows:tip')||'')+'b')}
+ else if(T.v&&!seen.includes('w')&&(T.word||Object.keys(DONE).length||seen.includes('t'))){tip=T.word?'Some arrows now wrap around the sides. Drag to look around, or use two fingers when zoomed in.':'New: some arrows wrap around the corners. Follow the body to find where it points.';store.set('arrows:tip',(store.get('arrows:tip')||'')+'w')}
  if(!tip&&!seen.includes('h')&&(Object.keys(DONE).length||left<T.N)){tip='New: hold an arrow to see its path. Let go to send it, or slide away to cancel.';store.set('arrows:tip',seen+'h')}
  $('tip').textContent=tip;$('tip').style.opacity=1;$('tip').hidden=!tip;
  badge();dirty=true;if(!left)won();else if(LIMITS&&hearts<=0)outOfHearts();
@@ -461,7 +464,9 @@ function hint(again){let best=again?hinted:null,bs=1e9;
   const s=proj(p),vis=c>.25&&dot(add(p,B.e,-1),B.f)>0?0:60,q=Math.hypot(s[0]-VW/2,s[1]-VH/2)/cam.ppc+vis+(a==hinted?5:0);if(q<bs){bs=q;best=a}}
  if(!best)return false;if(hinted&&hinted.alive){hinted.col=hinted.red?2:1;paint(hinted,true)}
  hinted=best;best.col=3;paint(best,true);
- if(T.word){const f=T.F[best.f],p=at(f,...best.q[best.q.length-1]),near=fit()<11||zoomed()||best.f>0,tilt=T.v?{yaw:f.n[0]*.8,pit:f.n[1]*.62}:{yaw:0,pit:0};go({...cam,...tilt,x:near?p[0]:0,y:near?p[1]:0,ppc:near?Math.max(cam.ppc,15):cam.ppc},600);return true}
+ if(T.word){const f=T.F[best.f],[hx,hy]=best.q[best.q.length-1],p=at(f,hx,hy),near_=fit()<11||zoomed()||best.f>0,ppc=near_?Math.max(cam.ppc,15):cam.ppc,x=near_?p[0]:0,y=near_?p[1]:0;let tilt=T.v?{yaw:f.n[0]*.8,pit:f.n[1]*.62}:{yaw:0,pit:0};
+  if(T.v==2){const was={...cam};let top=-1e9;for(let a=-12;a<12;a++)for(const pit of [0,.4,-.4,.8,-.8]){Object.assign(cam,{yaw:a/12*Math.PI,pit,x,y,ppc});aim();const s=proj(p);if(s[0]<30||s[0]>VW-30||s[1]<140||s[1]>VH-130||pick(...s)!==best)continue;const u=proj(at(f,hx+1,hy)),v=proj(at(f,hx,hy+1)),q=Math.abs((u[0]-s[0])*(v[1]-s[1])-(u[1]-s[1])*(v[0]-s[0]))/ppc/ppc-Math.abs(pit)*.15;if(q>top){top=q;tilt={yaw:cam.yaw,pit}}}Object.assign(cam,was);tilt.yaw=near(tilt.yaw,cam.yaw);aim()}
+  go({...cam,...tilt,x,y,ppc},600);return true}
  const f=T.F[best.f],p=at(f,...best.q[best.q.length-1]),ppc=Math.max(cam.ppc,15);let t,yaw=cam.yaw;
  if(f.n[1]){const k=ROLL+1.5*T.w-Math.hypot(p[0],p[2]);yaw=lapAt(Math.atan2(p[0],p[2]));t=f.n[1]>0?T.h+k:-k}
  else{t=p[1];let e=1e9;for(let i=0;i<360;i++){const q=wall(i/360*TAU),d=Math.hypot(q.x-p[0],q.z-p[2]);if(d<e){e=d;yaw=i/360*TAU}}}
@@ -493,21 +498,21 @@ $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  $('levels').hidden=true;if(b.dataset.c){store.set('arrows:candy',candy?'0':'1');setCandy();upload();dirty=true}else if(b.dataset.m)transfer();else if(b.dataset.r)load(T.key,true);else if(b.dataset.k&&(b.dataset.k!=T.key||!left))load(b.dataset.k,!alive(b.dataset.k))};
 /* ---------- transfer code: every tower, level and star, to carry from the website to the app (or any phone to another) ----------
    "ARROWS1." + base64url of: checksum (4 bytes), header length (2), header JSON, then the raw bit lists the header points to */
-const KEYS_ALL=()=>[...Object.keys(SIZES),...LV.levels.map((l,i)=>'L'+(i+1))],sizeOf=(k,v)=>isLv(k)?LV.levels[+k.slice(1)-1][v?'n':'n0']:SIZES[k]?+k:0;
+const KEYS_ALL=()=>[...Object.keys(SIZES),...LV.levels.map((l,i)=>'L'+(i+1))],sizeOf=(k,v=0)=>isLv(k)?(LV.levels[+k.slice(1)-1].lay[v]||{n:0}).n:SIZES[k]&&v<2?+k:0;
 const sumOf=b=>{let h=2166136261;for(const x of b)h=Math.imul(h^x,16777619);return h>>>0},bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),b64=b=>{let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t)};
 function exportCode(){save();const head={at:T.key,done:LV.levels.map((l,i)=>DONE[i+1]||0).join('').replace(/0+$/,''),s:[]},blobs=[];
  let wraps=0;for(const k of KEYS_ALL()){const c=alive(k);if(c<0||(isLv(k)&&!c))continue;
-  const s=JSON.parse(store.get('arrows:'+k)),v=s.v|0;if(c==sizeOf(k,v)||bytes(s.al).length!=Math.ceil(sizeOf(k,v)/8))continue;if(v)wraps=1;const red=bytes(s.rd),any=red.some(x=>x);head.s.push([k,s.seed,s.miss|0,s.secs|0,any?1:0,...(v?[v]:[])]);blobs.push(bytes(s.al));if(any)blobs.push(red)}
+  const s=JSON.parse(store.get('arrows:'+k)),v=s.v|0;if(c==sizeOf(k,v)||bytes(s.al).length!=Math.ceil(sizeOf(k,v)/8))continue;wraps=Math.max(wraps,v);const red=bytes(s.rd),any=red.some(x=>x);head.s.push([k,s.seed,s.miss|0,s.secs|0,any?1:0,...(v?[v]:[])]);blobs.push(bytes(s.al));if(any)blobs.push(red)}
  const h=new TextEncoder().encode(JSON.stringify(head)),body=[h.length>>8,h.length&255,...h];for(const b of blobs)for(const x of b)body.push(x);
- const c=sumOf(body);return (wraps?'ARROWS2.':'ARROWS1.')+b64([c>>>24,c>>>16&255,c>>>8&255,c&255,...body]).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+ const c=sumOf(body);return `ARROWS${wraps+1}.`+b64([c>>>24,c>>>16&255,c>>>8&255,c&255,...body]).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 // returns what was added, or throws if the code is damaged. Whoever is further along wins, so nothing is ever lost.
 function importCode(text){
- const m=String(text).replace(/\s+/g,'').match(/ARROWS[12]\.([\w-]+)/);if(!m)throw 0;
+ const m=String(text).replace(/\s+/g,'').match(/ARROWS[123]\.([\w-]+)/);if(!m)throw 0;
  const raw=bytes(m[1].replace(/-/g,'+').replace(/_/g,'/')),body=raw.subarray(4);if(raw.length<8||sumOf(body)!==((raw[0]<<24|raw[1]<<16|raw[2]<<8|raw[3])>>>0))throw 0;
  const n=body[0]<<8|body[1],head=JSON.parse(new TextDecoder().decode(body.subarray(2,2+n)));let o=2+n;const got=[],num=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max,take=[];
- for(const [k,seed,miss,secs,any,v=0] of head.s){const N=sizeOf(k,v),len=Math.ceil(N/8);if(!N||!num(seed,1e9)||!num(miss,1e9)||!num(secs,1e9))throw 0;
+ for(const [k,seed,miss,secs,any,v=0] of head.s){const N=sizeOf(k,v),len=Math.ceil(N/8);if(!num(v,2)||!N||!num(seed,1e9)||!num(miss,1e9)||!num(secs,1e9))throw 0;
   const al=body.slice(o,o+=len),rd=any?body.slice(o,o+=len):new Uint8Array(len);if(al.length!=len||rd.length!=len)throw 0;
-  let c=0;for(const x of al)for(let b=x;b;b&=b-1)c++;if(c>N)throw 0;take.push([k,c,{seed,v:v?1:0,al:b64(al),rd:b64(rd),miss,secs}])}
+  let c=0;for(const x of al)for(let b=x;b;b&=b-1)c++;if(c>N)throw 0;take.push([k,c,{seed,v,al:b64(al),rd:b64(rd),miss,secs}])}
  clearTimeout(saveT);save();
  for(const [k,c,s] of take){const mine=alive(k);if(isLv(k)&&DONE[+k.slice(1)])continue;if(mine<0||c<mine){store.set('arrows:'+k,JSON.stringify(s));got.push([k,c])}}
  let lv=0;for(let i=1;i<=String(head.done).length;i++){const d=+String(head.done)[i-1];if(d&&isLv('L'+i)&&num(d,3)&&d>(DONE[i]||0)){if(!DONE[i])lv++;DONE[i]=d}}store.set('arrows:done',JSON.stringify(DONE));
@@ -525,7 +530,7 @@ function transfer(){
   const list=[...r.towers.map(([k,c])=>`${fmt(+k)} tower, ${fmt(c)} left`),...(r.levels?[`${r.levels} ${r.levels==1?'level':'levels'} cleared`]:[])];
   sheet(r.any?'Progress added':'Nothing to add',r.any?(list.length?list.join('. ')+'.':'Your level is right where you left it.'):'This phone is already as far along as that code.',[['Play','',()=>{},true]])}}
 function won(){if(left)return;
- if(T.word){const n=T.lvl+1,last=n==COUNT;const ppc=Math.min(fit()*.9,VH*.3/T.h);sway=performance.now()+700;go({...home(),ppc,y:-VH*.2/ppc},700);
+ if(T.word){const n=T.lvl+1,last=n==COUNT;const ppc=Math.min(fit()*.9,VH*.3/T.h);sway=performance.now()+700;go({...home(),yaw:T.word?near(0,cam.yaw):0,pit:0,ppc,y:-VH*.2/ppc},700);
   sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}.`,
    [[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)]],true,starsFor(miss));return}
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
@@ -535,7 +540,7 @@ const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute(
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
 const pts=new Map();let G=null,holdT=0;
 let movedAt=-1e9;
-const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(T.v&&two&&zoomed()?false:two||zoomed()){cam.x-=dx/cam.ppc;cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*1.9;cam.pit+=dy/VW*1.6}return}const k=walk(),e=.01,lap=angle(cam.yaw+e)-angle(cam.yaw-e);cam.yaw-=dx/cam.ppc*mix(2*e/Math.max(lap,e*.5)/Math.max(reach(),.6*T.w),TAU/12/T.w,k);cam.t+=dy/cam.ppc;dirty=true};
+const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(T.v&&two&&zoomed()?false:two||zoomed()){const c=Math.cos(cam.yaw);cam.x-=dx/cam.ppc*Math.sign(c||1)/Math.max(.35,Math.abs(c));cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*(T.v==2?3.6:1.9);cam.pit+=dy/VW*1.6}return}const k=walk(),e=.01,lap=angle(cam.yaw+e)-angle(cam.yaw-e);cam.yaw-=dx/cam.ppc*mix(2*e/Math.max(lap,e*.5)/Math.max(reach(),.6*T.w),TAU/12/T.w,k);cam.t+=dy/cam.ppc;dirty=true};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);
  // a touch that catches a moving view only stops it: it never counts as a tap on whatever slid under the finger
  const caught=!!fly||Math.hypot(...vel)>.02||performance.now()-movedAt<220;vel=[0,0];fly=null;dirty=true;
@@ -570,7 +575,7 @@ function frame(now){
  requestAnimationFrame(frame);const dt=Math.min(100,now-last);last=now;if(left&&!document.hidden&&$('sheet').hidden&&$('levels').hidden)secs+=dt/1e3;
  if(fly){const k=clamp((now-fly.t0)/fly.ms,0,1),q=ease(k);for(const p of KEYS)cam[p]=mix(fly.from[p],fly.to[p],q);cam.ppc=fly.from.ppc*(fly.to.ppc/fly.from.ppc)**q;if(k>=1)fly=null;dirty=true}
  if(!pts.size&&(Math.abs(vel[0])+Math.abs(vel[1])>.01)){turn(vel[0]*dt,vel[1]*dt);const k=.988**dt;vel=[vel[0]*k,vel[1]*k];if(Math.hypot(...vel)<.02)vel=[0,0]}
- if(sway&&!calm&&!fly&&!pts.size&&now>sway&&$('sheet').className=='low'&&!$('sheet').hidden){cam.yaw=.5*Math.sin((now-sway)/1100);cam.pit=.18*Math.sin((now-sway)/1700);dirty=true}
+ if(sway&&!calm&&!fly&&!pts.size&&now>sway&&$('sheet').className=='low'&&!$('sheet').hidden){cam.yaw=T.v==2?(now-sway)/1500:.5*Math.sin((now-sway)/1100);cam.pit=.18*Math.sin((now-sway)/1700);dirty=true}
  if(moves.length||hinted||pops.length||(G&&G.hold))dirty=true;if(!dirty)return;dirty=false;
  if(pops.length){pops=pops.filter(p=>{const k=(now-p.t0)/420;p.l.z=k<=0||k>=1?0:Math.sin(Math.PI*k)*Math.min(4,T.h*.16);return k<1});upload(true)}
  const dyn=[];moves=moves.filter(m=>{const t=Math.max(0,now-m.t0)/1e3,a=m.a,f=T.F[a.f];
