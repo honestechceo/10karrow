@@ -73,9 +73,30 @@ jobs:
           set -o pipefail
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/check.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/check.log" | sort -u | tail -25 | while IFS= read -r l; do echo "::error::${l:0:900}"; done; tail -60 "$RUNNER_TEMP/check.log"; exit 1; }
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/check.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/check.log" | sort -u | tail -25 | while IFS= read -r l; do echo "::error::${l:0:900}"; done; tail -60 "$RUNNER_TEMP/check.log"; exit 1; }
           tail -20 "$RUNNER_TEMP/check.log"
           echo "::notice::The app builds. Add the 4 Apple secrets (same as the 10mm repo) to upload to TestFlight."
+      - name: Start the app on a simulated iPhone
+        if: steps.mode.outputs.upload != 'true'
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/*.app | head -1); echo "$APP"; ls "$APP/Frameworks" || true
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b > /dev/null
+          xcrun simctl install "$DEV" "$APP"
+          (xcrun simctl launch --console-pty "$DEV" "$BUNDLE_ID" > "$RUNNER_TEMP/app.log" 2>&1 &) ; sleep 50
+          xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/app.png"
+          grep -aE "\[ads\]|rror|Termin|atal" "$RUNNER_TEMP/app.log" | cut -c1-300 | head -40 || true
+          if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BUNDLE_ID"; then echo "::notice::The app starts and stays open."; else echo "::error::The app closed by itself."; tail -60 "$RUNNER_TEMP/app.log"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.mode.outputs.upload != 'true' && !cancelled()
+        with:
+          name: app-screen
+          path: |
+            ${{ runner.temp }}/app.png
+            ${{ runner.temp }}/app.log
+          if-no-files-found: ignore
       - name: App Store certificate and profile
         if: steps.mode.outputs.upload == 'true'
         run: |

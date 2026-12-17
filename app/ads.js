@@ -8,12 +8,13 @@
   const A = C.registerPlugin("ArrowsAds");
   const KEY = "2aaa01225", UNIT = "1a6d7tmjftnv38kn", SUITE = "arrows:adtest";
   let ready = false, on = false, waits = 0, timer = 0, status = "starting", beta = false;
+  const note = (s) => { status = s; console.log("[ads] " + s); };
   const again = (ms) => { clearTimeout(timer); timer = setTimeout(() => on ? A.load().catch(() => {}) : start(), ms); };
   // nothing to show yet: wait 20 seconds, then longer each time, up to 5 minutes
   const later = () => again(Math.min(300, 20 * 2 ** waits++) * 1000);
   A.addListener("ad", (e) => {
     ready = !!e.ready;
-    status = ready ? "a video is ready" : e.error ? "no video: " + e.error : "loading the next video";
+    note(ready ? "a video is ready" : e.error ? "no video: " + e.error : "loading the next video");
     if (ready) waits = 0; else if (e.error) later(); else again(500);
   });
   async function start() {
@@ -22,10 +23,10 @@
     try {
       const r = await A.start({ appKey: KEY, unit: UNIT, suite });
       beta = !!r.testFlight;
-      if (!r.ok) { status = "could not start: " + r.error; return later(); }
-      on = true; status = suite ? "test screen" : "loading"; waits = 0;
+      if (!r.ok) { note("could not start: " + r.error); return later(); }
+      on = true; waits = 0; note(suite ? "test screen" : "started, loading a video");
       if (!suite) again(0);
-    } catch (e) { status = "could not start: " + ((e && e.message) || e); later(); }
+    } catch (e) { note("could not start: " + ((e && e.message) || e)); later(); }
   }
   window.ArrowAds = {
     ready: () => ready,
