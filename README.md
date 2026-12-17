@@ -33,6 +33,10 @@ Each level in `web/levels.js` lists a seed for every layout it has had. Never ch
 
 20 buildings with setbacks and ledges, 600 to 4,400 arrows. One unlocks every 40 word levels, starting at level 40. Saves use the keys `S1` to `S20`. Add `#sky` to the website address to unlock them all for a look.
 
+## Time attack
+
+30 rescues (`RESCUES`, keys `R1` to `R30`). The fire's height is the clock. Layouts are new every try and are not saved; only stars and best times are, in `arrows:rescue`. Costs are in `RULES.rescue`, and `pace` sets the seconds per arrow.
+
 ## Points
 
 10 per arrow, 5 per arrow blown up by a fuse, 250 per new star (`RULES.points`). Lifetime totals live in `arrows:stats`. Players from before points are credited once from their saved progress (`pastWork`).
