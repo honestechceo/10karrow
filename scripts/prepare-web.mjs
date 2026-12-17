@@ -7,5 +7,5 @@ await copyFile('app/live.js', 'www/live.js');
 await copyFile('app/ads.js', 'www/ads.js');
 const html = await readFile('www/index.html', 'utf8');
 if (!html.includes('<head>') || !html.includes('</body>')) throw new Error('web/index.html needs <head> and </body>');
-await writeFile('www/index.html', html.replace('<head>', '<head><script src="capacitor.js"></script>').replace('</body>', '<script src="live.js"></script><script src="ads.js"></script></body>'));
+await writeFile('www/index.html', html.replace('<head>', '<head><script>addEventListener("error",e=>console.log("[page] "+(e.message||(e.target&&(e.target.src||e.target.href)))+" "+(e.filename||"")+":"+(e.lineno||"")),true);addEventListener("unhandledrejection",e=>console.log("[page] promise: "+((e.reason&&(e.reason.stack||e.reason.message))||e.reason)))</script><script src="capacitor.js"></script>').replace('</body>', '<script src="live.js"></script><script src="ads.js"></script></body>'));
 console.log('www/ is ready');
