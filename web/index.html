@@ -80,6 +80,8 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 .look #card textarea{background:#f4f6fb;color:var(--ink);border-color:#c5cce0}.look #card textarea:focus{border-color:var(--ink)}.look #card #msg{color:var(--ink)}
 #pal{position:absolute;right:14px;bottom:100%;height:min(116px,14.500vh);margin-bottom:-10px;pointer-events:none;transform-origin:50% 100%}.look #pal{animation:pal .5s cubic-bezier(.3,1.600,.5,1) .25s backwards}@keyframes pal{0%{transform:translateY(60%) scale(.5);opacity:0}}
 #oops{position:fixed;right:-6px;bottom:0;height:min(270px,36vh);pointer-events:none;transform:translateY(105%)}#oops.on{animation:oops 1.300s ease-in-out}@keyframes oops{18%,78%{transform:none}32%,56%{transform:rotate(-3deg)}44%,66%{transform:rotate(2deg)}}
+#drill{color:#6d7396}#drill.has{color:#b01c20}#drill.arm{background:var(--red);color:#fff}#drill.won{animation:pop .7s}#dp{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red);transition:width .2s}#db{position:absolute;top:5px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;text-align:center}.look footer{padding-left:10px;padding-right:10px}.look footer div{gap:4px}.look footer button{width:clamp(50px,16.800vw,84px);font-size:clamp(12px,3.300vw,13px)}.look #hb,.look #fb{right:8px}
+#gun{position:fixed;left:0;top:0;width:200px;height:170px;pointer-events:none;transform-origin:0 0}#gun svg,#gun img{display:block;width:200px;height:auto}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .look #home{background:#6fc0f2 url(look-garage.webp) 50% 100%/cover no-repeat;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);place-items:stretch center}.look #home>div{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto minmax(150px,1fr) auto auto;gap:12px;min-height:100%}
 .look #home .tot{grid-column:1/-1;order:-2;margin:0;gap:8px}.look .tot div,.look #home .tot div{background:#fff;padding:8px 6px;box-shadow:0 3px 0 #1b24501c}.look .tot dt,.look #home .tot dt{color:var(--dim);font-size:13px}.look .tot dd{color:var(--ink)}.look .tot div:last-child dd{color:#a45a00}
@@ -327,6 +329,7 @@ let SK=SKINS.steel;
 const setCandy=()=>{if(LOOK){SK=SKINS[store.get('arrows:skin')]||SKINS.steel;candy=!!SK.candy;HW=SK.head||candy?.15:.122}else{candy=(season()||location.hash=='#candy')&&store.get('arrows:candy')!=='0';HW=candy?.155:.115}};
 // In the new look each arrow is a screw: threads run along the body, the point leads, and a round head with a cross slot sits on the tail.
 // turn: how far it has been unscrewed, in radians
+const words=t=>LOOK&&SK.head?t.replace(/\barrow/g,'screw').replace(/\bArrow/g,'Screw').replace(/\ban screw/g,'a screw'):t;
 let PLUS;
 function screwHead(out,tr,col,s,l,turn){const f=T.F[tr[0][0]],[x,y]=tr[0][1][0],big=T.N>=5000,n=big?6:10,r=.37*s,v=(a,b,h,k)=>{const p=at(f,x+a,y+b,h);out.push(p[0],p[1],p[2],k,0)},w=q=>[Math.cos(q)*r,Math.sin(q)*r];PLUS=PLUS||rgb('#f3f6fc');
  for(let i=1;i<n-1;i++){v(...w(turn),l+.015,col);v(...w(turn+i/n*TAU),l+.015,col);v(...w(turn+(i+1)/n*TAU),l+.015,col)}
@@ -473,7 +476,7 @@ function pick(x,y,exact){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0
 
 /* ---------- hearts and hints: iPhone app only. The website has no video ads, so it has no limits (add #hearts to its address to try them) ----------
    Every number is here. A live update can change them without App Store review. */
-const RULES={rescue:{miss:3,hint:5,more:20,second:5},word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5};
+const RULES={rescue:{miss:3,hint:5,more:20,second:5},word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5,drill:{row:100,max:3,count:10}};
 const HEARTS=APP||location.hash=='#hearts';let LIMITS=HEARTS;const rule=()=>T.word?RULES.word:RULES.tower;
 let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
 // app/ads.js provides window.ArrowAds once the ad account exists: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
@@ -512,7 +515,7 @@ function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.se
  if(!fresh&&(LIMITS?+$('mn').textContent>num:+$('mn').textContent<num)){$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit')}
  $('mn').textContent=num;$('miss').setAttribute('aria-label',num+(LIMITS?(num==1?' heart left':' hearts left'):num==1?' mistake':' mistakes'))}
  $('bar').firstChild.style.width=100*(1-left/T.N)+'%';$('bar').style.setProperty('--tint',T.word?LV.chapters[T.c][1]:'#fff');
- $('how').textContent=!left?'all free':streak>2?streak+' in a row':left==1?'arrow left':'arrows left';
+ $('how').textContent=words(!left?'all free':streak>2?streak+' in a row':left==1?'arrow left':'arrows left');
  $('pts').textContent=fmt(points)+' pts';const st=starCount();$('st').textContent='★ '+fmt(st);$('st').setAttribute('aria-label',st+(st==1?' star':' stars'))}
 let landed=false,lost=false,timeLeft=0,revived=false,started=false,saveAt=0,lastTick=99;
 function cost(n){timeLeft=Math.max(.01,timeLeft-n);$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit');say(`-${n} seconds`,900);showClock()}
@@ -548,7 +551,7 @@ const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
 function load(N,fresh){
  if(T&&unsaved)save();clearTimeout(saveT);clearTimeout(winT);N=String(N);let s=null;if(!fresh)try{s=JSON.parse(store.get('arrows:'+N))}catch(e){}
  if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],k=s?s.v|0:l.cur,was=s&&k!=l.cur&&l.lay[k]&&s.seed===l.lay[k].seed&&alive(N)>0;T=buildWord(i,undefined,undefined,was?k:l.cur);if(s&&(s.seed!==T.seed||k!=T.v))s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else if(isRes(N))T=buildRescue(+N.slice(1)-1,Math.random()*1e9|0);else if(isSky(N))T=buildSky(+N.slice(1)-1,s?s.seed:Math.random()*1e9|0);else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
- pops=[];sway=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
+ pops=[];sway=0;gun=null;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;clear(a)}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
  gain=s?s.g|0:0;LIMITS=HEARTS&&!T.res;lost=false;revived=false;started=false;saveAt=0;lastTick=99;timeLeft=T.limit||0;$('home').hidden=true;{const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
@@ -560,7 +563,7 @@ function load(N,fresh){
  else if(T.v&&!seen.includes('w')&&(T.word||Object.keys(DONE).length||seen.includes('t'))){tip=T.word?'Some arrows now wrap around the sides. Drag to look around, or use two fingers when zoomed in.':'New: some arrows wrap around the corners. Follow the body to find where it points.';store.set('arrows:tip',(store.get('arrows:tip')||'')+'w')}
  if(T.res)tip='';
  if(!T.res&&!tip&&!seen.includes('h')&&(Object.keys(DONE).length||left<T.N)){tip='New: hold an arrow to see its path. Let go to send it, or slide away to cancel.';store.set('arrows:tip',seen+'h')}
- $('tip').textContent=tip;$('tip').style.opacity=1;$('tip').hidden=!tip;
+ $('tip').textContent=words(tip);$('tip').style.opacity=1;$('tip').hidden=!tip;
  badge();dirty=true;if(!left)won();else if(LIMITS&&hearts<=0)outOfHearts();
 }
 function go(to,ms){fly={from:{...cam},to,t0:performance.now(),ms:calm?1:ms};dirty=true}
@@ -578,15 +581,36 @@ const mode=()=>T.word||T.res?'word':'tower',need=()=>RULES.fuse[mode()];
 let fuses=0,runs={word:0,tower:0},arm=false,target=null,route=[],sayTo=0,sayT=0;
 const readFuse=()=>{try{const f=JSON.parse(store.get('arrows:fuse'));fuses=clamp(f.n|0,0,RULES.fuseMax);runs={word:clamp(f.p|0,0,RULES.fuse.word-1),tower:clamp((f.t??f.p)|0,0,RULES.fuse.tower-1)}}catch(e){fuses=0;runs={word:0,tower:0}}};
 const keepFuse=()=>{store.set('arrows:fuse',JSON.stringify({n:fuses,p:runs.word,t:runs.tower}));fuseHud()};
-function fuseHud(){const b=$('fuse');b.classList.toggle('has',fuses>0);b.classList.toggle('arm',arm);$('fb').hidden=!fuses;$('fb').textContent=fuses;$('fl').textContent=arm?(target?'Light it':'Cancel'):'Fuse';$('fp').style.width=(fuses>=RULES.fuseMax?100:100*runs[mode()]/need())+'%'}
-function say(x,ms=3600){const t=$('tip');t.textContent=x;t.hidden=false;t.style.opacity=1;sayTo=performance.now()+ms;clearTimeout(sayT);sayT=setTimeout(()=>t.style.opacity=0,ms)}
+/* the drill (new look): RULES.drill.row in a row with no mistake, fuses full or not. It takes the screw you pick, what is in its way, then its neighbors, RULES.drill.count in all */
+let drills=0,bore=0,gun=null;
+const readDrill=()=>{try{const d=JSON.parse(store.get('arrows:drill'));drills=clamp(d.n|0,0,RULES.drill.max);bore=clamp(d.r|0,0,RULES.drill.row-1)}catch(e){drills=bore=0}},keepDrill=()=>{store.set('arrows:drill',JSON.stringify({n:drills,r:bore}));fuseHud()};
+function cleanBore(){if(!LOOK||drills>=RULES.drill.max)return;if(++bore>=RULES.drill.row){bore=0;drills++;const b=$('drill');b.classList.remove('won');void b.offsetWidth;b.classList.add('won');
+  setTimeout(()=>{say(`${RULES.drill.row} in a row! You earned a drill. Tap Drill, then pick an arrow to clear ${RULES.drill.count} out of the way.`,5200);[0,4,7,12,16,19].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},90)}keepDrill()}
+function drillSet(a){const max=RULES.drill.count,hits=blockers(a).map(x=>x[0]).filter(b=>b!=a).slice(0,max),out=new Set(hits);if(hits.length<max){out.add(a);const mid=b=>at(T.F[side(b,b.p[b.p.length>>1])],b.p[b.p.length>>1][0],b.p[b.p.length>>1][1]),c=mid(a),near=[];
+  for(const b of T.A)if(b.alive&&!out.has(b)&&side(b,b.p[b.p.length>>1])==side(a,a.p[a.p.length>>1])){const q=mid(b);near.push([Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2]),b])}
+  near.sort((x,y)=>x[0]-y[0]);for(const [,b] of near){if(out.size>=max)break;out.add(b)}}return[...out]}
+function aimDrill(a){if(!a||!a.alive||moves.some(m=>m.a==a))return;if(a==target)return runDrill();unmark();target=a;route=drillSet(a).filter(b=>b!=a);for(const b of route){b.col=3.7;paint(b,true)}a.col=3;paint(a,true);fuseHud();const n=drillSet(a).length;say(`It will drill out ${n} ${n==1?'arrow':'arrows'}. Tap Drill it, or pick another.`,60000)}
+function runDrill(){const a=target,hits=drillSet(a),step=calm?60:170,t0=performance.now()+(calm?60:380);if(!hits.includes(a)){a.col=a.red?2:1;paint(a,true)}arm=false;target=null;route=[];drills--;$('tip').style.opacity=0;sayTo=0;if(hinted&&hits.includes(hinted))hinted=null;
+ score(hits.length*RULES.points.blast,hits.length);gun={t0,step,at:hits.map(b=>at(T.F[b.tr[0][0]],...b.tr[0][1][0],.3)),end:t0+step*hits.length};
+ hits.forEach((b,i)=>{const w=t0-performance.now()+i*step;b.col=3.7;take(b,w);paint(b,false);moves.push({a:b,t0:t0+(i+1)*step,drill:step});setTimeout(()=>{tone(130+i*9,210+i*9,step*.9,'sawtooth',.07);noise(step*.8,.06,3400);buzz('ok')},w)});
+ keepDrill();hud();if(!left){finish();hud()}save();if(!left)winT=setTimeout(won,gun.end-performance.now()+900)}
+function tapDrill(){if(!left||lost||!$('sheet').hidden)return;if(arm=='drill'){if(target)runDrill();else{disarm();sayTo=0;$('tip').style.opacity=0}return}if(arm)disarm();
+ if(LIMITS&&hearts<=0&&!waited())return outOfHearts();if(!drills)return say(`Free ${RULES.drill.row} arrows in a row with no mistakes to earn a drill. ${bore} so far.`);
+ arm='drill';fuseHud();say(`Pick an arrow. The drill clears it and what is around it, ${RULES.drill.count} in all.`,60000)}
+// keeps the drill's bit on the screw it is working on, whichever way the view is turned
+function drawGun(now){const el=$('gun');if(!gun||now>gun.end+260){gun=null;el.hidden=true;return}dirty=true;const n=gun.at.length,k=(now-gun.t0)/gun.step,i=clamp(Math.floor(k),0,n-1),f=clamp((k-i-.72)/.28,0,1),A=proj(gun.at[i]),C=proj(gun.at[Math.min(n-1,i+1)]),inn=k<0?clamp(1+k*gun.step/380,0,1):1,out=clamp((now-gun.end)/260,0,1);
+ const x=mix(A[0],C[0],f),y=mix(A[1],C[1],f),j=k>=0&&k<n&&!calm?Math.sin(now*.11)*1.6:0,flip=gun.flip??=x>VW*.58?-1:1,o=(1-ease(inn)+out)*260;
+ el.hidden=false;el.style.transform=`translate(${x+flip*o+j}px,${y+o*.5+j}px) scale(${.85*flip},.85) rotate(17deg) translate(${-GX}px,${-GY}px)`}
+function fuseHud(){if(LOOK){const d=$('drill');d.classList.toggle('has',drills>0);d.classList.toggle('arm',arm=='drill');$('db').hidden=!drills;$('db').textContent=drills;$('dl').textContent=arm=='drill'?(target?'Drill it':'Cancel'):'Drill';$('dp').style.width=(drills>=RULES.drill.max?100:bore/RULES.drill.row*100)+'%'}
+ const b=$('fuse');b.classList.toggle('has',fuses>0);b.classList.toggle('arm',arm===true);$('fb').hidden=!fuses;$('fb').textContent=fuses;$('fl').textContent=arm===true?(target?'Light it':'Cancel'):'Fuse';$('fp').style.width=(fuses>=RULES.fuseMax?100:100*runs[mode()]/need())+'%'}
+function say(x,ms=3600){const t=$('tip');t.textContent=words(x);t.hidden=false;t.style.opacity=1;sayTo=performance.now()+ms;clearTimeout(sayT);sayT=setTimeout(()=>t.style.opacity=0,ms)}
 function cleanRun(){if(fuses>=RULES.fuseMax)return;if(++runs[mode()]>=need()){runs[mode()]=0;const k=need();fuses++;$('fuse').classList.remove('won');void $('fuse').offsetWidth;$('fuse').classList.add('won');
   setTimeout(()=>{say(store.get('arrows:fused')?`${k} in a row! You earned a fuse.`:`${k} in a row! You earned a fuse. Tap Fuse, then pick a stuck arrow to blast its way out.`,5200);[0,7,12,16].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},60)}keepFuse()}
 const base=a=>a.red?2:1;
 function unmark(){for(const a of target?[target,...route]:[])if(a.alive){a.col=a==hinted?3:base(a);paint(a,true)}target=null;route=[]}
 function disarm(){unmark();arm=false;fuseHud()}
 function blockers(a){const f=T.F[a.f],out=[],seen=new Set();let [i,j]=a.p[a.p.length-1];for(let n=0;;n++){i+=DX[a.d];j+=DY[a.d];if(i<0||j<0||i>=f.gw||j>=f.gh)return out;const q=f.g[j*f.gw+i];if(q>=0&&!seen.has(q)){seen.add(q);out.push([T.A[q],n])}}}
-function aimFuse(a){if(!a||!a.alive||moves.some(m=>m.a==a))return;if(a==target)return light();
+function aimFuse(a){if(arm=='drill')return aimDrill(a);if(!a||!a.alive||moves.some(m=>m.a==a))return;if(a==target)return light();
  if(gap(a)===null)return say('That one is already free. Pick an arrow that is stuck.');
  unmark();target=a;route=blockers(a).map(x=>x[0]);for(const b of route){b.col=3.7;paint(b,true)}a.col=3;paint(a,true);fuseHud();
  say(`It will blow up ${route.length} ${route.length==1?'arrow':'arrows'}. Tap Light it, or pick another.`,60000)}
@@ -598,7 +622,7 @@ function light(){const a=target,hits=blockers(a),burn=calm?150:650,t0=performanc
  hits.forEach(([b,d],i)=>{const w=when(d);last=w;b.col=3.7;take(b,burn+w);moves.push({a:b,t0:t0+w,boom:true,snd:i%3==0||i==hits.length-1?Math.max(.35,1-i*.05):0})});
  hiss(burn);buzz('win');setTimeout(()=>buzz('bad'),burn+40);keepFuse();hud();
  if(!left){finish();hud()}save();if(!left)winT=setTimeout(won,burn+last+1500)}
-function tapFuse(){if(!left||lost||!$('sheet').hidden)return;if(arm){if(target)light();else{disarm();sayTo=0;$('tip').style.opacity=0}return}
+function tapFuse(){if(!left||lost||!$('sheet').hidden)return;if(arm=='drill')disarm();if(arm){if(target)light();else{disarm();sayTo=0;$('tip').style.opacity=0}return}
  if(LIMITS&&hearts<=0&&!waited())return outOfHearts();
  if(!fuses)return say(`Free ${need()} arrows in a row with no mistakes to earn a fuse. ${runs[mode()]} so far.`);
  arm=true;fuseHud();say('Pick a stuck arrow. It will blow up everything in its way.',60000)}
@@ -613,13 +637,13 @@ function shoot(a){
  if(lost)return;
  const g=gap(a);if(hinted==a){hinted=null;a.col=a.red?2:1}
  if(g===null){
-  streak++;score(RULES.points.arrow,1);take(a);paint(a,false);cleanRun();const W=wind();moves.push({a,t0:performance.now()+W,wind:W,end:edge(a)+a.len+45});if(W)for(let i=0;i<4;i++)setTimeout(()=>noise(16,.07,3200),i*75);
+  streak++;score(RULES.points.arrow,1);take(a);paint(a,false);cleanRun();cleanBore();const W=wind();moves.push({a,t0:performance.now()+W,wind:W,end:edge(a)+a.len+45});if(W)for(let i=0;i<4;i++)setTimeout(()=>noise(16,.07,3200),i*75);
   const k=Math.min(streak-1,14),fr=392*2**((SCALE[k%5]+12*(k/5|0))/12);tone(fr,fr*1.5,160,'triangle',.16);
   if(LIMITS&&!T.word&&hearts<RULES.tower.max&&++earned>=RULES.tower.earnEvery){earned=0;addHearts(1)}
   if(performance.now()>sayTo)$('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
   if(!left){finish();hud();save();winT=setTimeout(won,T.word?1500:1100)}
  }else{
-  a.red=true;a.col=2;miss++;streak=0;oops();runs[mode()]=0;keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
+  a.red=true;a.col=2;miss++;streak=0;oops();runs[mode()]=0;if(LOOK){bore=0;keepDrill()}keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
   const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(150,70,240,'sawtooth',.12);
   buzz('bad');if(T.res)cost(RULES.rescue.miss);if(LIMITS){hearts--;if(hearts<=0&&!T.word)waitTo=Date.now()+RULES.tower.waitMin*6e4}hud();later();
   if(LIMITS&&hearts<=0){save();setTimeout(()=>{if(hearts<=0&&$('levels').hidden)outOfHearts()},650)}}
@@ -651,8 +675,11 @@ function party(){if(!LOOK||calm)return;const c=$('fx'),C=['#d7262b','#f4a62a','#
   bits=bits.filter(b=>{if((b.t-=d)>0)return true;b.v+=900*d;b.u*=1-1.3*d;b.v=Math.min(b.v,260);b.x+=b.u*d;b.y+=b.v*d;b.r+=b.w*d;g.save();g.translate(b.x,b.y);g.rotate(b.r);g.scale(1,Math.cos(b.r*1.7));g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s*.3,b.s,b.s*.6);g.restore();return b.y<VH+20});
   if(bits.length)requestAnimationFrame(step);else{fxOn=false;g.clearRect(0,0,VW,VH)}};requestAnimationFrame(step)}
 function oops(){if(!LOOK||T.res)return;const o=$('oops');o.classList.remove('on');void o.offsetWidth;o.classList.add('on')}
+// the drill: 200 wide, its bit ends at (GX,GY). A picture can replace it: set GUN to an <img> and the two numbers to where its bit ends
+const GX=4,GY=52,GUN=`<svg viewBox="0 0 200 170" aria-hidden="true"><g style="stroke:#10162f;stroke-width:5;stroke-linejoin:round"><path d="M4 52L14 46H52V58H14Z" style="fill:#c9d1e3"/><path d="M50 36L74 30V74L50 68Z" style="fill:#5d6788"/><path d="M72 22H160Q184 22 184 48Q184 80 160 80H72Z" style="fill:#d7262b"/><path d="M118 78H160L168 128H126Z" style="fill:#2a3358"/><path d="M106 82H120L122 102Q108 100 106 82Z" style="fill:#f4a62a"/><path d="M106 124H184Q190 124 190 130V152Q190 160 182 160H112Q104 160 104 152V132Q104 124 112 124Z" style="fill:#f4a62a"/></g><path d="M82 34H150" style="stroke:#ff8f86;stroke-width:6"/><path d="M96 56H140M96 66H140" style="stroke:#8f1218;stroke-width:5"/><path d="M22 46L28 58M34 46L40 58" style="stroke:#7a86a8;stroke-width:3"/></svg>`;
 if(LOOK){const el=(h,at)=>{const d=document.createElement('template');d.innerHTML=h;at.append(d.content)};
- {const o=new Image();o.id='oops';o.alt='';o.src='look-oops.webp';document.querySelector('footer').before(o)}{const c=document.createElement('canvas');c.id='fx';$('sheet').before(c)}el('<img id="pal" src="rescue-happy.webp" alt="" hidden>',$('card'));
+ {const o=new Image();o.id='oops';o.alt='';o.src='look-oops.webp';document.querySelector('footer').before(o)}{const b=document.createElement('button');b.id='drill';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 7.500H6M6 5.500v4M6 4.500h11.500a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H6zM12.500 10.500l1.500 8M18.500 10.500l1.500 8M12.500 18.500h9v2.500h-9zM12.800 13h-2"/></svg><span id="dl">Drill</span><b id="db" hidden></b><i id="dp"></i>';$('fuse').after(b)}
+ {const d=document.createElement('div');d.id='gun';d.hidden=true;d.innerHTML=GUN;document.querySelector('header').before(d)}{const c=document.createElement('canvas');c.id='fx';$('sheet').before(c)}el('<img id="pal" src="rescue-happy.webp" alt="" hidden>',$('card'));
  document.querySelector('.logo').innerHTML='<img src="look-logo.webp" alt="10,000 Arrows">';
  const h=document.createElement('div');h.id='hero';h.innerHTML='<img src="look-hero.webp" alt="">';$('hgo').before(h);$('hlv').firstChild.textContent='Levels';const b=document.createElement('button');b.id='hst';b.innerHTML='<b>Style</b><span></span>';b.onclick=()=>styles(home_);$('hlv').after(b)}
 const skinArt=k=>{const q=SKINS[k],c='rgb('+q.base.map(x=>Math.round(x*255))+')',d='M16 46V20H60';return`<svg viewBox="0 0 84 60" aria-hidden="true"><path d="${d}" style="stroke:${c};stroke-width:${q.line?11:8}"/>${q.line?`<path d="${d}" style="stroke:${q.line};stroke-width:11;stroke-dasharray:3 5;stroke-linecap:butt"/>`:''}<path d="M58 7L80 20L58 33Z" style="fill:${c};stroke:none"/>${q.head?`<circle cx="16" cy="46" r="12" style="fill:${c};stroke:none"/><path d="M10.500 40.500L21.500 51.500M21.500 40.500L10.500 51.500" style="stroke:#fff;stroke-width:4"/>`:''}</svg>`};
@@ -672,7 +699,7 @@ function rescueMenu(){if(arm)disarm();save();let up=1;while(up<RESCUES.length&&S
  $('levels').innerHTML=`<div><div class="top"><h2>Time attack</h2><button data-h="1">Main menu</button></div><p>Someone is stuck on the roof and fire is climbing the building. Clear every arrow in time to save them. A mistake costs ${RULES.rescue.miss} seconds and a hint costs ${RULES.rescue.hint}.</p><div class="grid">${RESCUES.map((r,i)=>{const n=i+1,d=SAVED[n];return`<button data-k="R${n}" ${n>up?'disabled':''} class="${d?'done':n==up?'next':''}" style="--tint:#ff9a3c" aria-label="Rescue ${n}${d?`, saved, ${d.s} of 3 stars, best time ${mmss(d.t)}`:n>up?', locked':''}"><b>${n}</b><span>${d?'★'.repeat(d.s)+' '+mmss(d.t):n>up?'Locked':'Rescue'}</span></button>`}).join('')}</div></div>`;
  $('levels').hidden=false;$('levels').scrollTop=0}
 /* ---------- sheet ---------- */
-function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';$('stars').hidden=!stars;if(LOOK){$('pal').hidden=!low||!!T.res;if(low)party()}$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=h;$('sp').textContent=p;const b=$('sb');b.textContent='';
+function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';$('stars').hidden=!stars;if(LOOK){$('pal').hidden=!low||!!T.res;if(low)party()}$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=words(h);$('sp').textContent=words(p);const b=$('sb');b.textContent='';
  for(const [label,note,fn,main] of btns){const e=document.createElement('button');e.textContent=label;if(main)e.className='main';if(note){const s=document.createElement('small');s.textContent=note;e.append(s)}e.onclick=()=>{$('sheet').hidden=true;fn()};b.append(e)}
  $('sheet').hidden=false}
 const clock=s=>{s=Math.round(s);const h=s/3600|0,m=(s%3600)/60|0;return h?`${h} h ${m} min`:m?`${m} min ${s%60} s`:`${s} s`};
@@ -735,7 +762,7 @@ function won(){if(left)return;
    [...(SKY.some(b=>b.at==n)&&alive('S'+n/40)<0?[['Climb skyscraper '+n/40,'New',()=>load('S'+n/40)]]:[]),[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)],['Main menu','',home_]],true,starsFor(miss));return}
  if(T.sky){sheet('Skyscraper '+T.sky+' cleared',`${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,[['Back to the words','',()=>load('L'+unlocked(),!alive('L'+unlocked())),true],['Levels','',menu]]);return}
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
-$('menu').onclick=()=>T.res&&left&&!lost?pause():menu();$('hint').onclick=useHint;$('fuse').onclick=tapFuse;
+$('menu').onclick=()=>T.res&&left&&!lost?pause():menu();$('hint').onclick=useHint;$('fuse').onclick=tapFuse;if(LOOK)$('drill').onclick=tapDrill;
 const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
 
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
@@ -784,6 +811,7 @@ function frame(now){
   if(m.boom){if(now<m.t0)return true;if(!m.lit){m.lit=true;paint(a,false);if(m.snd)boom(m.snd)}if(t>.6)return false;burst(dyn,a,t);return true}
   if(m.fuse&&now<m.t0){const k=clamp(1-(m.t0-now)/m.fuse,0,1);emit(dyn,a.tr,3,1.12,.08);const s=k*a.len;let pos=0,x=0,y=0,f=T.F[a.tr[0][0]];[x,y]=a.tr[0][1][0];find:for(const [fi,q] of a.tr)for(let i=0;i<q.length-1;i++){const L=Math.abs(q[i+1][0]-q[i][0])+Math.abs(q[i+1][1]-q[i][1]);if(L&&s<=pos+L+1e-6){f=T.F[fi];x=mix(q[i][0],q[i+1][0],(s-pos)/L);y=mix(q[i][1],q[i+1][1],(s-pos)/L);break find}pos+=L}
    for(let i=0;i<5;i++)bit(dyn,f,x+Math.cos(now*.03+i*1.9)*.35*rnd(i+now),y+Math.sin(now*.041+i*2.3)*.35*rnd(i+now+9),.2,.2+.16*rnd(now+i),i%2?3.7:1.6,now*.01*i);return true}
+  if(m.drill){const k=1-(m.t0-now)/m.drill;if(k<0){emit(dyn,a.tr,3.7);return true}if(k<1){emit(dyn,a.tr,3.7,1.08,.06+.5*k*k,-k*26);return true}const u=(now-m.t0)/420;if(u>=1)return false;emit(dyn,a.tr,HUES[a.id%HUES.length],1-u*.85,.56+u*9,-26-u*22);return true}
   if(m.wind&&now<m.t0){const k=clamp(1-(m.t0-now)/m.wind,0,1);emit(dyn,a.tr,HUES[a.id%HUES.length],1+.12*k,.07+.5*k*k,-k*k*9-k*5);return true}
   if(m.bump){if(t>.3){paint(a,true);dirty=true;const o=[];emit(o,a.tr,a.col);dyn.push(...o);return false}emit(dyn,slide(a,m.bump*Math.sin(Math.PI*t/.3)),2,1,.07);return true}
   const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,slide(a,s),m.fuse?3:LOOK?HUES[a.id%HUES.length]:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,m.wind?.57:.08,m.wind?-14-t*24:0);return true});
@@ -793,7 +821,7 @@ function frame(now){
    if(k>=1&&!landed){landed=true;if(!pts.size&&!$('sheet').hidden){const w=winRoom();go({...cam,t:2.4,ppc:Math.min(17,w.h/8),y:w.y},700)}}}
   else person(dyn,top,now,turn,!left);
   flames(dyn,T.h*(1-timeLeft/T.limit),now,left?1:clamp(1-(now-(saveAt||now))/900,0,1))}
- aim();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ aim();if(LOOK)drawGun(now);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform1f(uC,candy?1:0);if(LOOK){gl.uniform3fv(uB,SK.base);gl.uniform1f(uR,SK.head?2:0)}gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D*1.1,B.D*1.6+T.w*4);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
  draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES,true);
@@ -805,13 +833,13 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEve
 async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();await Promise.all(keys.filter(k=>k.startsWith('arrows:')&&store.get(k)===null).map(async k=>{const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}))};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
- sound=store.get('arrows:sound')!=='0';setCandy();sb();size();loadArt();readDone();readFuse();readSaved();readStats();
+ sound=store.get('arrows:sound')!=='0';setCandy();sb();size();loadArt();readDone();readFuse();if(LOOK)readDrill();readSaved();readStats();
  let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k]&&!isSky(k))k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();load(k,!alive(k));requestAnimationFrame(frame)}
 boot();
 // website only: people leave the game open for days, so when they come back, save and load the newest version
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RESCUES,buildRescue,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RESCUES,buildRescue,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>

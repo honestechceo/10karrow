@@ -59,4 +59,4 @@ Never change the layout code (`build`, `buildWord`, `carve`, `rng`, `SIZES`) or 
 
 ## New look (preview)
 
-Add `#look` to the website's address to see it. Players see no change until `LOOK` in `web/index.html` is set to true. Its piece styles (screws, arrows, candy canes) are in `SKINS`, and its art is `web/look-*.webp`.
+Add `#look` to the website's address to see it. Players see no change until `LOOK` in `web/index.html` is set to true. Its piece styles (screws, arrows, candy canes) are in `SKINS`, and its art is `web/look-*.webp`. The drill (`RULES.drill`) is earned with 100 in a row and clears 10; it only shows in the new look.
