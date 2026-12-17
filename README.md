@@ -67,4 +67,4 @@ All-side words (`T.v==2`) show one letter at a time (`foc`, -1 for the whole wor
 
 ## Video ads
 
-Rewarded videos come from Unity LevelPlay. `plugins/ads` is our own small iOS plugin around Unity's official SDK, and `app/ads.js` holds the App Key and Ad Unit ID. No tracking permission is asked for. In a TestFlight build, tap the word Levels on the Levels screen 7 times to see the ad status.
+Rewarded videos come from Unity LevelPlay. `plugins/ads` is our own small iOS plugin around Unity's official SDK, and `app/ads.js` holds the App Key and Ad Unit ID. No tracking permission is asked for. In a TestFlight build, tap the word Levels on the Levels screen 7 times to see the ad status. Networks: ironSource Ads (built in) and Unity Ads (the adapter in `plugins/ads/Package.swift`).

@@ -8,7 +8,7 @@ Usage: python3 ci/ios_setup.py BUNDLE_ID APP_VERSION BUILD_NUMBER
   no export-compliance question (ITSAppUsesNonExemptEncryption = NO)
 - app icon from assets/icon-only.png, launch screen from assets/splash.png
 """
-import json, pathlib, plistlib, re, shutil, subprocess, sys
+import json, pathlib, plistlib, re, shutil, subprocess, sys, urllib.request
 
 BUNDLE, VERSION, BUILD = sys.argv[1], sys.argv[2], sys.argv[3]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -47,7 +47,14 @@ p["UIRequiresFullScreen"] = True
 p["UIStatusBarHidden"] = True
 p["UIViewControllerBasedStatusBarAppearance"] = False
 # lets an advertiser learn that an ad worked without knowing who saw it (Apple's SKAdNetwork)
-p["SKAdNetworkItems"] = [{"SKAdNetworkIdentifier": "su67r6k2v3.skadnetwork"}]
+ids = {"su67r6k2v3.skadnetwork", "4dzt52r2t5.skadnetwork", "bvpn9ufa9b.skadnetwork"}  # LevelPlay and Unity Ads
+try:  # Unity's own up-to-date list of its advertisers
+    with urllib.request.urlopen("https://skan.mz.unity3d.com/v3/partner/skadnetworks.plist.json", timeout=20) as r:
+        ids |= {i.lower() for i in re.findall(r"[0-9a-z]{6,14}\.(?:skadnetwork|adattributionkit)", r.read(400000).decode("utf-8", "replace"), re.I) if i.lower().endswith(".skadnetwork")}
+except Exception as e:
+    print(f"::warning::Could not read Unity's ad network list ({e}); using the built-in IDs")
+p["SKAdNetworkItems"] = [{"SKAdNetworkIdentifier": i} for i in sorted(ids)]
+print(f"ad network IDs: {len(ids)}")
 with open(plist_path, "wb") as f:
     plistlib.dump(p, f)
 
