@@ -1,0 +1,25 @@
+# Asks Apple how the newest builds are doing. Run by hand. Read only: it changes nothing.
+name: Build details
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/build_details.py", ".github/workflows/builds.yml"]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BUNDLE_ID: com.honestech.tenthousandarrows
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          export ASC_KEY_PATH="$RUNNER_TEMP/key.p8"
+          body=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/\\n//g' -e 's/-----[A-Z ]*-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$body" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$ASC_KEY_PATH"
+          python3 .github/build_details.py; rm -f "$ASC_KEY_PATH"
