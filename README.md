@@ -35,7 +35,7 @@ Each level in `web/levels.js` lists a seed for every layout it has had. Never ch
 
 ## Time attack
 
-30 rescues (`RESCUES`, keys `R1` to `R30`). The fire's height is the clock. Layouts are new every try and are not saved; only stars and best times are, in `arrows:rescue`. Costs are in `RULES.rescue`, and `pace` sets the seconds per arrow.
+30 rescues (`RESCUES`, keys `R1` to `R30`). The fire's height is the clock. Layouts are new every try and are not saved; only stars and best times are, in `arrows:rescue`. The person on the roof is `web/rescue-help.webp`; add cheering and parachute pictures in `ART`. Costs are in `RULES.rescue`, and `pace` sets the seconds per arrow.
 
 ## Points
 

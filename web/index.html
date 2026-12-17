@@ -301,8 +301,24 @@ function emit(out,tr,col,s=1,l=.04){let run=0;const hw=HW*s;
 const rgb=(h,s=1)=>{const c=hex(h).map(x=>Math.min(63,Math.round(x*s*63)));return 10+c[0]*4096+c[1]*64+c[2]};
 function cube(out,c,x,y,z,w,h,d,col,turn=0){const C=Math.cos(turn),S=Math.sin(turn),P=(a,b,e)=>{const X=x+a*w/2,Z=z+e*d/2;return[c[0]+X*C+Z*S,c[1]+y+b*h,c[2]+Z*C-X*S]};
  for(const [q,k] of [[[[-1,0,1],[1,0,1],[1,1,1],[-1,1,1]],.92],[[[-1,0,-1],[1,0,-1],[1,1,-1],[-1,1,-1]],.7],[[[1,0,1],[1,0,-1],[1,1,-1],[1,1,1]],.8],[[[-1,0,1],[-1,0,-1],[-1,1,-1],[-1,1,1]],.8],[[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],1]]){const v=rgb(col,k),p=q.map(a=>P(...a));for(const i of [0,1,2,0,2,3])out.push(...p[i],v,0)}}
+// the person's pictures: flat art that always turns to the player. Missing ones fall back to the first, and that one to the blocky person below
+const ART={help:'rescue-help.webp',happy:'',fly:''},PIC={};let P2=null,bPic,u2={};
+function loadArt(){for(const k in ART)if(ART[k]){const i=new Image();i.onload=()=>{try{if(!P2){P2=gl.createProgram();
+   gl.attachShader(P2,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;void main(){v=t;gl_Position=m*vec4(p,1.);}'));
+   gl.attachShader(P2,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D s;void main(){vec4 c=texture2D(s,v);if(c.a<.06)discard;gl_FragColor=c;}'));
+   gl.bindAttribLocation(P2,0,'p');gl.bindAttribLocation(P2,1,'t');gl.linkProgram(P2);u2={m:gl.getUniformLocation(P2,'m')};bPic=gl.createBuffer()}
+  // sized to powers of two so it can be shrunk smoothly
+  const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(i,0,0,512,512);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  PIC[k]={t,w:i.width/i.height};dirty=true}catch(e){}};i.src=ART[k]}}
+const TALL=5.4;let shot=null; // what to draw this frame: [picture, feet, rock, hop, stretch]
+function drawPic(){if(!shot)return;const [k,c,rock,hop,st]=shot,a=PIC[k]||PIC.help,h=TALL*st,w=TALL*a.w/Math.sqrt(st)/2,C=Math.cos(rock),S=Math.sin(rock),V=[];
+ for(const [x,y] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){const X=x*w*C-y*h*S,Y=x*w*S+y*h*C;V.push(c[0]+B.r[0]*X,c[1]+hop+Y,c[2]+B.r[2]*X,(x+1)/2,1-y)}
+ gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(B.M));gl.bindTexture(gl.TEXTURE_2D,a.t);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);gl.useProgram(P);shot=null}
 // a little mechanic in a cap, waving for help (or cheering)
-function person(out,at_,now,turn,happy){const t=now/1e3,s=Math.sin(t*(happy?11:8)),hop=happy?Math.abs(Math.sin(t*6))*.7:0,c=[at_[0],at_[1]+hop,at_[2]],q=(x,y,z,w,h,d,k)=>cube(out,c,x,y,z,w,h,d,k,turn);
+function person(out,at_,now,turn,happy,fly){const t=now/1e3;
+ if(PIC.help){shot=[fly?'fly':happy?'happy':'help',at_,calm?0:fly?Math.sin(t*2.6)*.1:Math.sin(t*9)*.055,calm||fly?0:Math.abs(Math.sin(t*(happy?7:4.5)))*(happy?.8:.3),calm?1:1+Math.sin(t*9)*.018];return}
+ const s=Math.sin(t*(happy?11:8)),hop=happy?Math.abs(Math.sin(t*6))*.7:0,c=[at_[0],at_[1]+hop,at_[2]],q=(x,y,z,w,h,d,k)=>cube(out,c,x,y,z,w,h,d,k,turn);
  for(const i of [-1,1]){q(i*.36,0,.1,.56,.34,.8,'#8a5a2b');q(i*.34,.34,0,.5,1.1,.55,'#3b4a66');q(i*(.95+.12*s*i),2.05,0,.36,1.25,.4,'#e8b48c');q(i*.86,1.75,0,.4,.5,.5,'#c8232c')}
  q(0,1.4,0,1.3,1.1,.72,'#c8232c');q(0,1.4,.02,.34,1.1,.74,'#1b1b1e');q(0,2.5,0,1,.95,.9,'#e8b48c');q(-.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(0,2.66,.44,happy?.44:.24,happy?.12:.2,.06,'#7a2a22');q(0,3.35,0,1.12,.34,1.02,'#26262b');q(0,3.35,.62,1,.12,.5,'#26262b')}
 function chute(out,c,turn){const n=10;for(let i=0;i<n;i++){const a=i/n*TAU+turn,b=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(g,r,y)=>[c[0]+Math.cos(g)*r,c[1]+y,c[2]+Math.sin(g)*r];
@@ -357,7 +373,7 @@ const TAN=Math.tan(.54),ROLL=16;let VW=1,VH=1,dirty=true,fly=null,vel=[0,0];
 const cam={yaw:.62,t:0,ppc:15,x:0,y:0,pit:0},KEYS=['yaw','t','x','y','pit'];let B={};
 const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15,zoomedWord=()=>T.word&&zoomed();
 const ppcMin=()=>T.res?4:T.word?fit()*(sway?.3:.8):Math.min(VH/(T.h*1.15+3*T.w),VW/(T.w*4.2)),ppcMax=56;
-const home=()=>{if(T.word)return T.v?{yaw:T.v==2?near(-.48,cam.yaw):-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*(T.v==2?.94:.88)}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};if(T.res)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.52+1,ppc:Math.min(20,(VH-270)*.9/(T.h+7),VW*.68/(T.w*3))};if(T.sky)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.3,ppc:clamp(VW/30,12,24)};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
+const home=()=>{if(T.word)return T.v?{yaw:T.v==2?near(-.48,cam.yaw):-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*(T.v==2?.94:.88)}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};if(T.res)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.52+2.6,ppc:Math.min(19,(VH-270)*.9/(T.h+9),VW*.68/(T.w*3))};if(T.sky)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.3,ppc:clamp(VW/30,12,24)};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
 const radius=t=>{if(!T.sky)return 1.5*T.w;const y=clamp(t,0,T.h),i=Math.floor(y);return mix(T.rad[i],T.rad[Math.min(T.h,i+1)],y-i)},ext=()=>ROLL+radius(T.h),under=()=>T.sky?0:ext();
 /* Towers: cam.yaw is how far around the outside wall the view has walked (a full lap = 2 pi), not a plain angle.
    Up close the camera follows the cross-shaped outline and faces the wall in front of it, inner walls included;
@@ -704,7 +720,7 @@ function frame(now){
   const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,slide(a,s),m.fuse?3:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
  if(G&&G.hold&&G.a.alive)preview(dyn,G.a,now);
  if(T.res){const [bx,bz,bw,bd,bh]=T.top,top=[bx+bw/2,bh,bz+bd/2],turn=B.yw??cam.yaw;
-  if(saveAt&&now>saveAt){const k=clamp((now-saveAt)/3600,0,1),R0=T.rad[0]+4,out=Math.min(1,k*3),c=[mix(top[0],Math.sin(turn)*R0+Math.cos(turn)*Math.sin(k*9)*1.2,out),top[1]*(1-k)+(k<.1?k*30:3*(1-k)),mix(top[2],Math.cos(turn)*R0-Math.sin(turn)*Math.sin(k*9)*1.2,out)];person(dyn,c,now,turn,true);if(k<1)chute(dyn,c,turn)}
+  if(saveAt&&now>saveAt){const k=clamp((now-saveAt)/3600,0,1),R0=T.rad[0]+4,out=Math.min(1,k*3),c=[mix(top[0],Math.sin(turn)*R0+Math.cos(turn)*Math.sin(k*9)*1.2,out),top[1]*(1-k)+(k<.1?k*30:3*(1-k)),mix(top[2],Math.cos(turn)*R0-Math.sin(turn)*Math.sin(k*9)*1.2,out)];person(dyn,c,now,turn,true,k<1);if(k<1)chute(dyn,PIC.help?[c[0],c[1]+2.3,c[2]]:c,turn)}
   else person(dyn,top,now,turn,!left);
   flames(dyn,T.h*(1-timeLeft/T.limit),now,left?1:clamp(1-(now-(saveAt||now))/900,0,1))}
  aim();gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -712,13 +728,14 @@ function frame(now){
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
  draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES,true);
  if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,bDyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);draw(bDyn,dyn.length/5,gl.TRIANGLES,true)}
+ drawPic();
 }
 // iOS can drop the graphics context while the app is in the background: save, then start clean
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEventListener('webglcontextrestored',()=>location.reload());
 async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();await Promise.all(keys.filter(k=>k.startsWith('arrows:')&&store.get(k)===null).map(async k=>{const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}))};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
- sound=store.get('arrows:sound')!=='0';setCandy();sb();size();readDone();readFuse();readSaved();readStats();
+ sound=store.get('arrows:sound')!=='0';setCandy();sb();size();loadArt();readDone();readFuse();readSaved();readStats();
  let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k]&&!isSky(k))k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();load(k,!alive(k));requestAnimationFrame(frame)}
 boot();
 // website only: people leave the game open for days, so when they come back, save and load the newest version
