@@ -68,3 +68,7 @@ All-side words (`T.v==2`) show one letter at a time (`foc`, -1 for the whole wor
 ## Video ads
 
 Rewarded videos come from Unity LevelPlay. `plugins/ads` is our own small iOS plugin around Unity's official SDK, and `app/ads.js` holds the App Key and Ad Unit ID. No tracking permission is asked for. In a TestFlight build, tap the word Levels on the Levels screen 7 times to see the ad status. Networks: ironSource Ads (built in) and Unity Ads (the adapter in `plugins/ads/Package.swift`).
+
+## Progress and deleting the app
+
+The iPhone app keeps a second copy of all progress in the phone's keychain, which iOS leaves in place when an app is deleted (`ArrowsKeep` in `plugins/ads`, `bringBack` in `web/index.html`). A new install with no progress reads it back. The build check deletes and reinstalls the app to prove it.

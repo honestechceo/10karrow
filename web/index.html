@@ -112,7 +112,17 @@ const $=id=>document.getElementById(id),cv=$('c'),calm=matchMedia('(prefers-redu
 const SIZES={100:{w:4,h:11},1000:{w:10,h:47},10000:{w:26,h:186}};
 // inside the iPhone app: Preferences mirrors every save, Haptics does the taps
 const CAP=window.Capacitor,APP=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PREF=APP?CAP.registerPlugin('Preferences'):null,HAP=APP?CAP.registerPlugin('Haptics'):null;
-const store={del(k){try{localStorage.removeItem(k)}catch(e){}if(PREF)PREF.remove({key:k}).catch(()=>{})},get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}if(PREF)PREF.set({key:k,value:String(v)}).catch(()=>{})}};
+/* iPhone app: a second copy of all progress that survives deleting the app (plugins/ads, ArrowsKeep). It is only written after
+   this start has looked at it, so a fresh install can never replace a player's copy with an empty one */
+const KEEP=APP&&CAP.isPluginAvailable&&CAP.isPluginAvailable('ArrowsKeep')?CAP.registerPlugin('ArrowsKeep'):null;
+let keepOn=false,keepT=0,kept='';
+const progress=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('arrows:')&&k!='arrows:adtest')o[k]=localStorage.getItem(k)}return o};
+function keepNow(){clearTimeout(keepT);keepT=0;if(!keepOn)return;try{const o=progress();if(!o['arrows:at']&&!o['arrows:done'])return;const d=JSON.stringify(o);if(d==kept)return;KEEP.write({data:d}).then(()=>{if(!kept)console.log('[keep] copied '+Object.keys(o).length+' items');kept=d}).catch(e=>console.log('[keep] could not copy: '+(e&&e.message)))}catch(e){}}
+const keepSoon=()=>{if(keepOn&&!keepT)keepT=setTimeout(keepNow,10000)};
+async function bringBack(){if(!KEEP)return 0;try{const {data}=await KEEP.read();let n=0;
+ if(data&&localStorage.getItem('arrows:at')===null&&localStorage.getItem('arrows:done')===null){const o=JSON.parse(data);for(const k in o)if(k.startsWith('arrows:')&&typeof o[k]=='string'){store.set(k,o[k]);n++}console.log('[keep] brought back '+n+' items')}
+ keepOn=true;return n}catch(e){console.log('[keep] could not look: '+(e&&e.message));return 0}}
+const store={del(k){keepSoon();try{localStorage.removeItem(k)}catch(e){}if(PREF)PREF.remove({key:k}).catch(()=>{})},get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){keepSoon();try{localStorage.setItem(k,v)}catch(e){}if(PREF)PREF.set({key:k,value:String(v)}).catch(()=>{})}};
 const buzz=kind=>{if(!HAP)return;(kind=='bad'?HAP.notification({type:'ERROR'}):kind=='win'?HAP.notification({type:'SUCCESS'}):HAP.impact({style:'LIGHT'})).catch(()=>{})};
 const add=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
  cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},
@@ -563,7 +573,7 @@ function save(){unsaved=false;keepStats();if(T.res)return;if(T.word&&!left&&DONE
  const n=Math.ceil(T.N/8),al=new Uint8Array(n),rd=new Uint8Array(n);for(const a of T.A){if(a.alive)al[a.id>>3]|=1<<(a.id&7);if(a.red)rd[a.id>>3]|=1<<(a.id&7)}
  const s=b=>btoa(String.fromCharCode(...b));store.set('arrows:'+T.key,JSON.stringify({seed:T.seed,v:T.v,al:s(al),rd:s(rd),miss,secs:Math.round(secs),g:gain,...(LIMITS?{h:hearts,he:earned,hw:waitTo}:{})}));store.set('arrows:at',T.key)}
 const later=()=>{unsaved=true;clearTimeout(saveT);saveT=setTimeout(save,400)};
-addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',()=>{save();keepNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();keepNow()}});
 let DONE={};const readDone=()=>{try{DONE=JSON.parse(store.get('arrows:done'))||{}}catch(e){DONE={}}};
 const title=k=>isSky(k)?'Skyscraper '+k.slice(1):fmt(+k)+' tower';
 const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
@@ -861,10 +871,11 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEve
 async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();await Promise.all(keys.filter(k=>k.startsWith('arrows:')&&store.get(k)===null).map(async k=>{const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}))};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
+ const back=await bringBack();
  sound=store.get('arrows:sound')!=='0';setCandy();sb();size();loadArt();readDone();readFuse();if(LOOK)readDrill();readSaved();readStats();
  let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k]&&!isSky(k))k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();
  // open on the main menu. The level behind it starts over with its intro and tips when Play is tapped
- const tips=store.get('arrows:tip');load(k,!alive(k));if(LOOK){store.set('arrows:tip',tips||'');atMenu=true;home_()}requestAnimationFrame(frame)}
+ const tips=store.get('arrows:tip');load(k,!alive(k));if(LOOK){store.set('arrows:tip',tips||'');atMenu=true;home_()}keepSoon();if(back)sheet('Welcome back!','Your progress is here, right where you left off.',[['Keep going','',()=>{},true]]);requestAnimationFrame(frame)}
 boot();
 // website only: people leave the game open for days, so when they come back, save and load the newest version
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
