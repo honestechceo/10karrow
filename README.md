@@ -64,3 +64,7 @@ Add `#look` to the website's address to see it. Players see no change until `LOO
 ## One letter at a time
 
 All-side words (`T.v==2`) show one letter at a time (`foc`, -1 for the whole word). The row above the buttons switches letters. A cleared or stuck letter moves on by itself.
+
+## Video ads
+
+Rewarded videos come from Unity LevelPlay. `plugins/ads` is our own small iOS plugin around Unity's official SDK, and `app/ads.js` holds the App Key and Ad Unit ID. No tracking permission is asked for. In a TestFlight build, tap the word Levels on the Levels screen 7 times to see the ad status.

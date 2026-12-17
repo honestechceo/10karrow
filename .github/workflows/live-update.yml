@@ -5,7 +5,7 @@ name: Live update
 on:
   push:
     branches: [main]
-    paths: ["web/**", "app/**", "scripts/prepare-web.mjs", "scripts/live-version.mjs", ".github/workflows/live-update.yml"]
+    paths: ["web/**", "app/**", "plugins/**", "scripts/prepare-web.mjs", "scripts/live-version.mjs", ".github/workflows/live-update.yml"]
   workflow_dispatch:
 concurrency:
   group: live-update

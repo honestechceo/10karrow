@@ -10,7 +10,8 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.6.0",
     "@capacitor/preferences": "^8.0.0",
-    "@capgo/capacitor-updater": "8.54.2"
+    "@capgo/capacitor-updater": "8.54.2",
+    "arrows-ads": "file:plugins/ads"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0"

@@ -28,6 +28,10 @@ for b in blocks:
         else:
             nb = nb.replace("buildSettings = {", f"buildSettings = {{\n\t\t\t\t{key} = {val};", 1)
     s = s.replace(b, nb)
+# Unity's ad kit needs -ObjC, or parts of it are left out of the app
+for b in [b for b in re.findall(r"buildSettings = \{[^{}]*\}", s) if "INFOPLIST_FILE = App/Info.plist;" in b]:
+    assert "OTHER_LDFLAGS" not in b, "OTHER_LDFLAGS is already set: add -ObjC to it by hand"
+    s = s.replace(b, b.replace("buildSettings = {", 'buildSettings = {\n\t\t\t\tOTHER_LDFLAGS = "$(inherited) -ObjC";', 1))
 PBX.write_text(s)
 
 # --- Info.plist
@@ -42,6 +46,8 @@ p["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait"]
 p["UIRequiresFullScreen"] = True
 p["UIStatusBarHidden"] = True
 p["UIViewControllerBasedStatusBarAppearance"] = False
+# lets an advertiser learn that an ad worked without knowing who saw it (Apple's SKAdNetwork)
+p["SKAdNetworkItems"] = [{"SKAdNetworkIdentifier": "su67r6k2v3.skadnetwork"}]
 with open(plist_path, "wb") as f:
     plistlib.dump(p, f)
 
