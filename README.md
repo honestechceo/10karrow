@@ -57,9 +57,9 @@ Changes to plugins (`package.json`), `capacitor.config.json`, anything in `ci/`,
 
 Never change the layout code (`build`, `buildWord`, `carve`, `rng`, `SIZES`) or the seeds in `web/levels.js` for released levels: saved games rebuild from them.
 
-## New look (preview)
+## The look
 
-Add `#look` to the website's address to see it. Players see no change until `LOOK` in `web/index.html` is set to true. Its piece styles (screws, arrows, candy canes) are in `SKINS`, and its art is `web/look-*.webp`. The drill (`RULES.drill`) is earned with 25 in a row and clears 10; it only shows in the new look.
+The garage look is on for everyone. Add `#old` to the website's address for the black one it replaced (`LOOK` in `web/index.html`). Its piece styles (screws, arrows, candy canes) are in `SKINS`, and its art is `web/look-*.webp`. The drill (`RULES.drill`) is earned with 25 in a row and clears 10.
 
 ## One letter at a time
 

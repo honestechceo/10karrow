@@ -5,9 +5,9 @@
   "server": {
     "iosScheme": "capacitor"
   },
-  "backgroundColor": "#000000",
+  "backgroundColor": "#6fc0f2",
   "ios": {
-    "backgroundColor": "#000000",
+    "backgroundColor": "#6fc0f2",
     "scrollEnabled": false
   },
   "plugins": {
