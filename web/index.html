@@ -119,7 +119,7 @@ let keepOn=false,keepT=0,kept='';
 const progress=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('arrows:')&&k!='arrows:adtest')o[k]=localStorage.getItem(k)}return o};
 function keepNow(){clearTimeout(keepT);keepT=0;if(!keepOn)return;try{const o=progress();if(!o['arrows:at']&&!o['arrows:done'])return;const d=JSON.stringify(o);if(d==kept)return;KEEP.write({data:d}).then(()=>{if(!kept)console.log('[keep] copied '+Object.keys(o).length+' items');kept=d}).catch(e=>console.log('[keep] could not copy: '+(e&&e.message)))}catch(e){}}
 const keepSoon=()=>{if(keepOn&&!keepT)keepT=setTimeout(keepNow,10000)};
-async function bringBack(){if(!KEEP)return 0;try{const {data}=await KEEP.read();let n=0;
+async function bringBack(){if(!KEEP)return 0;try{const data=((await KEEP.read())||{}).data;let n=0;
  if(data&&localStorage.getItem('arrows:at')===null&&localStorage.getItem('arrows:done')===null){const o=JSON.parse(data);for(const k in o)if(k.startsWith('arrows:')&&typeof o[k]=='string'){store.set(k,o[k]);n++}console.log('[keep] brought back '+n+' items')}
  keepOn=true;return n}catch(e){console.log('[keep] could not look: '+(e&&e.message));return 0}}
 const store={del(k){keepSoon();try{localStorage.removeItem(k)}catch(e){}if(PREF)PREF.remove({key:k}).catch(()=>{})},get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){keepSoon();try{localStorage.setItem(k,v)}catch(e){}if(PREF)PREF.set({key:k,value:String(v)}).catch(()=>{})}};

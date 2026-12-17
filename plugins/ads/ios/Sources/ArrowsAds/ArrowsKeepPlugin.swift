@@ -40,7 +40,7 @@ public class ArrowsKeepPlugin: CAPPlugin, CAPBridgedPlugin {
             query[kSecReturnData as String] = true
             var out: CFTypeRef?
             let status = SecItemCopyMatching(query as CFDictionary, &out)
-            if status == errSecItemNotFound { return call.resolve() }
+            if status == errSecItemNotFound { return call.resolve([:]) }
             guard status == errSecSuccess, let data = out as? Data, let text = String(data: data, encoding: .utf8) else {
                 return call.reject("keychain \(status)")
             }
