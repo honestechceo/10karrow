@@ -59,4 +59,8 @@ Never change the layout code (`build`, `buildWord`, `carve`, `rng`, `SIZES`) or 
 
 ## New look (preview)
 
-Add `#look` to the website's address to see it. Players see no change until `LOOK` in `web/index.html` is set to true. Its piece styles (screws, arrows, candy canes) are in `SKINS`, and its art is `web/look-*.webp`. The drill (`RULES.drill`) is earned with 100 in a row and clears 10; it only shows in the new look.
+Add `#look` to the website's address to see it. Players see no change until `LOOK` in `web/index.html` is set to true. Its piece styles (screws, arrows, candy canes) are in `SKINS`, and its art is `web/look-*.webp`. The drill (`RULES.drill`) is earned with 25 in a row and clears 10; it only shows in the new look.
+
+## One letter at a time
+
+All-side words (`T.v==2`) show one letter at a time (`foc`, -1 for the whole word). The row above the buttons switches letters. A cleared or stuck letter moves on by itself.

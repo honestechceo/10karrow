@@ -25,6 +25,7 @@ h1 span{display:block}h1 .d{width:.69em;text-align:center}h1 .roll{animation:rol
 #bar{height:6px;margin:auto;max-width:420px;background:#333;border-radius:6px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--tint,#fff);transition:width .25s}
 #tip{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);margin:auto;max-width:340px;text-align:center;pointer-events:none;background:#000d;padding:12px 16px;border-radius:14px;transition:opacity .4s}
+#lets{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 90px);display:flex;gap:6px;padding:4px 12px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#lets::-webkit-scrollbar{display:none}#lets button{flex:none;min-width:44px;height:50px;padding:0 8px;border-radius:14px;background:#2b2b2e;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 19px/1.1 "Archivo Black","Arial Black",sans-serif}#lets button:first-child{margin-left:auto}#lets button:last-child{margin-right:auto}#lets small{font:600 12px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#b9b9be}#lets [aria-pressed=true]{background:#fff;color:#000}#lets [aria-pressed=true] small{color:#444}#lets .ok{background:var(--tint);color:#000}#lets .ok small{color:#000}.let #tip{bottom:calc(env(safe-area-inset-bottom) + 152px)}
 footer{position:fixed;inset:auto 0 0;display:flex;justify-content:center;padding:34px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0000,#000 70%);pointer-events:none}
 footer div{display:flex;gap:6px;padding:6px;border-radius:26px;background:#1d1d20}
 footer button{position:relative;overflow:hidden;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:clamp(66px,20.5vw,88px);height:56px;border-radius:20px;background:none;font-size:13px;font-weight:700}
@@ -73,6 +74,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 .look #where,.look #miss{margin:0}.look #stat{margin:4px auto 6px;padding:0 4px;color:var(--ink);opacity:1}.look #pts{color:var(--ink)}.look #stat #st{color:#a45a00}
 .look #bar{height:8px;max-width:none;background:#dfe5f2;border-radius:10px}.look #bar i{background:var(--red);border-radius:10px}
 .look #fuse.won,.look #miss.gain{animation-name:pop}@keyframes pop{30%{transform:scale(1.18);background:#ffe3a8}}.look footer{background:none}.look footer div{background:#fff;box-shadow:0 4px 0 #1b245021}.look #hint{background:var(--gold);color:var(--ink)}.look #fuse{color:#6d7396}.look #fuse.has{color:#b64a00}.look #fuse.arm{background:var(--red);color:#fff}.look #hb{background:var(--ink)}.look #snd[aria-pressed=false]{color:#6d7396}
+.look #lets button{background:#fff;color:var(--ink);box-shadow:0 3px 0 #1b245021}.look #lets small{color:var(--dim)}.look #lets [aria-pressed=true]{background:var(--ink);color:#fff}.look #lets [aria-pressed=true] small{color:#fff}.look #lets .ok{background:var(--tint);color:#10162f}.look #lets .ok small{color:#10162f}
 .look #tip{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 4px 0 #1b245021}
 .look #sheet{background:#1b2450a6}.look #sheet.low{background:none}.look #sheet.cover{background:var(--peg)}
 .look #card{position:relative;background:#fff;color:var(--ink);box-shadow:0 8px 0 #1b24502b}.look #card p{color:var(--dim)}.look #stars{color:var(--gold)!important}.look #stars i{color:#d5daea}
@@ -96,7 +98,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 <canvas id="c" aria-label="Puzzle board. Tap an arrow to free it, drag to turn the view."></canvas>
 <div id="flash"></div>
 <header><div><button class="pill" id="where" aria-label="Pause"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.500 2v8M8.500 2v8"/></svg><span id="wt"></span></button><h1 id="t"></h1><span class="pill" id="miss"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="x" d="M2 2l8 8M10 2l-8 8"/><path class="c" d="M6 3.2V6l1.8 1.3M6 .9a5.1 5.1 0 1 0 0 10.2A5.1 5.1 0 0 0 6 .9z"/><path class="h" d="M6 10.6C2.6 8.2 1 6.400 1 4.300A2.600 2.600 0 0 1 6 3.200 2.600 2.600 0 0 1 11 4.300C11 6.400 9.400 8.200 6 10.600z"/></svg><span id="mn">0</span></span></div><p id="stat"><span id="pts"></span><span id="how">&nbsp;</span><span id="st"></span></p><div id="bar"><i></i></div></header>
-<div id="tip"></div>
+<div id="tip"></div><nav id="lets" aria-label="Letters" hidden></nav>
 <footer><div><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.2 1 1.9h6c0-.7.3-1.3 1-1.9a6.5 6.5 0 0 0-4-11.6z"/></svg>Hint<b id="hb" hidden></b></button><button id="fuse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14.5" r="6.5"/><path d="M14.5 9.800l2-2c1-1 2.500-.6 2.800.4M20.500 3.200v1.600M22.800 5.500h-1.600M22.200 8.200l-.9-.8"/></svg><span id="fl">Fuse</span><b id="fb" hidden></b><i id="fp"></i></button><button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Sound</button><button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Levels</button></div></footer>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="sh"><p id="stars" hidden></p><h2 id="sh"></h2><p id="sp"></p><div id="sb"></div></div></div>
 <div id="levels" hidden></div>
@@ -286,11 +288,11 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 function wordBody(body,ed){
  const {w,h,on,lt,L,F:[f]}=T,DEEP=T.v==2?-SLIM:T.v?-THICK:-Math.min(5,h*.2),has=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&on[y*w+x];
  const quad=(a,b,c,d,k)=>{for(const p of [a,b,c,c,b,d])body.push(...p,k)};
- for(const l of L){const z=l.z,sh=k=>l.left?k*.16:5+(LOOK?Math.max(k,.5):k);
+ for(const l of L){l.b0=body.length/4;l.e0=ed.length/4;const z=l.z,sh=k=>l.left?k*.16:5+(LOOK?Math.max(k,.5):k);
   for(const n of l.cells){const x=n%w,y=n/w|0;
    if(!has(x-1,y)){let X=x;while(has(X,y))X++;quad(at(f,x,y,z),at(f,X,y,z),at(f,x,y+1,z),at(f,X,y+1,z),sh(.92));if(T.v==2)quad(at(f,x,y,DEEP),at(f,X,y,DEEP),at(f,x,y+1,DEEP),at(f,X,y+1,DEEP),sh(.8))}
    for(const [dx,dy,a,b,k] of [[-1,0,[0,0],[0,1],.5],[1,0,[1,0],[1,1],.5],[0,-1,[0,0],[1,0],.72],[0,1,[0,1],[1,1],.36]])if(!has(x+dx,y+dy)){
-    const A=[x+a[0],y+a[1]],B=[x+b[0],y+b[1]];quad(at(f,...A,z),at(f,...B,z),at(f,...A,DEEP),at(f,...B,DEEP),sh(k));ed.push(...at(f,...A,z+.02),4,...at(f,...B,z+.02),4);if(T.v==2)ed.push(...at(f,...A,DEEP-.02),4,...at(f,...B,DEEP-.02),4)}}}
+    const A=[x+a[0],y+a[1]],B=[x+b[0],y+b[1]];quad(at(f,...A,z),at(f,...B,z),at(f,...A,DEEP),at(f,...B,DEEP),sh(k));ed.push(...at(f,...A,z+.02),4,...at(f,...B,z+.02),4);if(T.v==2)ed.push(...at(f,...A,DEEP-.02),4,...at(f,...B,DEEP-.02),4)}}l.bn=body.length/4-l.b0;l.en=ed.length/4-l.e0}
 }
 
 const clear=a=>{for(const c of a.p){const f=T.F[side(a,c)];f.g[c[1]*f.gw+c[0]]=-1}};
@@ -411,7 +413,7 @@ function upload(only){
   if(f.mask){R(0,w,3*w,2*w);R(w,0,2*w,w);R(w,2*w,2*w,3*w)}
   else{R(0,0,f.gw,f.gh);const k=[[0,0],[f.gw,0],[f.gw,f.gh],[0,f.gh]];k.forEach((p,i)=>ed.push(...at(f,...p,.02),4,...at(f,...k[(i+1)%4],.02),4))}}
  put(bBody,new Float32Array(body),gl.DYNAMIC_DRAW);put(bEdge,new Float32Array(ed),gl.DYNAMIC_DRAW);nBody=body.length/4;nEdge=ed.length/4;dirty=true;if(only)return;
- const arr=[];for(const a of T.A){a.off=arr.length;emit(arr,a.tr,a.col);a.n=arr.length-a.off}
+ const arr=[];if(T.word)for(const l of T.L)l.a0=l.an=0;for(const a of T.word?[...T.A].sort((p,q)=>p.l-q.l):T.A){if(T.word&&!T.L[a.l].an){T.L[a.l].a0=arr.length/5;T.L[a.l].an=1}a.off=arr.length;emit(arr,a.tr,a.col);a.n=arr.length-a.off;if(T.word)T.L[a.l].an=arr.length/5-T.L[a.l].a0}
  arrData=new Float32Array(arr);for(const a of T.A)if(!a.alive)arrData.fill(0,a.off,a.off+a.n);
  put(bArr,arrData,gl.DYNAMIC_DRAW);
  nArr=arr.length/5;
@@ -419,11 +421,28 @@ function upload(only){
 function paint(a,show){let d;if(show){const o=[];emit(o,a.tr,a.col);d=new Float32Array(o)}else d=new Float32Array(a.n);
  gl.bindBuffer(gl.ARRAY_BUFFER,bArr);gl.bufferSubData(gl.ARRAY_BUFFER,a.off*4,d);dirty=true}
 
+/* ---------- one letter at a time: on all-side words the view holds one letter, which spins under one finger. The row of letters switches between them ---------- */
+let foc=-1,wide=false,focT=0;
+const splits=()=>T.word&&T.v==2&&T.names&&fit()<16;
+// the letters in reading order, with their names. Pieces and letters must match up, or the level keeps the old view
+function nameLetters(){T.names=null;if(!T.word||T.v!=2||T.L.length<2)return;const rows=LV.levels[T.lvl].word.split('/'),rh=T.h+5,H=(rh/rows.length)|0,o=T.L.map((l,i)=>({i,l,r:l.y0/H|0})).sort((a,b)=>a.r-b.r||a.l.x0-b.l.x0),n=rows.join('');if(o.length==n.length&&o.every((q,k)=>rows.slice(0,q.r).join('').length<=k&&k<rows.slice(0,q.r+1).join('').length))T.names=o.map((q,k)=>[q.i,n[k]])}
+const letView=i=>{const l=T.L[i],w=l.x1-l.x0,h=l.y1-l.y0;return{x:(l.x0+l.x1)/2-T.w/2,y:T.h/2-(l.y0+l.y1)/2+.8,z:-SLIM/2,ppc:clamp(Math.min(VW*.74/(w+1),(VH-330)*.84/(h+1)),9,30)}};
+const mineCell=(f,u,v)=>foc<0||T.lt[f.back?v*T.w+T.w-1-u:f===T.F[0]?v*T.w+u:f.at]==foc;
+const openIn=i=>T.A.some(a=>a.alive&&a.l==i&&gap(a)===null);
+function chips(){const on=!!(left&&splits()),e=$('lets');e.hidden=!on;document.body.classList.toggle('let',on);if(!on)return;
+ const all=e.children.length==T.names.length+1&&e.dataset.k==T.key;if(!all){e.dataset.k=T.key;e.innerHTML='<button data-l="-1" aria-label="Whole word">All<small>&nbsp;</small></button>'+T.names.map(([i,c])=>`<button data-l="${i}">${c}<small></small></button>`).join('')}
+ for(const b of e.children){const i=+b.dataset.l,n=i<0?left:T.L[i].left;b.setAttribute('aria-pressed',i==foc);b.lastChild.textContent=i<0?'word':n||'✓';if(i>=0){b.className=n?'':'ok';b.setAttribute('aria-label',`Letter ${b.firstChild.textContent}, ${n?n+' left':'cleared'}`)}}}
+function focus(i,ms=650,to={}){clearTimeout(focT);focT=0;const was=foc;foc=i;vel=[0,0];if(i<0)go({...home(),yaw:near(-.48,cam.yaw)},ms);else{const turnTo=was<0||to.yaw!=null?{}:{yaw:near(-.48,cam.yaw),pit:.3};go({...cam,...(was<0?{yaw:near(-.48,cam.yaw),pit:.3}:turnTo),...letView(i),...to},ms)}
+ chips();const b=$('lets').querySelector(`[data-l="${i}"]`);if(b&&!$('lets').hidden){const e=$('lets');e.scrollTo({left:b.offsetLeft-e.clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'})}dirty=true}
+// after each arrow: a cleared letter moves on to the next one that has something free, and so does one that is stuck behind another letter
+function nextLetter(wait=750){if(foc<0||!left||!T.names)return;const here=foc;if(T.L[here].left&&openIn(here))return;clearTimeout(focT);focT=setTimeout(()=>{focT=0;if(foc!=here||!left||arm||T.L[here].left&&openIn(here))return;const o=T.names.map(n=>n[0]),k=o.indexOf(here),by=T.A.filter(a=>a.alive&&a.l==here).flatMap(a=>blockers(a).map(b=>b[0].l)).find(i=>i!=here&&openIn(i)),t=by??[...o.slice(k+1),...o.slice(0,k)].find(openIn);if(t==null)return;if(T.L[here].left)say(by!=null?`The rest of this letter is blocked by the ${T.names.find(n=>n[0]==t)[1]}.`:'Nothing is free on this letter yet.',2600);focus(t)},wait)}
+$('lets').onclick=e=>{const b=e.target.closest('button');if(!b||!left)return;const i=+b.dataset.l;wide=i<0;store.set('arrows:wide',wide?1:0);focus(i)};
+
 /* ---------- camera ---------- */
 const TAN=Math.tan(.54),ROLL=16;let VW=1,VH=1,dirty=true,fly=null,vel=[0,0];
-const cam={yaw:.62,t:0,ppc:15,x:0,y:0,pit:0},KEYS=['yaw','t','x','y','pit'];let B={};
-const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15,zoomedWord=()=>T.word&&zoomed();
-const ppcMin=()=>T.res?4:T.word?fit()*(sway?.3:.8):Math.min(VH/(T.h*1.15+3*T.w),VW/(T.w*4.2)),ppcMax=56;
+const cam={yaw:.62,t:0,ppc:15,x:0,y:0,z:0,pit:0},KEYS=['yaw','t','x','y','z','pit'];let B={};
+const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15,zoomedWord=()=>T.word&&foc<0&&zoomed();
+const ppcMin=()=>T.res?4:T.word&&foc>=0&&!fly?letView(foc).ppc*.7:T.word?fit()*(sway?.3:.8):Math.min(VH/(T.h*1.15+3*T.w),VW/(T.w*4.2)),ppcMax=56;
 const home=()=>{if(T.word)return T.v?{yaw:T.v==2?near(-.48,cam.yaw):-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*(T.v==2?.94:.88)}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};if(T.res)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.52+2.6,ppc:Math.min(19,(VH-270)*.9/(T.h+9),VW*.68/(T.w*3))};if(T.sky)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.3,ppc:clamp(VW/30,12,24)};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
 const radius=t=>{if(!T.sky)return 1.5*T.w;const y=clamp(t,0,T.h),i=Math.floor(y);return mix(T.rad[i],T.rad[Math.min(T.h,i+1)],y-i)},ext=()=>ROLL+radius(T.h),under=()=>T.sky?0:ext();
 /* Towers: cam.yaw is how far around the outside wall the view has walked (a full lap = 2 pi), not a plain angle.
@@ -446,8 +465,8 @@ function pitch(t){if(T.sky)return t>T.h?mix(.55,1.25,Math.min(1,(t-T.h)/ROLL)):m
 const reach=()=>radius(cam.t)-Math.max(0,(cam.t<0?-cam.t:cam.t-T.h)-ROLL);
 function aim(){
  cam.ppc=clamp(cam.ppc,ppcMin(),ppcMax);cam.t=clamp(cam.t,-under(),T.h+ext());
- const W=!!T.word;if(W){if(T.v!=2)cam.yaw=clamp(cam.yaw,-1,1);const pm=T.v==2?1.15:.75;cam.pit=clamp(cam.pit,-pm,pm);const mx=Math.max(0,T.w/2-VW/cam.ppc*.25),my=sway?1e3:Math.max(0,T.h/2-VH/cam.ppc*.2);cam.x=clamp(cam.x,-mx,mx);cam.y=clamp(cam.y,-my,my)}
- const D=VH/cam.ppc/2/TAN,o=W?null:spot(),yw=W?cam.yaw:o.yaw,p=W?cam.pit:pitch(cam.t),x=W?cam.x:o.x,y=W?cam.y:clamp(cam.t,0,T.h),z0=W?0:o.z,n=[Math.sin(yw)*Math.cos(p),Math.sin(p),Math.cos(yw)*Math.cos(p)];
+ const W=!!T.word;if(W){if(T.v!=2)cam.yaw=clamp(cam.yaw,-1,1);const pm=foc>=0?1.4:T.v==2?1.15:.75;cam.pit=clamp(cam.pit,-pm,pm);const mx=Math.max(0,T.w/2-VW/cam.ppc*.25),my=sway?1e3:Math.max(0,T.h/2-VH/cam.ppc*.2);if(foc>=0&&!fly){const l=T.L[foc],v=letView(foc);cam.x=clamp(cam.x,v.x-(l.x1-l.x0)/2,v.x+(l.x1-l.x0)/2);cam.y=clamp(cam.y,v.y-(l.y1-l.y0)/2,v.y+(l.y1-l.y0)/2)}else if(foc<0&&!(fly&&cam.z)){cam.x=clamp(cam.x,-mx,mx);cam.y=clamp(cam.y,-my,my)}}
+ const D=VH/cam.ppc/2/TAN,o=W?null:spot(),yw=W?cam.yaw:o.yaw,p=W?cam.pit:pitch(cam.t),x=W?cam.x:o.x,y=W?cam.y:clamp(cam.t,0,T.h),z0=W?cam.z:o.z,n=[Math.sin(yw)*Math.cos(p),Math.sin(p),Math.cos(yw)*Math.cos(p)];
  const e=add([x,y,z0],n,D),f=n.map(x=>-x),r=norm(cross(f,[0,1,0])),u=cross(r,f),near=1.5,far=D+T.h*2+T.w*6,as=VW/VH;
  const V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1],A=1/TAN/as,C=1/TAN,q=(far+near)/(near-far),z=2*far*near/(near-far),M=[];
  for(let c=0;c<4;c++){M[c*4]=V[c*4]*A;M[c*4+1]=V[c*4+1]*C;M[c*4+2]=V[c*4+2]*q+V[c*4+3]*z;M[c*4+3]=-V[c*4+2]}
@@ -458,7 +477,7 @@ const proj=p=>{const M=B.M,w=M[3]*p[0]+M[7]*p[1]+M[11]*p[2]+M[15];return[(1+(M[0
 // the wall and spot under a screen point
 function hit(x,y){const X=(2*x/VW-1)*TAN*B.as,Y=(1-2*y/VH-B.up)*TAN,d=add(add(B.f,B.r,X),B.u,Y);let best=null;
  T.F.forEach(f=>{const dn=dot(d,f.n);if(dn>=0)return;const t=dot(add(f.o,B.e,-1),f.n)/dn;if(t<=0||best&&t>=best.t)return;
-  const p=add(add(B.e,d,t),f.o,-1),u=dot(p,f.u),v=dot(p,f.v);if(u<0||v<0||u>=f.gw||v>=f.gh||f.mask&&!f.mask(u|0,v|0))return;best={t,f,u,v,flat:-dn/Math.hypot(...d)}});
+  const p=add(add(B.e,d,t),f.o,-1),u=dot(p,f.u),v=dot(p,f.v);if(u<0||v<0||u>=f.gw||v>=f.gh||f.mask&&!f.mask(u|0,v|0)||foc>=0&&!mineCell(f,u|0,v|0))return;best={t,f,u,v,flat:-dn/Math.hypot(...d)}});
  return best}
 // forgiving touch: if the finger is not right on a free arrow, take the closest free one it can see within a fingertip.
 // Squarely on a blocked arrow, only a free one within 12px is taken instead, so real mistakes still count; a wall seen edge-on never costs one.
@@ -469,14 +488,14 @@ function pick(x,y,exact){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0
  const near=[],lim=TIP*TIP;for(const f of T.F){if(dot(add(f.o,B.e,-1),f.n)>=0)continue;
   // walk only the rows that can fall under the fingertip
   for(let j=0;j<f.gh;j++){const A=proj(at(f,0,j+.5)),C=proj(at(f,f.gw,j+.5));if(Math.min(A[1],C[1])>y+TIP||Math.max(A[1],C[1])<y-TIP)continue;
-   for(let i=0;i<f.gw;i++){const q=f.g[j*f.gw+i];if(q<0)continue;const s=proj(at(f,i+.5,j+.5)),d=(s[0]-x)**2+(s[1]-y)**2;if(d<lim)near.push([d,q,s,f])}}}
+   for(let i=0;i<f.gw;i++){const q=f.g[j*f.gw+i];if(q<0||foc>=0&&!mineCell(f,i,j))continue;const s=proj(at(f,i+.5,j+.5)),d=(s[0]-x)**2+(s[1]-y)**2;if(d<lim)near.push([d,q,s,f])}}}
  near.sort((a,b)=>a[0]-b[0]);for(const [d,q,s,f] of near){if(direct&&h.flat>.2&&d>144)break;if(!exact&&gap(T.A[q])!==null)continue;const v=hit(...s);if(v&&v.f==f)return T.A[q]}
  if(direct)return h.flat>.2?direct:null;
  return null}
 
 /* ---------- hearts and hints: iPhone app only. The website has no video ads, so it has no limits (add #hearts to its address to try them) ----------
    Every number is here. A live update can change them without App Store review. */
-const RULES={rescue:{miss:3,hint:5,more:20,second:5},word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5,drill:{row:100,max:3,count:10}};
+const RULES={rescue:{miss:3,hint:5,more:20,second:5},word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5,drill:{row:25,max:3,count:10}};
 const HEARTS=APP||location.hash=='#hearts';let LIMITS=HEARTS;const rule=()=>T.word?RULES.word:RULES.tower;
 let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
 // app/ads.js provides window.ArrowAds once the ad account exists: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
@@ -514,7 +533,7 @@ function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.se
  const num=LIMITS?hearts:miss;$('miss').classList.toggle('life',LIMITS);
  if(!fresh&&(LIMITS?+$('mn').textContent>num:+$('mn').textContent<num)){$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit')}
  $('mn').textContent=num;$('miss').setAttribute('aria-label',num+(LIMITS?(num==1?' heart left':' hearts left'):num==1?' mistake':' mistakes'))}
- $('bar').firstChild.style.width=100*(1-left/T.N)+'%';$('bar').style.setProperty('--tint',T.word?LV.chapters[T.c][1]:'#fff');
+ $('bar').firstChild.style.width=100*(1-left/T.N)+'%';chips();$('bar').style.setProperty('--tint',T.word?LV.chapters[T.c][1]:'#fff');
  $('how').textContent=words(!left?'all free':streak>2?streak+' in a row':left==1?'arrow left':'arrows left');
  $('pts').textContent=fmt(points)+' pts';const st=starCount();$('st').textContent='★ '+fmt(st);$('st').setAttribute('aria-label',st+(st==1?' star':' stars'))}
 let landed=false,lost=false,timeLeft=0,revived=false,started=false,saveAt=0,lastTick=99;
@@ -551,27 +570,28 @@ const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
 function load(N,fresh){
  if(T&&unsaved)save();clearTimeout(saveT);clearTimeout(winT);N=String(N);let s=null;if(!fresh)try{s=JSON.parse(store.get('arrows:'+N))}catch(e){}
  if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],k=s?s.v|0:l.cur,was=s&&k!=l.cur&&l.lay[k]&&s.seed===l.lay[k].seed&&alive(N)>0;T=buildWord(i,undefined,undefined,was?k:l.cur);if(s&&(s.seed!==T.seed||k!=T.v))s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else if(isRes(N))T=buildRescue(+N.slice(1)-1,Math.random()*1e9|0);else if(isSky(N))T=buildSky(+N.slice(1)-1,s?s.seed:Math.random()*1e9|0);else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
- pops=[];sway=0;gun=null;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
+ pops=[];sway=0;gun=null;foc=-1;cam.z=0;clearTimeout(focT);focT=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;clear(a)}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
  gain=s?s.g|0:0;LIMITS=HEARTS&&!T.res;lost=false;revived=false;started=false;saveAt=0;lastTick=99;timeLeft=T.limit||0;$('home').hidden=true;{const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
- left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
- const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){const all=T.v==2;Object.assign(cam,h,{yaw:all?h.yaw-4.4:-.95,pit:.5,ppc:h.ppc*.8});go(h,all?2000:1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
+ left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;nameLetters();wide=store.get('arrows:wide')=='1';upload();hud(true);save();
+ const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){const all=T.v==2;Object.assign(cam,h,{yaw:all?h.yaw-4.4:-.95,pit:.5,ppc:h.ppc*.8});go(h,all?splits()&&!wide?1300:2000:1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
  if(T.word){if(!T.lvl&&!DONE[1])tip='Tap an arrow to free it, or hold it to see its path first. The path has to be clear.';else if(h.ppc<8&&!seen.includes('z')){tip='Small arrows? Pinch to zoom in, then drag to move around.';store.set('arrows:tip',seen+'z')}}
  else if(!seen.includes('t')){tip=T.sky?'Drag to turn the building and move up or down it. Pinch to zoom.':'Drag to turn the tower, pinch to zoom.';store.set('arrows:tip',seen+'t')}
  if(T.res);else if(T.v==2&&!seen.includes('b')){tip='Arrows cover every side now. Drag to spin the word all the way around, or use two fingers when zoomed in.';store.set('arrows:tip',(store.get('arrows:tip')||'')+'b')}
  else if(T.v&&!seen.includes('w')&&(T.word||Object.keys(DONE).length||seen.includes('t'))){tip=T.word?'Some arrows now wrap around the sides. Drag to look around, or use two fingers when zoomed in.':'New: some arrows wrap around the corners. Follow the body to find where it points.';store.set('arrows:tip',(store.get('arrows:tip')||'')+'w')}
+ if(left&&splits()&&!wide){const key=T.key,i=(T.names.find(n=>openIn(n[0]))||T.names[0])[0];if(calm)focus(i,1);else focT=setTimeout(()=>{if(T.key==key&&foc<0&&left)focus(i,800)},1350);if(!seen.includes('f')){tip='Drag to spin the letter all the way around. Tap another one below to switch.';sayT=setTimeout(()=>$('tip').style.opacity=0,6500);store.set('arrows:tip',(store.get('arrows:tip')||'')+'f')}}
  if(T.res)tip='';
  if(!T.res&&!tip&&!seen.includes('h')&&(Object.keys(DONE).length||left<T.N)){tip='New: hold an arrow to see its path. Let go to send it, or slide away to cancel.';store.set('arrows:tip',seen+'h')}
  $('tip').textContent=words(tip);$('tip').style.opacity=1;$('tip').hidden=!tip;
  badge();dirty=true;if(!left)won();else if(LIMITS&&hearts<=0)outOfHearts();
 }
-function go(to,ms){fly={from:{...cam},to,t0:performance.now(),ms:calm?1:ms};dirty=true}
+function go(to,ms){fly={from:{...cam},to:{z:0,...to},t0:performance.now(),ms:calm?1:ms};dirty=true}
 function tone(fr,to,ms,type,vol){if(!sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!='running')ac.resume();
  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(to,t+ms/1e3);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1e3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1e3)}catch(e){}}
 const starsFor=m=>m<1?3:m<4?2:1,starHTML=n=>'★'.repeat(n)+(n<3?`<i>${'★'.repeat(3-n)}</i>`:'');
-function finish(){if(T.res){const k=T.res,n=rescueStars(),o=SAVED[k]||{s:0,t:0},t=Math.round(T.limit-timeLeft);if(n>o.s)score((n-o.s)*RULES.points.star,0);score(Math.floor(timeLeft)*RULES.rescue.second,0);SAVED[k]={s:Math.max(n,o.s),t:o.t?Math.min(o.t,t):t};store.set('arrows:rescue',JSON.stringify(SAVED));saveAt=performance.now()+1100;landed=false;return}if(!T.word)return;const k=T.lvl+1,n=starsFor(miss),more=n-(DONE[k]||0);if(more>0)score(more*RULES.points.star,0);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
+function finish(){if(foc>=0){clearTimeout(focT);foc=-1;setTimeout(()=>{if(!left&&foc<0&&$('sheet').hidden)go({...home(),yaw:near(-.3,cam.yaw)},800)},250)}if(T.res){const k=T.res,n=rescueStars(),o=SAVED[k]||{s:0,t:0},t=Math.round(T.limit-timeLeft);if(n>o.s)score((n-o.s)*RULES.points.star,0);score(Math.floor(timeLeft)*RULES.rescue.second,0);SAVED[k]={s:Math.max(n,o.s),t:o.t?Math.min(o.t,t):t};store.set('arrows:rescue',JSON.stringify(SAVED));saveAt=performance.now()+1100;landed=false;return}if(!T.word)return;const k=T.lvl+1,n=starsFor(miss),more=n-(DONE[k]||0);if(more>0)score(more*RULES.points.star,0);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
 const SCALE=[0,2,4,7,9];
 // takes an arrow out of the puzzle; the drawing catches up by itself
 function take(a,wait=0){a.alive=false;left--;clear(a);
@@ -584,16 +604,17 @@ const keepFuse=()=>{store.set('arrows:fuse',JSON.stringify({n:fuses,p:runs.word,
 /* the drill (new look): RULES.drill.row in a row with no mistake, fuses full or not. It takes the screw you pick, what is in its way, then its neighbors, RULES.drill.count in all */
 let drills=0,bore=0,gun=null;
 const readDrill=()=>{try{const d=JSON.parse(store.get('arrows:drill'));drills=clamp(d.n|0,0,RULES.drill.max);bore=clamp(d.r|0,0,RULES.drill.row-1)}catch(e){drills=bore=0}},keepDrill=()=>{store.set('arrows:drill',JSON.stringify({n:drills,r:bore}));fuseHud()};
-function cleanBore(){if(!LOOK||drills>=RULES.drill.max)return;if(++bore>=RULES.drill.row){bore=0;drills++;const b=$('drill');b.classList.remove('won');void b.offsetWidth;b.classList.add('won');
-  setTimeout(()=>{say(`${RULES.drill.row} in a row! You earned a drill. Tap Drill, then pick an arrow to clear ${RULES.drill.count} out of the way.`,5200);[0,4,7,12,16,19].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},90)}keepDrill()}
+let fuseAt=0;
+function cleanBore(){if(!LOOK||drills>=RULES.drill.max)return;if(++bore>=RULES.drill.row){bore=0;drills++;const b=$('drill'),both=performance.now()-fuseAt<20;b.classList.remove('won');void b.offsetWidth;b.classList.add('won');
+  setTimeout(()=>{say(both?'Nice streak! You earned a fuse and a drill.':store.get('arrows:drilled')?`${RULES.drill.row} in a row! You earned a drill.`:`${RULES.drill.row} in a row! You earned a drill. Tap Drill, then pick an arrow to clear ${RULES.drill.count} out of the way.`,5200);[0,4,7,12,16,19].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},90)}keepDrill()}
 function drillSet(a){const max=RULES.drill.count,hits=blockers(a).map(x=>x[0]).filter(b=>b!=a).slice(0,max),out=new Set(hits);if(hits.length<max){out.add(a);const mid=b=>at(T.F[side(b,b.p[b.p.length>>1])],b.p[b.p.length>>1][0],b.p[b.p.length>>1][1]),c=mid(a),near=[];
-  for(const b of T.A)if(b.alive&&!out.has(b)){const q=mid(b);near.push([Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2])+(side(b,b.p[b.p.length>>1])==side(a,a.p[a.p.length>>1])?0:8),b])} // its own side first, then around the corner
+  for(const b of T.A)if(b.alive&&!out.has(b)){const q=mid(b);near.push([Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2])+(side(b,b.p[b.p.length>>1])==side(a,a.p[a.p.length>>1])?0:8)+(T.word&&b.l!=a.l?60:0),b])} // its own side first, then around the corner
   near.sort((x,y)=>x[0]-y[0]);for(const [,b] of near){if(out.size>=max)break;out.add(b)}}return[...out]}
 function aimDrill(a){if(!a||!a.alive||moves.some(m=>m.a==a))return;if(a==target)return runDrill();unmark();target=a;route=drillSet(a).filter(b=>b!=a);for(const b of route){b.col=3.7;paint(b,true)}a.col=3;paint(a,true);fuseHud();const n=drillSet(a).length;say(`It will drill out ${n} ${n==1?'arrow':'arrows'}. Tap Drill it, or pick another.`,60000)}
-function runDrill(){const a=target,hits=drillSet(a),step=calm?60:170,t0=performance.now()+(calm?60:380);if(!hits.includes(a)){a.col=a.red?2:1;paint(a,true)}arm=false;target=null;route=[];drills--;$('tip').style.opacity=0;sayTo=0;if(hinted&&hits.includes(hinted))hinted=null;
+function runDrill(){const a=target,hits=drillSet(a),step=calm?60:170,t0=performance.now()+(calm?60:380);if(!hits.includes(a)){a.col=a.red?2:1;paint(a,true)}arm=false;target=null;route=[];drills--;store.set('arrows:drilled','1');$('tip').style.opacity=0;sayTo=0;if(hinted&&hits.includes(hinted))hinted=null;
  score(hits.length*RULES.points.blast,hits.length);gun={t0,step,ny:T.F[side(a,a.p[a.p.length>>1])].n[1],at:hits.map(b=>at(T.F[b.tr[0][0]],...b.tr[0][1][0],.3)),end:t0+step*hits.length};
  hits.forEach((b,i)=>{const w=t0-performance.now()+i*step;b.col=3.7;take(b,w);paint(b,false);moves.push({a:b,t0:t0+(i+1)*step,drill:step});setTimeout(()=>{tone(130+i*9,210+i*9,step*.9,'sawtooth',.07);noise(step*.8,.06,3400);buzz('ok')},w)});
- keepDrill();hud();if(!left){finish();hud()}save();if(!left)winT=setTimeout(won,gun.end-performance.now()+900)}
+ keepDrill();hud();if(!left){finish();hud()}save();if(!left)winT=setTimeout(won,gun.end-performance.now()+900);else nextLetter(gun.end-performance.now()+500)}
 function tapDrill(){if(!left||lost||!$('sheet').hidden)return;if(arm=='drill'){if(target)runDrill();else{disarm();sayTo=0;$('tip').style.opacity=0}return}if(arm)disarm();
  if(LIMITS&&hearts<=0&&!waited())return outOfHearts();if(!drills)return say(`Free ${RULES.drill.row} arrows in a row with no mistakes to earn a drill. ${bore} so far.`);
  arm='drill';fuseHud();say(`Pick an arrow. The drill clears it and what is around it, ${RULES.drill.count} in all.`,60000)}
@@ -605,7 +626,7 @@ function drawGun(now){const el=$('gun');if(!gun||now>gun.end+260){gun=null;el.hi
 function fuseHud(){if(LOOK){const d=$('drill');d.classList.toggle('has',drills>0);d.classList.toggle('arm',arm=='drill');$('db').hidden=!drills;$('db').textContent=drills;$('dl').textContent=arm=='drill'?(target?'Drill it':'Cancel'):'Drill';$('dp').style.width=(drills>=RULES.drill.max?100:bore/RULES.drill.row*100)+'%'}
  const b=$('fuse');b.classList.toggle('has',fuses>0);b.classList.toggle('arm',arm===true);$('fb').hidden=!fuses;$('fb').textContent=fuses;$('fl').textContent=arm===true?(target?'Light it':'Cancel'):'Fuse';$('fp').style.width=(fuses>=RULES.fuseMax?100:100*runs[mode()]/need())+'%'}
 function say(x,ms=3600){const t=$('tip');t.textContent=words(x);t.hidden=false;t.style.opacity=1;sayTo=performance.now()+ms;clearTimeout(sayT);sayT=setTimeout(()=>t.style.opacity=0,ms)}
-function cleanRun(){if(fuses>=RULES.fuseMax)return;if(++runs[mode()]>=need()){runs[mode()]=0;const k=need();fuses++;$('fuse').classList.remove('won');void $('fuse').offsetWidth;$('fuse').classList.add('won');
+function cleanRun(){if(fuses>=RULES.fuseMax)return;if(++runs[mode()]>=need()){runs[mode()]=0;const k=need();fuses++;fuseAt=performance.now();$('fuse').classList.remove('won');void $('fuse').offsetWidth;$('fuse').classList.add('won');
   setTimeout(()=>{say(store.get('arrows:fused')?`${k} in a row! You earned a fuse.`:`${k} in a row! You earned a fuse. Tap Fuse, then pick a stuck arrow to blast its way out.`,5200);[0,7,12,16].forEach((n,k)=>setTimeout(()=>tone(440*2**(n/12),440*2**(n/12),200,'square',.06),k*80))},60)}keepFuse()}
 const base=a=>a.red?2:1;
 function unmark(){for(const a of target?[target,...route]:[])if(a.alive){a.col=a==hinted?3:base(a);paint(a,true)}target=null;route=[]}
@@ -622,7 +643,7 @@ function light(){const a=target,hits=blockers(a),burn=calm?150:650,t0=performanc
  score(RULES.points.arrow+hits.length*RULES.points.blast,hits.length+1);take(a,burn);paint(a,false);moves.push({a,t0,end:far,fuse:burn});
  hits.forEach(([b,d],i)=>{const w=when(d);last=w;b.col=3.7;take(b,burn+w);moves.push({a:b,t0:t0+w,boom:true,snd:i%3==0||i==hits.length-1?Math.max(.35,1-i*.05):0})});
  hiss(burn);buzz('win');setTimeout(()=>buzz('bad'),burn+40);keepFuse();hud();
- if(!left){finish();hud()}save();if(!left)winT=setTimeout(won,burn+last+1500)}
+ if(!left){finish();hud()}save();if(!left)winT=setTimeout(won,burn+last+1500);else nextLetter(burn+last+700)}
 function tapFuse(){if(!left||lost||!$('sheet').hidden)return;if(arm=='drill')disarm();if(arm){if(target)light();else{disarm();sayTo=0;$('tip').style.opacity=0}return}
  if(LIMITS&&hearts<=0&&!waited())return outOfHearts();
  if(!fuses)return say(`Free ${need()} arrows in a row with no mistakes to earn a fuse. ${runs[mode()]} so far.`);
@@ -638,11 +659,13 @@ function shoot(a){
  if(lost)return;
  const g=gap(a);if(hinted==a){hinted=null;a.col=a.red?2:1}
  if(g===null){
-  streak++;score(RULES.points.arrow,1);take(a);paint(a,false);cleanRun();cleanBore();const W=wind();moves.push({a,t0:performance.now()+W,wind:W,end:edge(a)+a.len+45});if(W)for(let i=0;i<4;i++)setTimeout(()=>noise(16,.07,3200),i*75);
+  streak++;score(RULES.points.arrow,1);take(a);paint(a,false);cleanRun();cleanBore();nextLetter();const W=wind();moves.push({a,t0:performance.now()+W,wind:W,end:edge(a)+a.len+45});if(W)for(let i=0;i<4;i++)setTimeout(()=>noise(16,.07,3200),i*75);
   const k=Math.min(streak-1,14),fr=392*2**((SCALE[k%5]+12*(k/5|0))/12);tone(fr,fr*1.5,160,'triangle',.16);
   if(LIMITS&&!T.word&&hearts<RULES.tower.max&&++earned>=RULES.tower.earnEvery){earned=0;addHearts(1)}
   if(performance.now()>sayTo)$('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
   if(!left){finish();hud();save();winT=setTimeout(won,T.word?1500:1100)}
+ }else if(foc>=0&&blockers(a)[0][0].l!=a.l){ // the way is blocked by a letter that is out of view, so it is not a mistake
+  const n=T.names.find(q=>q[0]==blockers(a)[0][0].l);say(`The letter ${n?n[1]:'next to it'} is in the way. No mistake counted.`,2600);buzz('ok')
  }else{
   a.red=true;a.col=2;miss++;streak=0;oops();runs[mode()]=0;if(LOOK){bore=0;keepDrill()}keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
   const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(150,70,240,'sawtooth',.12);
@@ -650,13 +673,13 @@ function shoot(a){
   if(LIMITS&&hearts<=0){save();setTimeout(()=>{if(hearts<=0&&$('levels').hidden)outOfHearts()},650)}}
 }
 function hint(again){let best=again?hinted:null,bs=1e9;
- if(!again)for(const a of T.A){if(!a.alive||gap(a)!==null)continue;const f=T.F[a.f],p=at(f,...a.q[a.q.length-1]),c=dot(norm(add(B.e,p,-1)),f.n);
-  const s=proj(p),vis=c>.25&&dot(add(p,B.e,-1),B.f)>0?0:60,q=Math.hypot(s[0]-VW/2,s[1]-VH/2)/cam.ppc+vis+(a==hinted?5:0);if(q<bs){bs=q;best=a}}
+ if(!again)for(const a of T.A){if(!a.alive||gap(a)!==null)continue;const f=T.F[a.f],p=at(f,...a.q[a.q.length-1]),c=dot(norm(add(B.e,p,-1)),f.n),off=foc>=0&&a.l!=foc?1e4:0;
+  const s=proj(p),vis=c>.25&&dot(add(p,B.e,-1),B.f)>0?0:60,q=Math.hypot(s[0]-VW/2,s[1]-VH/2)/cam.ppc+vis+off+(a==hinted?5:0);if(q<bs){bs=q;best=a}}
  if(!best)return false;if(hinted&&hinted.alive){hinted.col=hinted.red?2:1;paint(hinted,true)}
  hinted=best;best.col=3;paint(best,true);
- if(T.word){const f=T.F[best.f],[hx,hy]=best.q[best.q.length-1],p=at(f,hx,hy),near_=fit()<11||zoomed()||best.f>0,ppc=near_?Math.max(cam.ppc,15):cam.ppc,x=near_?p[0]:0,y=near_?p[1]:0;let tilt=T.v?{yaw:f.n[0]*.8,pit:f.n[1]*.62}:{yaw:0,pit:0};
-  if(T.v==2){const was={...cam};let top=-1e9;for(let a=-12;a<12;a++)for(const pit of [0,.4,-.4,.8,-.8]){Object.assign(cam,{yaw:a/12*Math.PI,pit,x,y,ppc});aim();const s=proj(p);if(s[0]<30||s[0]>VW-30||s[1]<140||s[1]>VH-130||pick(...s)!==best)continue;const u=proj(at(f,hx+1,hy)),v=proj(at(f,hx,hy+1)),q=Math.abs((u[0]-s[0])*(v[1]-s[1])-(u[1]-s[1])*(v[0]-s[0]))/ppc/ppc-Math.abs(pit)*.15;if(q>top){top=q;tilt={yaw:cam.yaw,pit}}}Object.assign(cam,was);tilt.yaw=near(tilt.yaw,cam.yaw);aim()}
-  go({...cam,...tilt,x,y,ppc},600);return true}
+ if(T.word){if(foc>=0&&best.l!=foc){foc=best.l;chips()}const lv=foc>=0?letView(foc):null,f=T.F[best.f],[hx,hy]=best.q[best.q.length-1],p=at(f,hx,hy),near_=fit()<11||zoomed()||best.f>0,ppc=lv?lv.ppc:near_?Math.max(cam.ppc,15):cam.ppc,x=lv?lv.x:near_?p[0]:0,y=lv?lv.y:near_?p[1]:0;if(lv)clearTimeout(focT);let tilt=T.v?{yaw:f.n[0]*.8,pit:f.n[1]*.62}:{yaw:0,pit:0};
+  if(T.v==2){const was={...cam};let top=-1e9;for(let a=-12;a<12;a++)for(const pit of lv?[0,.4,-.4,.8,-.8,1.2,-1.2]:[0,.4,-.4,.8,-.8]){Object.assign(cam,{yaw:a/12*Math.PI,pit,x,y,ppc,z:lv?lv.z:0});aim();const s=proj(p);if(s[0]<30||s[0]>VW-30||s[1]<140||s[1]>VH-(lv?170:130)||pick(...s,true)!==best)continue;const u=proj(at(f,hx+1,hy)),v=proj(at(f,hx,hy+1)),q=Math.abs((u[0]-s[0])*(v[1]-s[1])-(u[1]-s[1])*(v[0]-s[0]))/ppc/ppc-Math.abs(pit)*.15;if(q>top){top=q;tilt={yaw:cam.yaw,pit}}}Object.assign(cam,was);tilt.yaw=near(tilt.yaw,cam.yaw);aim()}
+  go({...cam,...tilt,x,y,ppc,z:lv?lv.z:0},600);return true}
  const was={...cam},f=T.F[best.f],p=at(f,...best.q[best.q.length-1]),ppc=Math.max(cam.ppc,15);let t,yaw=cam.yaw;
  if(T.sky){const o=f.n[1]?Math.atan2(p[0],p[2]):0;t=clamp(p[1],0,T.h);cam.t=t;if(f.n[1]&&p[1]>=T.h)t=T.h+ROLL;let e=1e9;for(let i=0;i<360;i++){const q=wall(i/360*TAU),d=f.n[1]?Math.abs(Math.atan2(Math.sin(Math.atan2(q.x,q.z)-o),Math.cos(Math.atan2(q.x,q.z)-o))):Math.hypot(q.x-p[0]-f.n[0]*9,q.z-p[2]-f.n[2]*9);if(d<e){e=d;yaw=i/360*TAU}}}
  else if(f.n[1]){const k=ROLL+1.5*T.w-Math.hypot(p[0],p[2]);yaw=lapAt(Math.atan2(p[0],p[2]));t=f.n[1]>0?T.h+k:-k}
@@ -769,7 +792,7 @@ const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute(
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
 const pts=new Map();let G=null,holdT=0;
 let movedAt=-1e9;
-const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word){if(T.v&&two&&zoomed()?false:two||zoomed()){const c=Math.cos(cam.yaw);cam.x-=dx/cam.ppc*Math.sign(c||1)/Math.max(.35,Math.abs(c));cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*(T.v==2?3.6:1.9);cam.pit+=dy/VW*1.6}return}const k=walk(),e=.01,lap=angle(cam.yaw+e)-angle(cam.yaw-e);cam.yaw-=dx/cam.ppc*mix(2*e/Math.max(lap,e*.5)/Math.max(reach(),T.sky?3:.6*T.w),T.sky?TAU/8/radius(cam.t):TAU/12/T.w,k);cam.t+=dy/cam.ppc;dirty=true};
+const turn=(dx,dy,two)=>{dirty=true;movedAt=performance.now();if(T.word&&foc>=0){if(two){const c=Math.cos(cam.yaw);cam.x-=dx/cam.ppc*Math.sign(c||1)*Math.max(.35,Math.abs(c));cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*4.4;cam.pit+=dy/VW*3.2}return}if(T.word){if(T.v&&two&&zoomed()?false:two||zoomed()){const c=Math.cos(cam.yaw);cam.x-=dx/cam.ppc*Math.sign(c||1)/Math.max(.35,Math.abs(c));cam.y+=dy/cam.ppc}else{cam.yaw-=dx/VW*(T.v==2?3.6:1.9);cam.pit+=dy/VW*1.6}return}const k=walk(),e=.01,lap=angle(cam.yaw+e)-angle(cam.yaw-e);cam.yaw-=dx/cam.ppc*mix(2*e/Math.max(lap,e*.5)/Math.max(reach(),T.sky?3:.6*T.w),T.sky?TAU/8/radius(cam.t):TAU/12/T.w,k);cam.t+=dy/cam.ppc;dirty=true};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);
  // a touch that catches a moving view only stops it: it never counts as a tap on whatever slid under the finger
  const caught=!!fly||Math.hypot(...vel)>.02||performance.now()-movedAt<220;vel=[0,0];fly=null;dirty=true;
@@ -799,7 +822,8 @@ function size(){VW=innerWidth;VH=innerHeight;const d=Math.min(devicePixelRatio||
 addEventListener('resize',size);
 
 let last=performance.now();
-function draw(buf,n,mode,five){if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(0,4,gl.FLOAT,false,five?20:0,0);if(five){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,16)}else{gl.disableVertexAttribArray(1);gl.vertexAttrib1f(1,0)}gl.drawArrays(mode,0,n)}
+function draw(buf,n,mode,five,from=0){if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.vertexAttribPointer(0,4,gl.FLOAT,false,five?20:0,0);if(five){gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,20,16)}else{gl.disableVertexAttribArray(1);gl.vertexAttrib1f(1,0)}gl.drawArrays(mode,from,n)}
+function drawLetter(l,ghost){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);if(ghost){gl.colorMask(false,false,false,false);draw(bBody,l.bn,gl.TRIANGLES,false,l.b0);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendColor(0,0,0,ghost);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)}draw(bBody,l.bn,gl.TRIANGLES,false,l.b0);gl.disable(gl.POLYGON_OFFSET_FILL);if(!ghost)draw(bEdge,l.en,gl.LINES,false,l.e0);draw(bArr,l.an,gl.TRIANGLES,true,l.a0);if(ghost){gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}}
 function frame(now){
  requestAnimationFrame(frame);const dt=Math.min(100,now-last);last=now;if(left&&!document.hidden&&$('sheet').hidden&&$('levels').hidden&&$('home').hidden)secs+=dt/1e3;
  if(T.res){if(!document.hidden&&$('sheet').hidden&&$('levels').hidden&&$('home').hidden)tickRescue(dt);dirty=true}
@@ -824,8 +848,10 @@ function frame(now){
   flames(dyn,T.h*(1-timeLeft/T.limit),now,left?1:clamp(1-(now-(saveAt||now))/900,0,1))}
  aim();if(LOOK)drawGun(now);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniformMatrix4fv(uM,false,new Float32Array(B.M));gl.uniform3fv(uE,B.e);gl.uniform1f(uC,candy?1:0);if(LOOK){gl.uniform3fv(uB,SK.base);gl.uniform1f(uR,SK.head?2:0)}gl.uniform3fv(uT,T.tint||[1,1,1]);gl.uniform2f(uF,T.word?1e6:B.D*1.1,B.D*1.6+T.w*4);gl.uniform1f(uP,.5+.5*Math.sin(now/170));
- gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
- draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES,true);
+ if(foc>=0){ // the other letters are faint, and gone once the view turns far enough for them to be in the way
+  const g=.3*clamp((Math.abs(Math.cos(cam.yaw)*Math.cos(cam.pit))-.72)/.2,0,1);if(g>.01)T.L.forEach((l,i)=>{if(i!=foc)drawLetter(l,g)});gl.clear(gl.DEPTH_BUFFER_BIT);drawLetter(T.L[foc],0)
+ }else{gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
+ draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES,true)}
  if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,bDyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);draw(bDyn,dyn.length/5,gl.TRIANGLES,true)}
  drawPic();
 }
@@ -841,6 +867,6 @@ boot();
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RESCUES,buildRescue,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RESCUES,buildRescue,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},get foc(){return foc},focus,openIn,hint,tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>
