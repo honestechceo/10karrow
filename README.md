@@ -56,3 +56,7 @@ Every push to `main` that changes `web/` or `app/` also publishes a live update.
 Changes to plugins (`package.json`), `capacitor.config.json`, anything in `ci/`, or `APP_VERSION` need a new App Store build; older builds ignore live updates made after that. Big new features should still go through App Review.
 
 Never change the layout code (`build`, `buildWord`, `carve`, `rng`, `SIZES`) or the seeds in `web/levels.js` for released levels: saved games rebuild from them.
+
+## New look (preview)
+
+Add `#look` to the website's address to see it. Players see no change until `LOOK` in `web/index.html` is set to true.

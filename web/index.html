@@ -65,6 +65,29 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 #card button small{font-size:14px;font-weight:500;color:#b9b9be}
 #card button.main{background:#fff;color:#000;justify-content:center}
 @media(prefers-reduced-motion:reduce){#flash.on{animation-duration:.2s}#tip{transition:none}}
+/* ---------- the new look (see LOOK in the script): garage morning. Off unless the page has class "look" ---------- */
+.look{color-scheme:light;--ink:#1b2450;--dim:#5b6287;--red:#d7262b;--gold:#f4a62a;--hint:#f07d00;--peg:radial-gradient(circle,#1b24501c 0 2.500px,#0000 3px) 0 0/30px 30px,linear-gradient(#bfe0f5,#fbe7cd 72%,#f7d3a6)}
+.look body{background:var(--peg);color:var(--ink)}
+.look header{inset:calc(env(safe-area-inset-top) + 8px) 10px auto;max-width:620px;margin:auto;padding:8px 10px 10px;background:#fff;border-radius:24px;box-shadow:0 4px 0 #1b245021}
+.look h1{font-size:clamp(34px,11vw,56px)}.look .pill{background:#e9eef8;color:var(--ink)}.look #miss.clock .c{stroke:var(--ink)}.look #miss.late{color:#fff}.look #miss.late .c{stroke:#fff}
+.look #where,.look #miss{margin:0}.look #stat{margin:4px auto 6px;padding:0 4px;color:var(--ink);opacity:1}.look #pts{color:var(--ink)}.look #stat #st{color:#a45a00}
+.look #bar{height:8px;max-width:none;background:#dfe5f2;border-radius:10px}.look #bar i{background:var(--red);border-radius:10px}
+.look #fuse.won,.look #miss.gain{animation-name:pop}@keyframes pop{30%{transform:scale(1.18);background:#ffe3a8}}.look footer{background:none}.look footer div{background:#fff;box-shadow:0 4px 0 #1b245021}.look #hint{background:var(--gold);color:var(--ink)}.look #fuse{color:#6d7396}.look #fuse.has{color:#b64a00}.look #fuse.arm{background:var(--red);color:#fff}.look #hb{background:var(--ink)}.look #snd[aria-pressed=false]{color:#6d7396}
+.look #tip{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 4px 0 #1b245021}
+.look #sheet{background:#1b2450a6}.look #sheet.low{background:none}.look #sheet.cover{background:var(--peg)}
+.look #card{position:relative;background:#fff;color:var(--ink);box-shadow:0 8px 0 #1b24502b}.look #card p{color:var(--dim)}.look #stars{color:var(--gold)!important}.look #stars i{color:#d5daea}
+.look #card button{background:#e9eef8;color:var(--ink)}.look #card button small{color:var(--dim)}.look #card button.main,.look #home #hgo{background:var(--red);color:#fff;box-shadow:0 5px 0 #951318;justify-content:center;font:400 20px/1.1 "Archivo Black","Arial Black",sans-serif}.look #card button.main:active,.look #home #hgo:active{transform:translateY(4px);box-shadow:0 1px 0 #951318}
+.look #card textarea{background:#f4f6fb;color:var(--ink);border-color:#c5cce0}.look #card textarea:focus{border-color:var(--ink)}.look #card #msg{color:var(--ink)}
+#pal{position:absolute;right:14px;bottom:100%;height:min(116px,14.500vh);margin-bottom:-10px;pointer-events:none;transform-origin:50% 100%}.look #pal{animation:pal .5s cubic-bezier(.3,1.600,.5,1) .25s backwards}@keyframes pal{0%{transform:translateY(60%) scale(.5);opacity:0}}
+#oops{position:fixed;right:-10px;bottom:calc(env(safe-area-inset-bottom) + 84px);height:150px;pointer-events:none;transform:translateX(120%) rotate(-14deg)}#oops.on{animation:oops 1.200s ease-in-out}@keyframes oops{20%,75%{transform:rotate(-14deg)}30%,50%{transform:rotate(-9deg)}40%,60%{transform:rotate(-18deg)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.look #home{background:var(--peg);padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);place-items:stretch center}.look #home>div{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(150px,1fr) auto auto;gap:12px;min-height:100%}
+.look #home .tot{grid-column:1/-1;order:-2;margin:0;gap:8px}.look .tot div,.look #home .tot div{background:#fff;padding:8px 6px;box-shadow:0 3px 0 #1b24501c}.look .tot dt,.look #home .tot dt{color:var(--dim);font-size:13px}.look .tot dd{color:var(--ink)}.look .tot div:last-child dd{color:#a45a00}
+.look .logo{grid-column:1/-1;order:-1;margin:10px 0 0;text-align:center;font-size:clamp(50px,18vw,78px);line-height:.86;color:var(--red);text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 8px 0 var(--ink)}.look .logo em{font-style:normal;font-size:.66em;color:var(--ink);display:inline-flex;align-items:center;gap:.16em;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff}.look .logo svg{width:.95em;height:.95em;stroke:var(--gold);stroke-width:5}
+#hero{display:block;grid-column:1/-1;place-self:end center;position:relative;height:100%;width:100%;min-height:0}#hero img{position:absolute;left:0;right:0;margin:auto;bottom:6px;height:calc(100% - 6px);max-height:330px;transform-origin:50% 100%;animation:hero 2.400s ease-in-out infinite}#hero::before{content:"";position:absolute;left:50%;bottom:0;width:170px;height:24px;margin-left:-85px;border-radius:50%;background:#1b245030}@keyframes hero{50%{transform:scale(1.025,.975)}}
+.look #home button{margin:0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #1b245026;min-height:62px;padding:8px 14px}.look #home span{color:var(--dim);font-size:14px}.look #home #hgo{grid-column:1/-1;min-height:72px;gap:12px}.look #home #hgo b{font:inherit;font-size:25px}.look #home #hgo span{color:#fff;font:600 16px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif}.look #home #hta,.look #home #hlv{flex-direction:column;align-items:center;justify-content:center;gap:2px}.look #home b{font-size:17px}
+.look #levels{background:var(--peg);background-attachment:fixed}.look #levels p{color:var(--dim)}.look #levels p b,.look .links a{color:var(--ink)}.look .top button{background:var(--ink);color:#fff}.look .row button,.look .pack,.look .grid button{background:#fff;color:var(--ink);box-shadow:0 3px 0 #1b24501c}.look .pack span,.look .grid span{color:var(--dim)}.look .grid .next{background:var(--red);color:#fff}.look .grid .next span{color:#fff}.look .grid .done{background:var(--tint);color:#10162f}.look .grid .done span{color:#10162f}.look .grid button:disabled{background:#ffffff80;color:#666d8e;box-shadow:none}.look .grid button:disabled span{color:#666d8e}
+@media(prefers-reduced-motion:reduce){#hero img,.look #pal{animation:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="Puzzle board. Tap an arrow to free it, drag to turn the view."></canvas>
 <div id="flash"></div>
@@ -77,6 +100,8 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 <script src="levels.js"></script>
 <script>
 {
+// The new look. Only a preview so far: add #look to the website's address. To give it to everyone, make LOOK true
+const LOOK=location.hash=='#look';if(LOOK)document.documentElement.classList.add('look');
 const $=id=>document.getElementById(id),cv=$('c'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const SIZES={100:{w:4,h:11},1000:{w:10,h:47},10000:{w:26,h:186}};
 // inside the iPhone app: Preferences mirrors every save, Haptics does the taps
@@ -257,7 +282,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 function wordBody(body,ed){
  const {w,h,on,lt,L,F:[f]}=T,DEEP=T.v==2?-SLIM:T.v?-THICK:-Math.min(5,h*.2),has=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&on[y*w+x];
  const quad=(a,b,c,d,k)=>{for(const p of [a,b,c,c,b,d])body.push(...p,k)};
- for(const l of L){const z=l.z,sh=k=>l.left?k*.16:5+k;
+ for(const l of L){const z=l.z,sh=k=>l.left?k*.16:5+(LOOK?Math.max(k,.5):k);
   for(const n of l.cells){const x=n%w,y=n/w|0;
    if(!has(x-1,y)){let X=x;while(has(X,y))X++;quad(at(f,x,y,z),at(f,X,y,z),at(f,x,y+1,z),at(f,X,y+1,z),sh(.92));if(T.v==2)quad(at(f,x,y,DEEP),at(f,X,y,DEEP),at(f,x,y+1,DEEP),at(f,X,y+1,DEEP),sh(.8))}
    for(const [dx,dy,a,b,k] of [[-1,0,[0,0],[0,1],.5],[1,0,[1,0],[1,1],.5],[0,-1,[0,0],[1,0],.72],[0,1,[0,1],[1,1],.36]])if(!has(x+dx,y+dy)){
@@ -271,19 +296,23 @@ function gap(a){const f=T.F[a.f];let [i,j]=a.p[a.p.length-1],n=0;
 function edge(a){const f=T.F[a.f],[i,j]=a.p[a.p.length-1];return[f.gw-i,i+1,f.gh-j,j+1][a.d]}
 
 /* ---------- drawing ---------- */
-const gl=cv.getContext('webgl',{antialias:true,alpha:false});
+const gl=cv.getContext('webgl',{antialias:true,alpha:LOOK});
 if(!gl){$('tip').textContent='This game needs WebGL, which this browser has switched off.'}
 const DER=gl.getExtension('OES_standard_derivatives');
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();
-gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec4 a;attribute float b;uniform float candy;varying float st;varying float on;uniform mat4 m;uniform vec3 e;uniform vec2 fog;uniform float pulse;uniform vec3 tint;varying vec3 c;
+gl.attachShader(P,sh(gl.VERTEX_SHADER,LOOK?`attribute vec4 a;attribute float b;uniform float candy;varying float st;varying float on;uniform mat4 m;uniform vec3 e;uniform vec2 fog;uniform float pulse;uniform vec3 tint;varying vec3 c;
+void main(){gl_Position=m*vec4(a.xyz,1.);float k=a.w;
+float g=k-5.;vec3 lit=vec3(1.,.985,.955);
+vec3 q=k<1.?mix(vec3(.8,.76,.75),lit,clamp((k-.05)*10.,0.,1.)):k<1.5?vec3(.106,.141,.314):k<2.5?mix(vec3(.87,.13,.13),vec3(.08,.45,.95),candy):k>3.6&&k<3.8?vec3(1.,.42,.05):k>4.2&&k<4.4?vec3(.07,.66,.3):k>9.5?vec3(floor((k-10.)/4096.),mod(floor((k-10.)/64.),64.),mod(k-10.,64.))/63.:k<3.5?mix(vec3(1.,.62,.0),vec3(.95,.4,.0),pulse):k<4.5?vec3(.7,.66,.68):g<.365?mix(lit,tint,.3)*mix(.84,1.,clamp((g-.2)/.16,0.,1.)):tint*mix(.62,1.,g);
+float f=clamp((distance(a.xyz,e)-fog.x)/fog.y,0.,1.);c=mix(q,vec3(.93,.89,.84),f*(k<1.?.5:.68));st=b;on=k>.99&&k<1.5?candy:0.;}`:`attribute vec4 a;attribute float b;uniform float candy;varying float st;varying float on;uniform mat4 m;uniform vec3 e;uniform vec2 fog;uniform float pulse;uniform vec3 tint;varying vec3 c;
 void main(){gl_Position=m*vec4(a.xyz,1.);float k=a.w;
 vec3 q=k<1.?vec3(k):k<1.5?vec3(1.):k<2.5?mix(vec3(1.,.29,.21),vec3(.3,.72,1.),candy):k>3.6&&k<3.8?vec3(1.,.45,.08):k>4.2&&k<4.4?vec3(.25,1.,.5):k>9.5?vec3(floor((k-10.)/4096.),mod(floor((k-10.)/64.),64.),mod(k-10.,64.))/63.:k<3.5?mix(vec3(1.,.8,.05),vec3(1.,.55,.0),pulse):k<4.5?vec3(.42):tint*(k-5.);
 float f=clamp((distance(a.xyz,e)-fog.x)/fog.y,0.,1.);c=q*mix(1.,k<1.?.55:.42,f);st=b;on=k>.99&&k<1.5?candy:0.;}`));
 gl.attachShader(P,sh(gl.FRAGMENT_SHADER,(DER?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;varying vec3 c;varying float st;varying float on;
-void main(){vec3 k=c;if(on>.5){float x=abs(fract(st*1.9)-.5)*2.,w=${DER?'clamp(fwidth(st)*3.8,.02,1.)':'.15'};float r=smoothstep(.5-w,.5+w,x);k*=mix(vec3(1.),vec3(.9,.05,.13),r);}gl_FragColor=vec4(k,1.);}`));
+void main(){vec3 k=c;if(on>.5){float x=abs(fract(st*1.9)-.5)*2.,w=${DER?'clamp(fwidth(st)*3.8,.02,1.)':'.15'};float r=smoothstep(.5-w,.5+w,x);${LOOK?'k=mix(vec3(.84,.05,.13),vec3(1.),smoothstep(.64-w,.64+w,x))':'k*=mix(vec3(1.),vec3(.9,.05,.13),r)'};}gl_FragColor=vec4(k,1.);}`));
 gl.bindAttribLocation(P,0,'a');gl.bindAttribLocation(P,1,'b');gl.linkProgram(P);gl.useProgram(P);const U=n=>gl.getUniformLocation(P,n),uM=U('m'),uE=U('e'),uF=U('fog'),uP=U('pulse'),uT=U('tint'),uC=U('candy');
 gl.enableVertexAttribArray(0);
-gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);
+gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,LOOK?0:1);
 const bBody=gl.createBuffer(),bEdge=gl.createBuffer(),bArr=gl.createBuffer(),bDyn=gl.createBuffer();
 let T,nBody=0,nEdge=0,nArr=0,arrData;
 const at=(f,x,y,l=.04)=>[f.o[0]+f.u[0]*x+f.v[0]*y+f.n[0]*l,f.o[1]+f.u[1]*x+f.v[1]*y+f.n[1]*l,f.o[2]+f.u[2]*x+f.v[2]*y+f.n[2]*l];
@@ -302,6 +331,7 @@ function emit(out,tr,col,s=1,l=.04){let run=0;const hw=HW*s;
 const rgb=(h,s=1)=>{const c=hex(h).map(x=>Math.min(63,Math.round(x*s*63)));return 10+c[0]*4096+c[1]*64+c[2]};
 function cube(out,c,x,y,z,w,h,d,col,turn=0){const C=Math.cos(turn),S=Math.sin(turn),P=(a,b,e)=>{const X=x+a*w/2,Z=z+e*d/2;return[c[0]+X*C+Z*S,c[1]+y+b*h,c[2]+Z*C-X*S]};
  for(const [q,k] of [[[[-1,0,1],[1,0,1],[1,1,1],[-1,1,1]],.92],[[[-1,0,-1],[1,0,-1],[1,1,-1],[-1,1,-1]],.7],[[[1,0,1],[1,0,-1],[1,1,-1],[1,1,1]],.8],[[[-1,0,1],[-1,0,-1],[-1,1,-1],[-1,1,1]],.8],[[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],1]]){const v=rgb(col,k),p=q.map(a=>P(...a));for(const i of [0,1,2,0,2,3])out.push(...p[i],v,0)}}
+const HUES=['#1f7ae0','#f29a0c','#e0302c','#1fa653','#7a50dc'].map(h=>rgb(h));
 // the person's pictures: flat art that always turns to the player. Missing ones fall back to the first, and that one to the blocky person below
 const ART={help:'rescue-help.webp',happy:'rescue-happy.webp',fly:'rescue-fly.webp'},PIC={};let P2=null,bPic,u2={};
 function loadArt(){for(const k in ART)if(ART[k]){const i=new Image();i.onload=()=>{try{if(!P2){P2=gl.createProgram();
@@ -577,7 +607,7 @@ function shoot(a){
   if(performance.now()>sayTo)$('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
   if(!left){finish();hud();save();winT=setTimeout(won,T.word?1500:1100)}
  }else{
-  a.red=true;a.col=2;miss++;streak=0;runs[mode()]=0;keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
+  a.red=true;a.col=2;miss++;streak=0;oops();runs[mode()]=0;keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
   const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(150,70,240,'sawtooth',.12);
   buzz('bad');if(T.res)cost(RULES.rescue.miss);if(LIMITS){hearts--;if(hearts<=0&&!T.word)waitTo=Date.now()+RULES.tower.waitMin*6e4}hud();later();
   if(LIMITS&&hearts<=0){save();setTimeout(()=>{if(hearts<=0&&$('levels').hidden)outOfHearts()},650)}}
@@ -600,6 +630,19 @@ function hint(again){let best=again?hinted:null,bs=1e9;
  Object.assign(cam,was);aim();yaw=by;t=bt;
  yaw=cam.yaw+Math.atan2(Math.sin(yaw-cam.yaw),Math.cos(yaw-cam.yaw));go({...cam,yaw,t:clamp(t,-under(),T.h+ext()),ppc},600);return true}
 
+/* ---------- the new look: confetti, and the mechanic on the menu, on the win card and after a mistake ---------- */
+let bits=[],fxOn=false;
+function party(){if(!LOOK||calm)return;const c=$('fx'),C=['#d7262b','#f4a62a','#1f7ae0','#1fa653','#ffffff','#1b2450'];c.width=VW*2;c.height=VH*2;
+ for(let i=0;i<130;i++){const L=i%2;bits.push({x:L?-10:VW+10,y:VH*(.45+.2*Math.random()),u:(L?1:-1)*(120+Math.random()*460),v:-380-Math.random()*520,r:Math.random()*6,w:(Math.random()-.5)*14,s:5+Math.random()*6,c:C[i%6],t:Math.random()*.25})}
+ if(fxOn)return;fxOn=true;let was=performance.now();const g=c.getContext('2d');
+ const step=now=>{const d=Math.min(.05,(now-was)/1e3);was=now;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,VW,VH);
+  bits=bits.filter(b=>{if((b.t-=d)>0)return true;b.v+=900*d;b.u*=1-1.3*d;b.v=Math.min(b.v,260);b.x+=b.u*d;b.y+=b.v*d;b.r+=b.w*d;g.save();g.translate(b.x,b.y);g.rotate(b.r);g.scale(1,Math.cos(b.r*1.7));g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s*.3,b.s,b.s*.6);g.restore();return b.y<VH+20});
+  if(bits.length)requestAnimationFrame(step);else{fxOn=false;g.clearRect(0,0,VW,VH)}};requestAnimationFrame(step)}
+function oops(){if(!LOOK||T.res)return;const o=$('oops');o.classList.remove('on');void o.offsetWidth;o.classList.add('on')}
+if(LOOK){const el=(h,at)=>{const d=document.createElement('template');d.innerHTML=h;at.append(d.content)};
+ el('<img id="oops" src="rescue-help.webp" alt="">',document.body);{const c=document.createElement('canvas');c.id='fx';$('sheet').before(c)}el('<img id="pal" src="rescue-happy.webp" alt="" hidden>',$('card'));
+ document.querySelector('.logo').innerHTML='10,000<br><em>ARROWS<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L19 5M8.500 4.500H19.500V15.500"/></svg></em>';
+ const h=document.createElement('div');h.id='hero';h.innerHTML='<img src="rescue-happy.webp" alt="">';$('hgo').before(h);$('hlv').firstChild.textContent='Levels'}
 /* ---------- pause, main menu, time attack menu ---------- */
 const here=()=>{let k=T.res?store.get('arrows:at')||'L1':T.key;if(isLv(k)&&DONE[+k.slice(1)]&&(T.res||!left)&&alive(k)<=0)k='L'+unlocked();return k},nameOf_=k=>isLv(k)?'Level '+k.slice(1):title(k);
 function pause(){if(!$('sheet').hidden||!$('levels').hidden||!$('home').hidden)return;if(!left)return home_();if(lost)return;if(arm)disarm();save();
@@ -614,7 +657,7 @@ function rescueMenu(){if(arm)disarm();save();let up=1;while(up<RESCUES.length&&S
  $('levels').innerHTML=`<div><div class="top"><h2>Time attack</h2><button data-h="1">Main menu</button></div><p>Someone is stuck on the roof and fire is climbing the building. Clear every arrow in time to save them. A mistake costs ${RULES.rescue.miss} seconds and a hint costs ${RULES.rescue.hint}.</p><div class="grid">${RESCUES.map((r,i)=>{const n=i+1,d=SAVED[n];return`<button data-k="R${n}" ${n>up?'disabled':''} class="${d?'done':n==up?'next':''}" style="--tint:#ff9a3c" aria-label="Rescue ${n}${d?`, saved, ${d.s} of 3 stars, best time ${mmss(d.t)}`:n>up?', locked':''}"><b>${n}</b><span>${d?'★'.repeat(d.s)+' '+mmss(d.t):n>up?'Locked':'Rescue'}</span></button>`}).join('')}</div></div>`;
  $('levels').hidden=false;$('levels').scrollTop=0}
 /* ---------- sheet ---------- */
-function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';$('stars').hidden=!stars;$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=h;$('sp').textContent=p;const b=$('sb');b.textContent='';
+function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';$('stars').hidden=!stars;if(LOOK){$('pal').hidden=!low||!!T.res;if(low)party()}$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=h;$('sp').textContent=p;const b=$('sb');b.textContent='';
  for(const [label,note,fn,main] of btns){const e=document.createElement('button');e.textContent=label;if(main)e.className='main';if(note){const s=document.createElement('small');s.textContent=note;e.append(s)}e.onclick=()=>{$('sheet').hidden=true;fn()};b.append(e)}
  $('sheet').hidden=false}
 const clock=s=>{s=Math.round(s);const h=s/3600|0,m=(s%3600)/60|0;return h?`${h} h ${m} min`:m?`${m} min ${s%60} s`:`${s} s`};
@@ -727,7 +770,7 @@ function frame(now){
   if(m.fuse&&now<m.t0){const k=clamp(1-(m.t0-now)/m.fuse,0,1);emit(dyn,a.tr,3,1.12,.08);const s=k*a.len;let pos=0,x=0,y=0,f=T.F[a.tr[0][0]];[x,y]=a.tr[0][1][0];find:for(const [fi,q] of a.tr)for(let i=0;i<q.length-1;i++){const L=Math.abs(q[i+1][0]-q[i][0])+Math.abs(q[i+1][1]-q[i][1]);if(L&&s<=pos+L+1e-6){f=T.F[fi];x=mix(q[i][0],q[i+1][0],(s-pos)/L);y=mix(q[i][1],q[i+1][1],(s-pos)/L);break find}pos+=L}
    for(let i=0;i<5;i++)bit(dyn,f,x+Math.cos(now*.03+i*1.9)*.35*rnd(i+now),y+Math.sin(now*.041+i*2.3)*.35*rnd(i+now+9),.2,.2+.16*rnd(now+i),i%2?3.7:1.6,now*.01*i);return true}
   if(m.bump){if(t>.3){paint(a,true);dirty=true;const o=[];emit(o,a.tr,a.col);dyn.push(...o);return false}emit(dyn,slide(a,m.bump*Math.sin(Math.PI*t/.3)),2,1,.07);return true}
-  const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,slide(a,s),m.fuse?3:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
+  const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,slide(a,s),m.fuse?3:LOOK?HUES[a.id%HUES.length]:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,.08);return true});
  if(G&&G.hold&&G.a.alive)preview(dyn,G.a,now);
  if(T.res){const [bx,bz,bw,bd,bh]=T.top,top=[bx+bw/2,bh,bz+bd/2],turn=B.yw??cam.yaw;
   if(saveAt&&now>saveAt){const k=clamp((now-saveAt)/3600,0,1),R0=T.rad[0]+4,out=Math.min(1,k*3),c=[mix(top[0],Math.sin(turn)*R0+Math.cos(turn)*Math.sin(k*9)*1.2,out),(PIC.fly&&!PIC.happy?mix(top[1]+2,top[1]*.42,k)+(calm?0:Math.sin(now*.0016)*.35):Math.max(0,top[1]*(1-k)+(k<.1?k*30:3*(1-k)))),mix(top[2],Math.cos(turn)*R0-Math.sin(turn)*Math.sin(k*9)*1.2,out)];const up=k<1||PIC.fly&&!PIC.happy;person(dyn,c,now,turn,true,up);if(up)chute(dyn,c,turn,now);
