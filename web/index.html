@@ -498,8 +498,8 @@ function pick(x,y,exact){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0
 const RULES={rescue:{miss:3,hint:5,more:20,second:5},word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5,drill:{row:25,max:3,count:10}};
 const HEARTS=APP||location.hash=='#hearts';let LIMITS=HEARTS;const rule=()=>T.word?RULES.word:RULES.tower;
 let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
-// app/ads.js provides window.ArrowAds once the ad account exists: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
-const hasAds=()=>!!window.ArrowAds;
+// app/ads.js provides window.ArrowAds in the iPhone app: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
+const hasAds=()=>!!(window.ArrowAds&&window.ArrowAds.ready()); // a video is waiting right now
 // runs give() if the video was watched, or if there was no video to show: a player is never stuck because an ad is missing
 async function video(give,back){if(watching)return;watching=true;let r='none';try{if(hasAds())r=await window.ArrowAds.rewarded()}catch(e){}watching=false;if(r=='closed')back();else give()}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};

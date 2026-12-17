@@ -21,7 +21,7 @@ const h = createHash('sha256');
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 h.update(JSON.stringify(pkg.dependencies || {}));
 h.update(await readFile('capacitor.config.json'));
-for (const f of (await files('ci')).sort()) { h.update(f); h.update(await readFile(f)); }
+for (const f of [...(await files('ci')), ...(await files('plugins'))].sort()) { h.update(f); h.update(await readFile(f)); }
 // the App Store version is part of it too: a bundle made for 1.1 never lands on a 1.0 phone
 const ver = ((await readFile('.github/workflows/ios.yml', 'utf8')).match(/APP_VERSION:\s*"([^"]+)"/) || [])[1] || '';
 h.update('app ' + ver);

@@ -11,10 +11,10 @@
 name: iPhone app
 on:
   pull_request:
-    paths: ["web/**", "app/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
+    paths: ["web/**", "app/**", "plugins/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
   push:
     branches: [main]
-    paths: ["web/**", "app/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
+    paths: ["web/**", "app/**", "plugins/**", "assets/**", "ci/**", "scripts/**", "package.json", "capacitor.config.json", ".github/workflows/ios.yml"]
   workflow_dispatch:
     inputs:
       upload:
