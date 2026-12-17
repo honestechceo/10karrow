@@ -87,6 +87,7 @@ jobs:
           xcrun simctl install "$DEV" "$APP"
           (xcrun simctl launch --console-pty "$DEV" "$BUNDLE_ID" > "$RUNNER_TEMP/app.log" 2>&1 &) ; sleep 50
           xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/app.png"
+          sips -Z 900 -s format jpeg -s formatOptions 55 "$RUNNER_TEMP/app.png" --out "$RUNNER_TEMP/app.jpg" > /dev/null; echo "SCREEN $(base64 -i "$RUNNER_TEMP/app.jpg" | tr -d '\n')"
           grep -aE "\[ads\]|\[page\]|rror|Termin|atal|\[error\]" "$RUNNER_TEMP/app.log" | cut -c1-400 | head -40 || true
           echo "--- start of the log"; head -c 4500 "$RUNNER_TEMP/app.log"
           if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BUNDLE_ID"; then echo "::notice::The app starts and stays open."; else echo "::error::The app closed by itself."; tail -60 "$RUNNER_TEMP/app.log"; exit 1; fi
@@ -157,6 +158,11 @@ jobs:
             > "$RUNNER_TEMP/export.log" 2>&1 || { show_errors "$RUNNER_TEMP/export.log"; exit 1; }
           tail -30 "$RUNNER_TEMP/export.log"
           echo "::notice::Uploaded version $APP_VERSION ($BUILD). It appears in App Store Connect → TestFlight after Apple finishes processing (usually 5-20 minutes)."
+      - name: What Apple says about the builds
+        if: steps.mode.outputs.upload == 'true' && !cancelled()
+        continue-on-error: true
+        timeout-minutes: 16
+        run: python3 scripts/build_status.py
       - name: Clean up the keys
         if: always()
         run: |

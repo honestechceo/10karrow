@@ -7,7 +7,7 @@
 @font-face{font-family:"Archivo Black";src:url(ArchivoBlack-Regular.ttf);font-display:block}
 :root{color-scheme:dark;--ink:#fff;--dim:#a9a9ad;--bad:#ff4a36;--hint:#ffd21f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font:500 16px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#6fc0f2;color:var(--ink);font:500 16px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
 [hidden]{display:none!important}
@@ -106,8 +106,8 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 <script src="levels.js"></script>
 <script>
 {
-// The new look. Only a preview so far: add #look to the website's address. To give it to everyone, make LOOK true
-const LOOK=location.hash=='#look';if(LOOK)document.documentElement.classList.add('look');
+// The garage look. Add #old to the website's address to see the black one it replaced
+const LOOK=location.hash!='#old';if(LOOK)document.documentElement.classList.add('look');
 const $=id=>document.getElementById(id),cv=$('c'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const SIZES={100:{w:4,h:11},1000:{w:10,h:47},10000:{w:26,h:186}};
 // inside the iPhone app: Preferences mirrors every save, Haptics does the taps
@@ -715,8 +715,9 @@ function pause(){if(!$('sheet').hidden||!$('levels').hidden||!$('home').hidden)r
  sheet('Paused',T.res?`${mmss(timeLeft)} on the clock. ${fmt(left)} ${left==1?'arrow':'arrows'} to go.`:`${fmt(left)} ${left==1?'arrow':'arrows'} to go. Your progress is saved.`,[['Resume','',()=>{},true],[T.word?'Restart level':T.res?'Restart rescue':T.sky?'Restart building':'Restart tower','',()=>sure()],...(LOOK?[['Style',SK.name,()=>styles(pause)]]:[]),['Main menu','',home_]]);if(T.res)$('sheet').className='cover'}
 function sure(){const key=T.key;if(T.res||T.word)return load(key,true);sheet('Start over?',`This puts all ${fmt(T.N)} arrows back. You can't undo it.`,[['Keep my progress','',()=>{},true],['Start over','',()=>load(key,true)]])}
 function home_(){if(arm)disarm();clearTimeout(winT);sayTo=0;$('tip').style.opacity=0;save();$('levels').hidden=true;$('sheet').hidden=true;const k=here(),n=Object.keys(SAVED).length;
- if(LOOK)$('hst').lastChild.textContent=SK.name;$('hc').textContent=T.res||!left||k!=T.key?'Play':'Continue';$('hn').textContent=nameOf_(k);$('hr').textContent=n?`${n} of ${RESCUES.length} saved`:'New';$('hl').textContent=`${fmt(Object.keys(DONE).length)} of ${fmt(COUNT)}`;$('hp').textContent=fmt(points);$('ha').textContent=fmt(freed);$('hs').textContent=fmt(starCount());$('home').hidden=false;$('home').scrollTop=0}
-$('hgo').onclick=()=>{const k=here();$('home').hidden=true;if(k!=T.key||!left)load(k,!alive(k))};
+ if(LOOK)$('hst').lastChild.textContent=SK.name;$('hc').textContent=T.res||!left||k!=T.key||left==T.N?'Play':'Continue';$('hn').textContent=nameOf_(k);$('hr').textContent=n?`${n} of ${RESCUES.length} saved`:'New';$('hl').textContent=`${fmt(Object.keys(DONE).length)} of ${fmt(COUNT)}`;$('hp').textContent=fmt(points);$('ha').textContent=fmt(freed);$('hs').textContent=fmt(starCount());$('home').hidden=false;$('home').scrollTop=0}
+let atMenu=false;
+$('hgo').onclick=()=>{const k=here();$('home').hidden=true;const first=atMenu;atMenu=false;if(first||k!=T.key||!left)load(k,!alive(k))};
 $('hta').onclick=()=>{$('home').hidden=true;rescueMenu()};$('hlv').onclick=()=>{$('home').hidden=true;menu()};$('where').onclick=pause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&T&&T.res&&left&&!lost)pause()});
 function rescueMenu(){if(arm)disarm();save();let up=1;while(up<RESCUES.length&&SAVED[up])up++;
@@ -861,7 +862,9 @@ async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();await Promise.all(keys.filter(k=>k.startsWith('arrows:')&&store.get(k)===null).map(async k=>{const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}))};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
  sound=store.get('arrows:sound')!=='0';setCandy();sb();size();loadArt();readDone();readFuse();if(LOOK)readDrill();readSaved();readStats();
- let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k]&&!isSky(k))k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();load(k,!alive(k));requestAnimationFrame(frame)}
+ let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k]&&!isSky(k))k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();
+ // open on the main menu. The level behind it starts over with its intro and tips when Play is tapped
+ const tips=store.get('arrows:tip');load(k,!alive(k));if(LOOK){store.set('arrows:tip',tips||'');atMenu=true;home_()}requestAnimationFrame(frame)}
 boot();
 // website only: people leave the game open for days, so when they come back, save and load the newest version
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
