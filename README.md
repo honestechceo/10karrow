@@ -49,6 +49,12 @@ Only in the iPhone app, because the website has no video ads. Try them in a brow
 
 30 arrows in a row with no mistake on a word level, or 50 on a tower, earns a fuse (`RULES.fuse`, up to 5 held). Light it on a stuck arrow and it blows up everything in its path. The candy cane look turns on by itself from December 1 to January 6, with a switch on the Levels screen; `#candy` previews it any time of year.
 
+## Sockets and the shop
+10mm sockets are the game's money, and for now they can only be earned. Amounts and prices are in `RULES.coins`.
+- **Earned by:** the first clear of a level, new stars, every 100 arrows on a tower, finishing a tower, a rescue, the daily gift (a 7-day streak), and up to 5 videos a day.
+- **Spent on:** hints, fuses, drills, full hearts, 20 more seconds in a rescue, and four extra styles (`cost` in `SKINS`). Everything that was free before still is.
+- **Saved** in `arrows:bank` as total earned and total spent. Transfer codes keep the larger of each, so using a code twice never adds sockets.
+
 ## Live updates
 
 Every push to `main` that changes `web/` or `app/` also publishes a live update. The iPhone app downloads it in the background and switches the next time the game restarts, with no App Store review. A broken update rolls back by itself.

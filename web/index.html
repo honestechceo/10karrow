@@ -84,6 +84,14 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 #oops{position:fixed;right:-6px;bottom:0;height:min(270px,36vh);pointer-events:none;transform:translateY(105%)}#oops.on{animation:oops 1.300s ease-in-out}@keyframes oops{18%,78%{transform:none}32%,56%{transform:rotate(-3deg)}44%,66%{transform:rotate(2deg)}}
 #drill{color:#6d7396}#drill.has{color:#b01c20}#drill.arm{background:var(--red);color:#fff}#drill.won{animation:pop .7s}#dp{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red);transition:width .2s}#db{position:absolute;top:5px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;text-align:center}.look footer{padding-left:10px;padding-right:10px}.look footer div{gap:4px}.look footer button{width:clamp(50px,16.800vw,84px);font-size:clamp(12px,3.300vw,13px)}.look #hb,.look #fb{right:8px}
 #gun{position:fixed;left:0;top:0;pointer-events:none;transform-origin:0 0}#gun img{display:block;max-width:none}
+.coin{width:1.250em;height:1.250em;flex:none;vertical-align:-.28em}.coin circle{fill:#aab6cf;stroke:#1b2450;stroke-width:2}.coin path{fill:#1b2450;stroke:none}
+#sheet.tall #card{max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#card .purse{display:flex;align-items:center;gap:7px;margin:-2px 0 12px;font-size:22px;color:var(--ink)}#card .purse b{font:400 22px/1 "Archivo Black","Arial Black",sans-serif}
+.look #card #skins .coin{width:20px;height:20px}#skins .cost{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--ink)!important}
+#shop .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px solid #e9eef8}#shop .item div{flex:1;min-width:0;display:flex;flex-direction:column}#shop .item div b{font-size:17px}#shop .item span{font-size:14px;line-height:1.300;color:var(--dim)}
+.look #card #shop button{width:auto;min-width:84px;min-height:46px;margin:0;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff;font-size:16px;font-weight:700}.look #card #shop button[data-b=gift]:not(:disabled),.look #card #shop button[data-b=video]{background:var(--gold);color:var(--ink)}.look #card #shop button:disabled{background:#e9eef8;color:var(--dim)}#shop .msg{min-height:2.800em;margin:10px 0 12px;font-size:15px}
+.look #home #hshop{position:absolute;left:0;top:10px;width:auto;min-height:56px;padding:8px 14px 8px 12px;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 7px;border-radius:18px}#hshop b{font:400 18px/1.100 "Archivo Black","Arial Black",sans-serif}#hshop span{grid-column:1/-1;text-align:center}#hshop.gift::after{content:"";position:absolute;right:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--red);border:3px solid #fff}
+#plus{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 130px);display:flex;justify-content:center;align-items:center;gap:6px;font:400 24px/1 "Archivo Black","Arial Black",sans-serif;color:var(--ink);text-shadow:0 0 6px #fff,0 0 6px #fff;pointer-events:none;opacity:0}#plus.on{animation:plus 1.300s ease-out}@keyframes plus{0%{opacity:0;transform:translateY(16px) scale(.7)}20%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .look #home{background:#6fc0f2 url(look-garage.webp) 50% 100%/cover no-repeat;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);place-items:stretch center}.look #home>div{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto minmax(150px,1fr) auto auto;gap:12px;min-height:100%}
 .look #home .tot{grid-column:1/-1;order:-2;margin:0;gap:8px}.look .tot div,.look #home .tot div{background:#fff;padding:8px 6px;box-shadow:0 3px 0 #1b24501c}.look .tot dt,.look #home .tot dt{color:var(--dim);font-size:13px}.look .tot dd{color:var(--ink)}.look .tot div:last-child dd{color:#a45a00}
@@ -336,9 +344,11 @@ let HW=.115;
 // holiday look: on from December 1 to January 6, with a switch on the Levels screen
 const season=()=>{const d=new Date();return d.getMonth()==11||(d.getMonth()==0&&d.getDate()<=6)};
 let candy=false;// the new look's styles, picked on the Style screen. head: a screw, which unscrews before it flies. To add one, add a line
-const SKINS={steel:{name:'Steel screws',head:1,base:[.15,.19,.35],line:'#a9b3cc'},brass:{name:'Brass screws',head:1,base:[.58,.34,.02],line:'#e9cf9a'},candyscrew:{name:'Candy screws',head:1,candy:1,base:[.84,.05,.13],line:'#fff'},arrow:{name:'Classic arrows',base:[.106,.141,.314]},candy:{name:'Candy canes',candy:1,base:[.84,.05,.13],line:'#fff'},blue:{name:'Blue arrows',base:[.04,.3,.78]}};
+const SKINS={steel:{name:'Steel screws',head:1,base:[.15,.19,.35],line:'#a9b3cc'},brass:{name:'Brass screws',head:1,base:[.58,.34,.02],line:'#e9cf9a'},candyscrew:{name:'Candy screws',head:1,candy:1,base:[.84,.05,.13],line:'#fff'},arrow:{name:'Classic arrows',base:[.106,.141,.314]},candy:{name:'Candy canes',candy:1,base:[.84,.05,.13],line:'#fff'},blue:{name:'Blue arrows',base:[.04,.3,.78]},
+ gold:{name:'Gold screws',cost:300,head:1,base:[.72,.45,.0],line:'#ffe680'},black:{name:'Black chrome',cost:300,head:1,base:[.04,.04,.06],line:'#fff'},mint:{name:'Mint canes',cost:200,candy:1,base:[.02,.42,.28],line:'#fff'},pink:{name:'Hot pink',cost:200,base:[.8,.03,.5]}};
+const mine=k=>!SKINS[k].cost||!!bank.own&&bank.own.includes(k);
 let SK=SKINS.steel;
-const setCandy=()=>{if(LOOK){SK=SKINS[store.get('arrows:skin')]||SKINS.steel;candy=!!SK.candy;HW=SK.head||candy?.15:.122}else{candy=(season()||location.hash=='#candy')&&store.get('arrows:candy')!=='0';HW=candy?.155:.115}};
+const setCandy=()=>{if(LOOK){const k=store.get('arrows:skin');SK=SKINS[k]&&mine(k)?SKINS[k]:SKINS.steel;candy=!!SK.candy;HW=SK.head||candy?.15:.122}else{candy=(season()||location.hash=='#candy')&&store.get('arrows:candy')!=='0';HW=candy?.155:.115}};
 // In the new look each arrow is a screw: threads run along the body, the point leads, and a round head with a cross slot sits on the tail.
 // turn: how far it has been unscrewed, in radians
 const words=t=>LOOK&&SK.head?t.replace(/\barrow/g,'screw').replace(/\bArrow/g,'Screw').replace(/\ban screw/g,'a screw'):t;
@@ -505,7 +515,18 @@ function pick(x,y,exact){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0
 
 /* ---------- hearts and hints: iPhone app only. The website has no video ads, so it has no limits (add #hearts to its address to try them) ----------
    Every number is here. A live update can change them without App Store review. */
-const RULES={rescue:{miss:3,hint:5,more:20,second:5},word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5,drill:{row:25,max:3,count:10}};
+const RULES={rescue:{miss:3,hint:5,more:20,second:5},word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5,drill:{row:25,max:3,count:10},
+ // sockets, the game's money. Earned: first clear of a level, each new star, every 100 arrows on a tower, a finished tower, a rescue. Then prices
+ coins:{start:100,level:8,star:4,per100:5,tower:50,rescue:25,daily:[20,25,30,35,40,45,75],video:25,videos:5,hint:20,hearts:40,fuse:50,drill:60,time:60}};
+/* ---------- sockets: e and s are everything ever earned and spent, so moving progress between phones can't double them. h: hints bought, own: styles bought */
+let bank={},cgain=0;const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500"/><path d="M12 6l5.200 3v6L12 18l-5.200-3V9z"/></svg>';
+const readBank=()=>{try{bank=JSON.parse(store.get('arrows:bank'))}catch(e){bank=null}if(!bank||!Number.isInteger(bank.e)||!Number.isInteger(bank.s))bank={e:RULES.coins.start,s:0,h:0,own:[]};if(!Array.isArray(bank.own))bank.own=[]},keepBank=()=>store.set('arrows:bank',JSON.stringify(bank));
+const coins=()=>Math.max(0,bank.e-bank.s),sockets=n=>`${fmt(n)} ${n==1?'socket':'sockets'}`;
+function earn(n,show){if(!(n>0))return;bank.e+=n;cgain+=n;keepBank();if(show&&LOOK){const c=$('plus');c.innerHTML='+'+n+COIN;c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}}
+function pay(n){if(coins()<n)return false;bank.s+=n;keepBank();tone(660,990,120,'triangle',.12);setTimeout(()=>tone(990,1320,160,'triangle',.12),90);return true}
+// the daily gift: day numbers on the phone's own calendar. Missing a day starts the week again
+const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)},giftReady=()=>!(bank.gd>=dayNo()),giftDay=()=>bank.gd==dayNo()-1?(bank.gn|0)%7:0;
+const videosLeft=()=>hasAds()?Math.max(0,RULES.coins.videos-(bank.vd==dayNo()?bank.vn|0:0)):0;
 const HEARTS=APP||location.hash=='#hearts';let LIMITS=HEARTS;const rule=()=>T.word?RULES.word:RULES.tower;
 let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
 // app/ads.js provides window.ArrowAds in the iPhone app: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
@@ -514,22 +535,23 @@ const hasAds=()=>!!(window.ArrowAds&&window.ArrowAds.ready()); // a video is wai
 async function video(give,back){if(watching)return;watching=true;let r='none';try{if(hasAds())r=await window.ArrowAds.rewarded()}catch(e){}watching=false;if(r=='closed')back();else give()}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function hintsLeft(){try{const h=JSON.parse(store.get('arrows:hints'));if(h&&h.d==today())return Math.max(0,h.n|0)}catch(e){}return RULES.hints}
-const setHints=n=>{store.set('arrows:hints',JSON.stringify({d:today(),n}));badge()},badge=()=>{$('hb').hidden=!LIMITS;$('hb').textContent=hintsLeft()||'+'};
+const hintsAll=()=>hintsLeft()+(bank.h|0);
+const setHints=n=>{store.set('arrows:hints',JSON.stringify({d:today(),n}));badge()},badge=()=>{$('hb').hidden=!LIMITS;$('hb').textContent=hintsAll()||'+'};
 function addHearts(n){hearts=Math.min(rule().max,Math.max(0,hearts)+n);waitTo=0;hud();$('miss').classList.remove('gain');void $('miss').offsetWidth;$('miss').classList.add('gain');save()}
 const clockLeft=()=>{const s=Math.max(0,Math.ceil((waitTo-Date.now())/1000));return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
 function waited(){if(LIMITS&&!T.word&&hearts<=0&&waitTo&&Date.now()>=waitTo){addHearts(RULES.tower.wait);return true}return false}
 function outOfHearts(){
  if(!left||hearts>0||waited())return;const r=rule(),key=T.key,same=f=>()=>{if(T.key==key)f()},refill=()=>video(same(()=>addHearts(r.video)),same(outOfHearts)),
-  get=hasAds()?`Watch a video for ${r.video} hearts`:`Get ${r.video} hearts`;
- if(T.word)sheet('Out of hearts',`${fmt(left)} ${left==1?'arrow':'arrows'} to go. Keep your place, or start this level over.`,[[get,'',refill,true],['Start over','',()=>load(T.key,true)],['Levels','',menu]]);
- else{sheet('Out of hearts','',[[get,'',refill,true],['Levels','',menu]]);
+  get=hasAds()?`Watch a video for ${r.video} hearts`:`Get ${r.video} hearts`,fill=LOOK&&coins()>=RULES.coins.hearts?[[`Fill all ${r.max} hearts`,sockets(RULES.coins.hearts),same(()=>{if(pay(RULES.coins.hearts))addHearts(r.max)})]]:[];
+ if(T.word)sheet('Out of hearts',`${fmt(left)} ${left==1?'arrow':'arrows'} to go. Keep your place, or start this level over.`,[[get,'',refill,true],...fill,['Start over','',()=>load(T.key,true)],['Levels','',menu]]);
+ else{sheet('Out of hearts','',[[get,'',refill,true],...fill,['Levels','',menu]]);
   const tick=()=>{if($('sheet').hidden||$('sh').textContent!='Out of hearts'||T.key!=key)return clearInterval(sheetT);if(waited()){clearInterval(sheetT);$('sheet').hidden=true;return}$('sp').textContent=`Your tower is safe. ${r.wait} free hearts in ${clockLeft()}.`};clearInterval(sheetT);tick();sheetT=setInterval(tick,500)}}
 function useHint(){
  if(arm)disarm();
  if(T.res){if(lost||!left)return;const again=!!(hinted&&hinted.alive);if(hint(again)&&!again)cost(RULES.rescue.hint);return}
  if(!LIMITS)return hint();if(hinted&&hinted.alive)return hint(true); // looking again at the same hint is free
- const n=hintsLeft();if(n>0){if(hint())setHints(n-1);return}
- const go=()=>video(()=>hint(),()=>{});if(hasAds())sheet('No free hints left',`You get ${RULES.hints} free hints a day. Watch a video for one more.`,[['Watch a video','',go,true],['Not now','',()=>{}]]);else go()}
+ const n=hintsLeft();if(n>0){if(hint())setHints(n-1);return}if(bank.h>0){if(hint()){bank.h--;keepBank();badge()}return}
+ const go=()=>video(()=>hint(),()=>{});if(hasAds())sheet('No free hints left',`You get ${RULES.hints} free hints a day. Watch a video for one more.`,[['Watch a video','',go,true],...(LOOK&&coins()>=RULES.coins.hint?[['Use sockets',sockets(RULES.coins.hint),()=>{if(hint())pay(RULES.coins.hint)}]]:[]),['Not now','',()=>{}]]);else go()}
 
 /* ---------- play ---------- */
 let winT=0,pops=[],sway=0,left=0,miss=0,streak=0,secs=0,moves=[],hinted=null,sound=true,ac=null,saveT=0;
@@ -553,9 +575,9 @@ function showClock(){if(!T.res)return;const x=mmss(timeLeft);if($('mn').textCont
 function tickRescue(dt){if(!T.res||lost||!left||fly&&!started)return;if(!started){started=true;say('Go! Clear every arrow before the fire reaches the roof.',2600)}
  timeLeft-=dt/1e3;showClock();const c=Math.ceil(timeLeft);if(c<=10&&c<lastTick&&c>0){lastTick=c;tone(c<4?990:740,c<4?990:740,90,'square',.07)}
  if(timeLeft<=0){timeLeft=0;lost=true;if(arm)disarm();tone(220,70,700,'sawtooth',.14);buzz('bad');const key=T.key;setTimeout(()=>{if(T.key==key&&lost)burnedSheet(left)},700)}}
-function burnedSheet(n){if(!T.res||!n)return;const key=T.key,more=RULES.rescue.more;
+function burnedSheet(n){if(!T.res||!n)return;const key=T.key,more=RULES.rescue.more,on=()=>{if(T.key!=key)return;revived=true;lost=false;timeLeft=more;lastTick=99;hud()};
  sheet('Time ran out',`The fire reached the roof with ${fmt(n)} ${n==1?'arrow':'arrows'} to go. A helicopter got them out, but this rescue doesn't count.`,
-  [['Try again','',()=>load(key,true),true],...(HEARTS&&!revived?[[hasAds()?`Watch a video for ${more} more seconds`:`Get ${more} more seconds`,'',()=>video(()=>{if(T.key!=key)return;revived=true;lost=false;timeLeft=more;lastTick=99;hud()},()=>burnedSheet(n))]]:[]),['Time attack menu','',rescueMenu],['Main menu','',home_]])}
+  [['Try again','',()=>load(key,true),true],...(HEARTS&&!revived?[[hasAds()?`Watch a video for ${more} more seconds`:`Get ${more} more seconds`,'',()=>video(on,()=>burnedSheet(n))]]:[]),...(LOOK&&!revived&&coins()>=RULES.coins.time?[[`Buy ${more} more seconds`,sockets(RULES.coins.time),()=>{if(T.key==key&&pay(RULES.coins.time))on()}]]:[]),['Time attack menu','',rescueMenu],['Main menu','',home_]])}
 // lifts the picture into the space above the win card (cam.y is a screen shift in rescues)
 const winRoom=()=>{const a=118+(parseFloat(getComputedStyle($('sheet')).paddingBottom)-16||0),b=$('card').getBoundingClientRect().top-6;return{h:Math.max(60,b-a),y:1-(a+b)/VH}};
 const rescueStars=()=>{const f=timeLeft/T.limit;return f>=.45?3:f>=.2?2:1};
@@ -582,7 +604,7 @@ function load(N,fresh){
  if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],k=s?s.v|0:l.cur,was=s&&k!=l.cur&&l.lay[k]&&s.seed===l.lay[k].seed&&alive(N)>0;T=buildWord(i,undefined,undefined,was?k:l.cur);if(s&&(s.seed!==T.seed||k!=T.v))s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else if(isRes(N))T=buildRescue(+N.slice(1)-1,Math.random()*1e9|0);else if(isSky(N))T=buildSky(+N.slice(1)-1,s?s.seed:Math.random()*1e9|0);else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
  pops=[];sway=0;gun=null;foc=-1;cam.z=0;clearTimeout(focT);focT=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;clear(a)}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
- gain=s?s.g|0:0;LIMITS=HEARTS&&!T.res;lost=false;revived=false;started=false;saveAt=0;lastTick=99;timeLeft=T.limit||0;$('home').hidden=true;{const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
+ cgain=0,gain=s?s.g|0:0;LIMITS=HEARTS&&!T.res;lost=false;revived=false;started=false;saveAt=0;lastTick=99;timeLeft=T.limit||0;$('home').hidden=true;{const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;nameLetters();wide=store.get('arrows:wide')=='1';upload();hud(true);save();
  const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){const all=T.v==2;Object.assign(cam,h,{yaw:all?h.yaw-4.4:-.95,pit:.5,ppc:h.ppc*.8});go(h,all?splits()&&!wide?1300:2000:1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
@@ -601,10 +623,10 @@ function tone(fr,to,ms,type,vol){if(!sound)return;try{ac=ac||new(window.AudioCon
  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(to,t+ms/1e3);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1e3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1e3)}catch(e){}}
 const starsFor=m=>m<1?3:m<4?2:1,starHTML=n=>'★'.repeat(n)+(n<3?`<i>${'★'.repeat(3-n)}</i>`:'');
-function finish(){if(foc>=0){clearTimeout(focT);foc=-1;setTimeout(()=>{if(!left&&foc<0&&$('sheet').hidden)go({...home(),yaw:near(-.3,cam.yaw)},800)},250)}if(T.res){const k=T.res,n=rescueStars(),o=SAVED[k]||{s:0,t:0},t=Math.round(T.limit-timeLeft);if(n>o.s)score((n-o.s)*RULES.points.star,0);score(Math.floor(timeLeft)*RULES.rescue.second,0);SAVED[k]={s:Math.max(n,o.s),t:o.t?Math.min(o.t,t):t};store.set('arrows:rescue',JSON.stringify(SAVED));saveAt=performance.now()+1100;landed=false;return}if(!T.word)return;const k=T.lvl+1,n=starsFor(miss),more=n-(DONE[k]||0);if(more>0)score(more*RULES.points.star,0);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
+function finish(){if(foc>=0){clearTimeout(focT);foc=-1;setTimeout(()=>{if(!left&&foc<0&&$('sheet').hidden)go({...home(),yaw:near(-.3,cam.yaw)},800)},250)}if(T.res){const k=T.res,n=rescueStars(),o=SAVED[k]||{s:0,t:0},t=Math.round(T.limit-timeLeft);if(n>o.s)score((n-o.s)*RULES.points.star,0);earn((o.s?0:RULES.coins.rescue)+Math.max(0,n-o.s)*RULES.coins.star);score(Math.floor(timeLeft)*RULES.rescue.second,0);SAVED[k]={s:Math.max(n,o.s),t:o.t?Math.min(o.t,t):t};store.set('arrows:rescue',JSON.stringify(SAVED));saveAt=performance.now()+1100;landed=false;return}if(!T.word){earn(RULES.coins.tower);return}const k=T.lvl+1,n=starsFor(miss),more=n-(DONE[k]||0);if(more>0)score(more*RULES.points.star,0);earn((DONE[k]?0:RULES.coins.level)+Math.max(0,more)*RULES.coins.star);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
 const SCALE=[0,2,4,7,9];
 // takes an arrow out of the puzzle; the drawing catches up by itself
-function take(a,wait=0){a.alive=false;left--;clear(a);
+function take(a,wait=0){a.alive=false;left--;clear(a);if(!T.word&&!T.res&&(T.N-left)%100==0)earn(RULES.coins.per100,true);
  if(T.word){const l=T.L[a.l];if(!--l.left){pops.push({l,t0:performance.now()+(260+wait)});[0,4,7,12].forEach((n,k)=>setTimeout(()=>tone(523*2**(n/12),523*2**(n/12),240,'triangle',.13),(260+wait)+k*70))}}}
 /* ---------- fuses: need() arrows in a row with no mistake earns one; words and towers keep separate streaks. Light it on a stuck arrow and it blows up everything in its way ---------- */
 const mode=()=>T.word||T.res?'word':'tower',need=()=>RULES.fuse[mode()];
@@ -715,17 +737,39 @@ if(LOOK){const el=(h,at)=>{const d=document.createElement('template');d.innerHTM
  {const o=new Image();o.id='oops';o.alt='';o.src='look-oops.webp';document.querySelector('footer').before(o)}{const b=document.createElement('button');b.id='drill';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 7.500H6M6 5.500v4M6 4.500h11.500a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H6zM12.500 10.500l1.500 8M18.500 10.500l1.500 8M12.500 18.500h9v2.500h-9zM12.800 13h-2"/></svg><span id="dl">Drill</span><b id="db" hidden></b><i id="dp"></i>';$('fuse').after(b)}
  {const d=document.createElement('div');d.id='gun';d.hidden=true;for(const k in GUNS){const i=new Image(GUNS[k].w,GUNS[k].h);i.src=`look-drill-${k}.webp`;i.alt='';i.id='gun-'+k;d.append(i)}document.querySelector('header').before(d)}{const c=document.createElement('canvas');c.id='fx';$('sheet').before(c)}el('<img id="pal" src="rescue-happy.webp" alt="" hidden>',$('card'));
  document.querySelector('.logo').innerHTML='<img src="look-logo.webp" alt="10,000 Arrows">';
- const h=document.createElement('div');h.id='hero';h.innerHTML='<img src="look-hero.webp" alt="">';$('hgo').before(h);$('hlv').firstChild.textContent='Levels';const b=document.createElement('button');b.id='hst';b.innerHTML='<b>Style</b><span></span>';b.onclick=()=>styles(home_);$('hlv').after(b)}
+ const h=document.createElement('div');h.id='hero';h.innerHTML='<img src="look-hero.webp" alt="">';$('hgo').before(h);$('hlv').firstChild.textContent='Levels';const b=document.createElement('button');b.id='hst';b.innerHTML='<b>Style</b><span></span>';b.onclick=()=>styles(home_);$('hlv').after(b);el(`<button id="hshop">${COIN}<b>0</b><span>Shop</span></button>`,h);$('hshop').onclick=()=>shop();el('<div id="plus" aria-hidden="true"></div>',document.body)}
 const skinArt=k=>{const q=SKINS[k],c='rgb('+q.base.map(x=>Math.round(x*255))+')',d='M16 46V20H60';return`<svg viewBox="0 0 84 60" aria-hidden="true"><path d="${d}" style="stroke:${c};stroke-width:${q.line?11:8}"/>${q.line?`<path d="${d}" style="stroke:${q.line};stroke-width:11;stroke-dasharray:3 5;stroke-linecap:butt"/>`:''}<path d="M58 7L80 20L58 33Z" style="fill:${c};stroke:none"/>${q.head?`<circle cx="16" cy="46" r="12" style="fill:${c};stroke:none"/><path d="M10.500 40.500L21.500 51.500M21.500 40.500L10.500 51.500" style="stroke:#fff;stroke-width:4"/>`:''}</svg>`};
-function styles(back){sheet('Style','Pick how your pieces look. Your progress stays the same.',[['Done','',back||(()=>{}),true]]);const g=document.createElement('div');g.id='skins';
- for(const k in SKINS){const b=document.createElement('button');b.innerHTML=skinArt(k)+`<span>${SKINS[k].name}</span>`;b.setAttribute('aria-pressed',SKINS[k]==SK);b.onclick=()=>{store.set('arrows:skin',k);setCandy();upload();for(const o of g.children)o.setAttribute('aria-pressed',o==b);if(SK.head)for(let i=0;i<3;i++)setTimeout(()=>noise(16,.07,3200),i*75)};g.append(b)}$('sb').prepend(g)}
+function styles(back){sheet('Style','Pick how your pieces look.',[['Done','',back||(()=>{}),true]]);const g=document.createElement('div');g.id='skins';
+ for(const k in SKINS){const b=document.createElement('button');const tag=()=>{b.innerHTML=skinArt(k)+`<span>${SKINS[k].name}</span>`+(mine(k)?'':`<small class="cost">${COIN}${SKINS[k].cost}</small>`)};tag();b.setAttribute('aria-pressed',SKINS[k]==SK);b.onclick=()=>{
+  if(!mine(k)){const c=SKINS[k].cost,l=b.lastChild;if(coins()<c){l.textContent=`Need ${fmt(c-coins())} more`;setTimeout(()=>{if(!mine(k))tag()},1600);return}if(!b.sure){b.sure=true;l.textContent='Tap again to buy';setTimeout(()=>{b.sure=false;if(!mine(k))tag()},2600);return}if(!pay(c))return;bank.own.push(k);keepBank();tag();purse();party()}
+  store.set('arrows:skin',k);setCandy();upload();for(const o of g.children)o.setAttribute('aria-pressed',o==b);if(SK.head)for(let i=0;i<3;i++)setTimeout(()=>noise(16,.07,3200),i*75)};g.append(b)}$('sheet').classList.add('tall');$('sb').prepend(g);$('sb').insertAdjacentHTML('afterbegin',`<p class="purse">${COIN}<b></b></p>`);purse()}
+const purse=()=>{for(const e of document.querySelectorAll('.purse b'))e.textContent=fmt(coins())};
+/* ---------- shop: everything here is earned by playing ---------- */
+function shop(back=home_,note){const C=RULES.coins,g=giftReady(),v=videosLeft(),day=giftDay();sheet('Shop','',[['Done','',back,true]]);$('sheet').classList.add('tall');
+ const row=(id,name,about,label,off)=>`<div class="item"><div><b>${name}</b><span>${about}</span></div><button data-b="${id}" ${off?'disabled':''} aria-label="${name}: ${label.replace(/<[^>]*>/g,'')}">${label}</button></div>`,price=n=>COIN+n;
+ const rows=[row('gift','Daily gift',g?`Day ${day+1} of 7`:'Come back tomorrow',g?'+'+C.daily[day]+COIN:'Claimed',!g),
+  ...(v>0?[row('video','Watch a video',`${v} left today`,'+'+C.video+COIN)]:[]),
+  ...(LIMITS?[row('hint','Hint',`You have ${hintsAll()}`,price(C.hint))]:[]),
+  row('fuse','Fuse',`You have ${fuses} of ${RULES.fuseMax}`,fuses>=RULES.fuseMax?'Full':price(C.fuse),fuses>=RULES.fuseMax),
+  row('drill','Drill',`You have ${drills} of ${RULES.drill.max}`,drills>=RULES.drill.max?'Full':price(C.drill),drills>=RULES.drill.max),
+  row('style','Styles','Gold, black chrome and more','See all')];
+ const box=document.createElement('div');box.id='shop';box.innerHTML=`<p class="purse">${COIN}<b></b></p>${rows.join('')}<p class="msg" role="status"></p>`;$('sb').prepend(box);purse();
+ const tell=x=>box.querySelector('.msg').textContent=x;tell(note||'Earn sockets by clearing levels, getting stars and saving people in Time attack.');
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,buy=(n,give,what)=>{if(coins()<n)return tell(`You need ${sockets(n-coins())} more for that.`);pay(n);give();shop(back,what)};
+  if(k=='style')return styles(()=>shop(back));
+  if(k=='gift'){if(!giftReady())return;const d=giftDay(),n=C.daily[d],w=cgain;bank.gn=d+1;bank.gd=dayNo();earn(n);cgain=w;party();return shop(back,`+${sockets(n)}. See you tomorrow!`)}
+  // sockets only for a video that was really watched, unlike hearts, where a missing ad must not leave anyone stuck
+  if(k=='video'){if(watching||!hasAds())return;watching=true;Promise.resolve(window.ArrowAds.rewarded()).catch(()=>'none').then(r=>{watching=false;if(r=='earned'){const w=cgain;if(bank.vd!=dayNo()){bank.vd=dayNo();bank.vn=0}bank.vn=(bank.vn|0)+1;earn(C.video);cgain=w}if($('shop')&&!$('sheet').hidden)shop(back,r=='earned'?`+${sockets(C.video)}`:r=='closed'?'Watch to the end to get the sockets.':'No video right now. Try again later.')});return}
+  if(k=='hint')buy(C.hint,()=>{bank.h=(bank.h|0)+1;keepBank();badge()},'Hint added.');
+  if(k=='fuse'&&fuses<RULES.fuseMax)buy(C.fuse,()=>{fuses++;keepFuse()},'Fuse added.');
+  if(k=='drill'&&drills<RULES.drill.max)buy(C.drill,()=>{drills++;keepDrill()},'Drill added.')}}
 /* ---------- pause, main menu, time attack menu ---------- */
 const here=()=>{let k=T.res?store.get('arrows:at')||'L1':T.key;if(isLv(k)&&DONE[+k.slice(1)]&&(T.res||!left)&&alive(k)<=0)k='L'+unlocked();return k},nameOf_=k=>isLv(k)?'Level '+k.slice(1):title(k);
 function pause(){if(!$('sheet').hidden||!$('levels').hidden||!$('home').hidden)return;if(!left)return home_();if(lost)return;if(arm)disarm();save();
- sheet('Paused',T.res?`${mmss(timeLeft)} on the clock. ${fmt(left)} ${left==1?'arrow':'arrows'} to go.`:`${fmt(left)} ${left==1?'arrow':'arrows'} to go. Your progress is saved.`,[['Resume','',()=>{},true],[T.word?'Restart level':T.res?'Restart rescue':T.sky?'Restart building':'Restart tower','',()=>sure()],...(LOOK?[['Style',SK.name,()=>styles(pause)]]:[]),['Main menu','',home_]]);if(T.res)$('sheet').className='cover'}
+ sheet('Paused',T.res?`${mmss(timeLeft)} on the clock. ${fmt(left)} ${left==1?'arrow':'arrows'} to go.`:`${fmt(left)} ${left==1?'arrow':'arrows'} to go. Your progress is saved.`,[['Resume','',()=>{},true],[T.word?'Restart level':T.res?'Restart rescue':T.sky?'Restart building':'Restart tower','',()=>sure()],...(LOOK?[['Shop',sockets(coins()),()=>shop(pause)],['Style',SK.name,()=>styles(pause)]]:[]),['Main menu','',home_]]);if(T.res)$('sheet').className='cover'}
 function sure(){const key=T.key;if(T.res||T.word)return load(key,true);sheet('Start over?',`This puts all ${fmt(T.N)} arrows back. You can't undo it.`,[['Keep my progress','',()=>{},true],['Start over','',()=>load(key,true)]])}
 function home_(){if(arm)disarm();clearTimeout(winT);sayTo=0;$('tip').style.opacity=0;save();$('levels').hidden=true;$('sheet').hidden=true;const k=here(),n=Object.keys(SAVED).length;
- if(LOOK)$('hst').lastChild.textContent=SK.name;$('hc').textContent=T.res||!left||k!=T.key||left==T.N?'Play':'Continue';$('hn').textContent=nameOf_(k);$('hr').textContent=n?`${n} of ${RESCUES.length} saved`:'New';$('hl').textContent=`${fmt(Object.keys(DONE).length)} of ${fmt(COUNT)}`;$('hp').textContent=fmt(points);$('ha').textContent=fmt(freed);$('hs').textContent=fmt(starCount());$('home').hidden=false;$('home').scrollTop=0}
+ if(LOOK){$('hst').lastChild.textContent=SK.name;$('hshop').children[1].textContent=fmt(coins());$('hshop').classList.toggle('gift',giftReady())}$('hc').textContent=T.res||!left||k!=T.key||left==T.N?'Play':'Continue';$('hn').textContent=nameOf_(k);$('hr').textContent=n?`${n} of ${RESCUES.length} saved`:'New';$('hl').textContent=`${fmt(Object.keys(DONE).length)} of ${fmt(COUNT)}`;$('hp').textContent=fmt(points);$('ha').textContent=fmt(freed);$('hs').textContent=fmt(starCount());$('home').hidden=false;$('home').scrollTop=0}
 let atMenu=false;
 $('hgo').onclick=()=>{const k=here();$('home').hidden=true;const first=atMenu;atMenu=false;if(first||k!=T.key||!left)load(k,!alive(k))};
 $('hta').onclick=()=>{$('home').hidden=true;rescueMenu()};$('hlv').onclick=()=>{$('home').hidden=true;menu()};$('where').onclick=pause;
@@ -758,7 +802,7 @@ $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;
    "ARROWS1." + base64url of: checksum (4 bytes), header length (2), header JSON, then the raw bit lists the header points to */
 const KEYS_ALL=()=>[...Object.keys(SIZES),...SKY.map((b,i)=>'S'+(i+1)),...LV.levels.map((l,i)=>'L'+(i+1))],sizeOf=(k,v=0)=>isLv(k)?(LV.levels[+k.slice(1)-1].lay[v]||{n:0}).n:isSky(k)?SKY[+k.slice(1)-1].n:SIZES[k]&&v<2?+k:0;
 const sumOf=b=>{let h=2166136261;for(const x of b)h=Math.imul(h^x,16777619);return h>>>0},bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),b64=b=>{let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t)};
-function exportCode(){save();const head={at:T.key,done:LV.levels.map((l,i)=>DONE[i+1]||0).join('').replace(/0+$/,''),s:[],st:[points,freed],rs:RESCUES.map((r,i)=>SAVED[i+1]?[SAVED[i+1].s,SAVED[i+1].t]:0)},blobs=[];
+function exportCode(){save();const head={at:T.key,done:LV.levels.map((l,i)=>DONE[i+1]||0).join('').replace(/0+$/,''),s:[],st:[points,freed],rs:RESCUES.map((r,i)=>SAVED[i+1]?[SAVED[i+1].s,SAVED[i+1].t]:0),bk:[bank.e,bank.s,bank.h|0,bank.own]},blobs=[];
  let wraps=0;for(const k of KEYS_ALL()){const c=alive(k);if(c<0||(isLv(k)&&!c))continue;
   const s=JSON.parse(store.get('arrows:'+k)),v=s.v|0;if(c==sizeOf(k,v)||bytes(s.al).length!=Math.ceil(sizeOf(k,v)/8))continue;wraps=Math.max(wraps,v);const red=bytes(s.rd),any=red.some(x=>x);head.s.push([k,s.seed,s.miss|0,s.secs|0,any?1:0,...(v?[v]:[])]);blobs.push(bytes(s.al));if(any)blobs.push(red)}
  const h=new TextEncoder().encode(JSON.stringify(head)),body=[h.length>>8,h.length&255,...h];for(const b of blobs)for(const x of b)body.push(x);
@@ -776,6 +820,7 @@ function importCode(text){
  let lv=0;for(let i=1;i<=String(head.done).length;i++){const d=+String(head.done)[i-1];if(d&&isLv('L'+i)&&num(d,3)&&d>(DONE[i]||0)){if(!DONE[i])lv++;DONE[i]=d}}store.set('arrows:done',JSON.stringify(DONE));
  {const q=Array.isArray(head.st)&&num(head.st[0],1e12)&&num(head.st[1],1e12)?{p:head.st[0],a:head.st[1]}:pastWork();points=Math.max(points,q.p);freed=Math.max(freed,q.a)}keepStats();
  let rs=0;if(Array.isArray(head.rs)){head.rs.forEach((q,i)=>{if(!Array.isArray(q)||!RESCUES[i]||!num(q[0],3)||!num(q[1],1e6))return;const o=SAVED[i+1];if(!o||q[0]>o.s||q[1]<o.t){rs++;SAVED[i+1]=o?{s:Math.max(o.s,q[0]),t:Math.min(o.t,q[1])}:{s:q[0],t:q[1]}}});store.set('arrows:rescue',JSON.stringify(SAVED))}
+ if(Array.isArray(head.bk)&&head.bk.slice(0,3).every(x=>num(x,1e9))){const [e,sp,h,own]=head.bk;bank.e=Math.max(bank.e,e);bank.s=Math.max(bank.s,sp);bank.h=Math.max(bank.h|0,h);if(Array.isArray(own))for(const k of own)if(SKINS[k]&&!bank.own.includes(k))bank.own.push(k);keepBank()}
  const at=String(head.at),go=got.some(g=>g[0]==at)?at:lv&&isLv(at)?'L'+unlocked():got.length&&!isLv(got[0][0])?got[0][0]:T.key;
  load(go,!alive(go)&&isLv(go));return{towers:got.filter(g=>!isLv(g[0])),levels:lv,rescues:rs,any:got.length+lv+rs>0}}
 function transfer(){
@@ -791,12 +836,12 @@ function transfer(){
   sheet(r.any?'Progress added':'Nothing to add',r.any?(list.length?list.join('. ')+'.':'Your level is right where you left it.'):'This phone is already as far along as that code.',[['Play','',()=>{},true]])}}
 function won(){if(left)return;
  if(T.res){const n=T.res,last=n==RESCUES.length,used=T.limit-timeLeft;$('card').style.setProperty('--tint','#ff9a3c');
-  sheet('You saved them!',`${fmt(T.N)} arrows in ${clock(used)}, with ${Math.floor(timeLeft)} seconds to spare. +${fmt(gain)} points.`,[[last?'Time attack menu':'Next rescue','',last?rescueMenu:()=>load('R'+(n+1)),true],['Play again','',()=>load(T.key,true)],['Main menu','',home_]],true,rescueStars());const w=winRoom();go({...cam,t:T.h*.5+2,yaw:near(.5,cam.yaw),ppc:w.h*.8/(T.h+9),y:w.y},900);return}
+  sheet('You saved them!',`${fmt(T.N)} arrows in ${clock(used)}, with ${Math.floor(timeLeft)} seconds to spare. +${fmt(gain)} points${LOOK&&cgain?` and ${sockets(cgain)}`:''}.`,[[last?'Time attack menu':'Next rescue','',last?rescueMenu:()=>load('R'+(n+1)),true],['Play again','',()=>load(T.key,true)],['Main menu','',home_]],true,rescueStars());const w=winRoom();go({...cam,t:T.h*.5+2,yaw:near(.5,cam.yaw),ppc:w.h*.8/(T.h+9),y:w.y},900);return}
  if(T.word){const n=T.lvl+1,last=n==COUNT;const ppc=Math.min(fit()*.9,VH*.3/T.h);sway=performance.now()+700;go({...home(),yaw:T.word?near(0,cam.yaw):0,pit:0,ppc,y:-VH*.2/ppc},700);
-  sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,
+  sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points${LOOK&&cgain?` and ${sockets(cgain)}`:''}.`,
    [...(SKY.some(b=>b.at==n)&&alive('S'+n/40)<0?[['Climb skyscraper '+n/40,'New',()=>load('S'+n/40)]]:[]),[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)],['Main menu','',home_]],true,starsFor(miss));return}
- if(T.sky){sheet('Skyscraper '+T.sky+' cleared',`${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,[['Back to the words','',()=>load('L'+unlocked(),!alive('L'+unlocked())),true],['Levels','',menu]]);return}
- sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
+ if(T.sky){sheet('Skyscraper '+T.sky+' cleared',`${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points${LOOK&&cgain?` and ${sockets(cgain)}`:''}.`,[['Back to the words','',()=>load('L'+unlocked(),!alive('L'+unlocked())),true],['Levels','',menu]]);return}
+ sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points${LOOK&&cgain?` and ${sockets(cgain)}`:''}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
 $('menu').onclick=()=>T.res&&left&&!lost?pause():menu();$('hint').onclick=useHint;$('fuse').onclick=tapFuse;if(LOOK)$('drill').onclick=tapDrill;
 const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
 
@@ -871,7 +916,7 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEve
 async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();await Promise.all(keys.filter(k=>k.startsWith('arrows:')&&store.get(k)===null).map(async k=>{const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}))};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
- const back=await bringBack();
+ const back=await bringBack();readBank();
  sound=store.get('arrows:sound')!=='0';setCandy();sb();size();loadArt();readDone();readFuse();if(LOOK)readDrill();readSaved();readStats();
  let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k]&&!isSky(k))k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();
  // open on the main menu. The level behind it starts over with its intro and tips when Play is tapped
@@ -881,6 +926,6 @@ boot();
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RESCUES,buildRescue,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},get foc(){return foc},focus,openIn,hint,tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RESCUES,buildRescue,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get bank(){return bank},coins,earn,shop,styles,giftReady,get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},get foc(){return foc},focus,openIn,hint,tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>
