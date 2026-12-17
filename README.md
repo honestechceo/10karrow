@@ -24,9 +24,14 @@ Saves carry `v`, the layout they were started with, and always rebuild from it:
 
 - `0` (or missing): flat. Word levels 1 to 10, and every game saved before wrapping.
 - `1`: some arrows bend around an edge onto the next side. All new towers, and word levels saved on the evening of December 16, 2026.
+- `3`: skyscrapers. Their shapes, sizes and arrow counts (`STYLES`, `SKY`, `SKYN`) are frozen too.
 - `2`: arrows cover the front, back and edges of the word. Word levels from 11 on.
 
-Each level in `web/levels.js` lists a seed for every layout it has had. Never change a released seed or the code that uses it (`carve`, `weave`, `walls`, `letters`). Transfer codes say `ARROWS1`, `2` or `3` for the newest layout inside, so an older app refuses a code it can't read.
+Each level in `web/levels.js` lists a seed for every layout it has had. Never change a released seed or the code that uses it (`carve`, `weave`, `walls`, `letters`). Transfer codes say `ARROWS1` to `ARROWS4` for the newest layout inside, so an older app refuses a code it can't read.
+
+## Skyscrapers
+
+20 buildings with setbacks and ledges, 600 to 4,400 arrows. One unlocks every 40 word levels, starting at level 40. Saves use the keys `S1` to `S20`. Add `#sky` to the website address to unlock them all for a look.
 
 ## Hearts and hints
 
