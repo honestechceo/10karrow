@@ -20,7 +20,7 @@ h1{margin:0;font:400 clamp(38px,13vw,72px)/1 "Archivo Black","Arial Black",sans-
 h1 span{display:block}h1 .d{width:.69em;text-align:center}h1 .roll{animation:roll .26s cubic-bezier(.2,.9,.3,1)}@keyframes roll{0%{transform:translateY(-70%);opacity:0}}
 .pill{justify-self:start;display:flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;background:#2b2b2e;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 #miss{justify-self:end}#miss svg{width:11px;height:11px;stroke:var(--bad);stroke-width:3.4}#miss .h{display:none;fill:var(--bad);stroke:none}#miss.life .x{display:none}#miss.life .h{display:block}#miss.life svg{width:17px;height:17px}#miss.gain{animation:gain .5s}@keyframes gain{40%{transform:scale(1.25);background:#5a1f19}}#miss.hit{animation:hit .45s}@keyframes hit{0%,60%{background:var(--bad)}30%{transform:scale(1.14)}}
-#stat{margin:2px 0 10px;text-align:center;font-size:15px;font-weight:600;color:#c9c9cd}
+#stat{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:8px;max-width:620px;margin:4px auto 10px;font-size:15px;font-weight:600;color:#c9c9cd;font-variant-numeric:tabular-nums;white-space:nowrap}#stat #st{text-align:right;color:#ffc414}#pts{color:#fff}
 #bar{height:6px;margin:auto;max-width:420px;background:#333;border-radius:6px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--tint,#fff);transition:width .25s}
 #tip{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);margin:auto;max-width:340px;text-align:center;pointer-events:none;background:#000d;padding:12px 16px;border-radius:14px;transition:opacity .4s}
@@ -39,6 +39,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #levels>div{max-width:560px;margin:auto}
 .top{display:flex;gap:10px;align-items:center;justify-content:space-between}.top h2{margin:0}
 .top button,.row button{min-height:44px;padding:0 18px;border-radius:22px;background:#2b2b2e;font-weight:700}.top button{background:#fff;color:#000}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 10px}.tot div{background:#1b1b1e;border-radius:16px;padding:12px 10px;text-align:center}.tot dt{font-size:14px;color:#b9b9be}.tot dd{margin:2px 0 0;font:400 clamp(16px,5vw,22px)/1.2 "Archivo Black","Arial Black",sans-serif;color:#fff}.tot div:last-child dd{color:#ffc414}
 #levels p{margin:6px 0 14px;color:#b9b9be}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .links{display:flex;gap:24px;margin:28px 0 0!important}.links a{color:#e6e6ea;padding:12px 0}
@@ -61,7 +62,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 </style></head><body>
 <canvas id="c" aria-label="Puzzle board. Tap an arrow to free it, drag to turn the view."></canvas>
 <div id="flash"></div>
-<header><div><span class="pill" id="where"></span><h1 id="t"></h1><span class="pill" id="miss"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="x" d="M2 2l8 8M10 2l-8 8"/><path class="h" d="M6 10.6C2.6 8.2 1 6.400 1 4.300A2.600 2.600 0 0 1 6 3.200 2.600 2.600 0 0 1 11 4.300C11 6.400 9.400 8.200 6 10.600z"/></svg><span id="mn">0</span></span></div><p id="stat">&nbsp;</p><div id="bar"><i></i></div></header>
+<header><div><span class="pill" id="where"></span><h1 id="t"></h1><span class="pill" id="miss"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="x" d="M2 2l8 8M10 2l-8 8"/><path class="h" d="M6 10.6C2.6 8.2 1 6.400 1 4.300A2.600 2.600 0 0 1 6 3.200 2.600 2.600 0 0 1 11 4.300C11 6.400 9.400 8.200 6 10.600z"/></svg><span id="mn">0</span></span></div><p id="stat"><span id="pts"></span><span id="how">&nbsp;</span><span id="st"></span></p><div id="bar"><i></i></div></header>
 <div id="tip"></div>
 <footer><div><button id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.2 1 1.9h6c0-.7.3-1.3 1-1.9a6.5 6.5 0 0 0-4-11.6z"/></svg>Hint<b id="hb" hidden></b></button><button id="fuse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14.5" r="6.5"/><path d="M14.5 9.800l2-2c1-1 2.500-.6 2.800.4M20.500 3.200v1.600M22.800 5.500h-1.600M22.200 8.200l-.9-.8"/></svg><span id="fl">Fuse</span><b id="fb" hidden></b><i id="fp"></i></button><button id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Sound</button><button id="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Levels</button></div></footer>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true" aria-labelledby="sh"><p id="stars" hidden></p><h2 id="sh"></h2><p id="sp"></p><div id="sb"></div></div></div>
@@ -379,7 +380,7 @@ function pick(x,y,exact){aim();const h=hit(x,y),id=h?h.f.g[(h.v|0)*h.f.gw+(h.u|0
 
 /* ---------- hearts and hints: iPhone app only. The website has no video ads, so it has no limits (add #hearts to its address to try them) ----------
    Every number is here. A live update can change them without App Store review. */
-const RULES={word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,fuse:{word:30,tower:50},fuseMax:5};
+const RULES={word:{max:3,video:3},tower:{max:10,video:5,earnEvery:100,waitMin:10,wait:5},hints:3,points:{arrow:10,blast:5,star:250},fuse:{word:30,tower:50},fuseMax:5};
 const LIMITS=APP||location.hash=='#hearts',rule=()=>T.word?RULES.word:RULES.tower;
 let hearts=0,earned=0,waitTo=0,watching=false,sheetT=0;
 // app/ads.js provides window.ArrowAds once the ad account exists: ready() and rewarded(), which answers 'earned', 'closed' or 'none'
@@ -416,11 +417,21 @@ function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.se
  if(!fresh&&(LIMITS?+$('mn').textContent>num:+$('mn').textContent<num)){$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit')}
  $('mn').textContent=num;$('miss').setAttribute('aria-label',num+(LIMITS?(num==1?' heart left':' hearts left'):num==1?' mistake':' mistakes'));
  $('bar').firstChild.style.width=100*(1-left/T.N)+'%';$('bar').style.setProperty('--tint',T.word?LV.chapters[T.c][1]:'#fff');
- $('stat').textContent=!left?'all free':`${left==1?'arrow':'arrows'} left${streak>2?`, ${streak} in a row`:''}`}
+ $('how').textContent=!left?'all free':streak>2?streak+' in a row':left==1?'arrow left':'arrows left';
+ $('pts').textContent=fmt(points)+' pts';const st=starCount();$('st').textContent='★ '+fmt(st);$('st').setAttribute('aria-label',st+(st==1?' star':' stars'))}
+/* ---------- points: lifetime totals. An arrow is worth RULES.points.arrow, one blown up by a fuse .blast, each new star .star ---------- */
+let points=0,freed=0,gain=0,statsNew=false;
+const starCount=()=>{let n=0;for(const k in DONE)if(LV.levels[k-1])n+=DONE[k];return n};
+// what someone has already done, for players from before points and for transfer codes without them
+function pastWork(){let a=0;for(const k in DONE)if(LV.levels[k-1])a+=LV.levels[k-1].n;
+ for(const k of KEYS_ALL()){const c=alive(k);if(c<0||(isLv(k)&&DONE[+k.slice(1)]))continue;let v=0;try{v=JSON.parse(store.get('arrows:'+k)).v|0}catch(e){}a+=Math.max(0,sizeOf(k,v)-c)}return{a,p:a*RULES.points.arrow+starCount()*RULES.points.star}}
+function readStats(){try{const q=JSON.parse(store.get('arrows:stats'));if(q&&Number.isFinite(q.p)&&Number.isFinite(q.a)){points=q.p;freed=q.a;return}}catch(e){}const w=pastWork();points=w.p;freed=w.a;keepStats()}
+const keepStats=()=>store.set('arrows:stats',JSON.stringify({p:points,a:freed}));
+function score(n,arrows){points+=n;gain+=n;freed+=arrows}
 let unsaved=false;
-function save(){unsaved=false;if(T.word&&!left&&DONE[T.lvl+1]){store.del('arrows:'+T.key);store.set('arrows:at',T.key);return}
+function save(){unsaved=false;keepStats();if(T.word&&!left&&DONE[T.lvl+1]){store.del('arrows:'+T.key);store.set('arrows:at',T.key);return}
  const n=Math.ceil(T.N/8),al=new Uint8Array(n),rd=new Uint8Array(n);for(const a of T.A){if(a.alive)al[a.id>>3]|=1<<(a.id&7);if(a.red)rd[a.id>>3]|=1<<(a.id&7)}
- const s=b=>btoa(String.fromCharCode(...b));store.set('arrows:'+T.key,JSON.stringify({seed:T.seed,v:T.v,al:s(al),rd:s(rd),miss,secs:Math.round(secs),...(LIMITS?{h:hearts,he:earned,hw:waitTo}:{})}));store.set('arrows:at',T.key)}
+ const s=b=>btoa(String.fromCharCode(...b));store.set('arrows:'+T.key,JSON.stringify({seed:T.seed,v:T.v,al:s(al),rd:s(rd),miss,secs:Math.round(secs),g:gain,...(LIMITS?{h:hearts,he:earned,hw:waitTo}:{})}));store.set('arrows:at',T.key)}
 const later=()=>{unsaved=true;clearTimeout(saveT);saveT=setTimeout(save,400)};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let DONE={};const readDone=()=>{try{DONE=JSON.parse(store.get('arrows:done'))||{}}catch(e){DONE={}}};
@@ -431,7 +442,7 @@ function load(N,fresh){
  if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],k=s?s.v|0:l.cur,was=s&&k!=l.cur&&l.lay[k]&&s.seed===l.lay[k].seed&&alive(N)>0;T=buildWord(i,undefined,undefined,was?k:l.cur);if(s&&(s.seed!==T.seed||k!=T.v))s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else if(isSky(N))T=buildSky(+N.slice(1)-1,s?s.seed:Math.random()*1e9|0);else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
  pops=[];sway=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;clear(a)}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
- {const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
+ gain=s?s.g|0:0;{const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
  left=T.A.filter(a=>a.alive).length;if(T.word)for(const a of T.A)if(!a.alive)T.L[a.l].left--;upload();hud(true);save();
  const h=home();vel=[0,0];if(calm)Object.assign(cam,h);else if(T.word){const all=T.v==2;Object.assign(cam,h,{yaw:all?h.yaw-4.4:-.95,pit:.5,ppc:h.ppc*.8});go(h,all?2000:1300)}else{Object.assign(cam,h,{yaw:h.yaw+2.2,t:0,ppc:Math.max(ppcMin()*1.3,5)});go(h,2400)}
  const seen=store.get('arrows:tip')||'';let tip='';
@@ -448,7 +459,7 @@ function tone(fr,to,ms,type,vol){if(!sound)return;try{ac=ac||new(window.AudioCon
  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(to,t+ms/1e3);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1e3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1e3)}catch(e){}}
 const starsFor=m=>m<1?3:m<4?2:1,starHTML=n=>'★'.repeat(n)+(n<3?`<i>${'★'.repeat(3-n)}</i>`:'');
-function finish(){if(!T.word)return;const k=T.lvl+1,n=starsFor(miss);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
+function finish(){if(!T.word)return;const k=T.lvl+1,n=starsFor(miss),more=n-(DONE[k]||0);if(more>0)score(more*RULES.points.star,0);DONE[k]=Math.max(DONE[k]||0,n);store.set('arrows:done',JSON.stringify(DONE))}
 const SCALE=[0,2,4,7,9];
 // takes an arrow out of the puzzle; the drawing catches up by itself
 function take(a,wait=0){a.alive=false;left--;clear(a);
@@ -474,10 +485,10 @@ function light(){const a=target,hits=blockers(a),burn=calm?150:650,t0=performanc
  arm=false;target=null;route=[];fuses--;store.set('arrows:fused','1');$('tip').style.opacity=0;sayTo=0;
  if(hinted&&(hinted==a||hits.some(h=>h[0]==hinted)))hinted=null;
  const when=d=>(Math.sqrt(676+480*d)-26)/240*1e3;let last=0;
- take(a,burn);paint(a,false);moves.push({a,t0,end:far,fuse:burn});
+ score(RULES.points.arrow+hits.length*RULES.points.blast,hits.length+1);take(a,burn);paint(a,false);moves.push({a,t0,end:far,fuse:burn});
  hits.forEach(([b,d],i)=>{const w=when(d);last=w;b.col=3.7;take(b,burn+w);moves.push({a:b,t0:t0+w,boom:true,snd:i%3==0||i==hits.length-1?Math.max(.35,1-i*.05):0})});
  hiss(burn);buzz('win');setTimeout(()=>buzz('bad'),burn+40);keepFuse();hud();
- if(!left)finish();save();if(!left)winT=setTimeout(won,burn+last+1500)}
+ if(!left){finish();hud()}save();if(!left)winT=setTimeout(won,burn+last+1500)}
 function tapFuse(){if(!left||!$('sheet').hidden)return;if(arm){if(target)light();else{disarm();sayTo=0;$('tip').style.opacity=0}return}
  if(LIMITS&&hearts<=0&&!waited())return outOfHearts();
  if(!fuses)return say(`Free ${need()} arrows in a row with no mistakes to earn a fuse. ${runs[mode()]} so far.`);
@@ -491,11 +502,11 @@ function shoot(a){
  if(LIMITS&&hearts<=0&&!waited()){outOfHearts();return}
  const g=gap(a);if(hinted==a){hinted=null;a.col=a.red?2:1}
  if(g===null){
-  streak++;take(a);paint(a,false);cleanRun();moves.push({a,t0:performance.now(),end:edge(a)+a.len+45});
+  streak++;score(RULES.points.arrow,1);take(a);paint(a,false);cleanRun();moves.push({a,t0:performance.now(),end:edge(a)+a.len+45});
   const k=Math.min(streak-1,14),fr=392*2**((SCALE[k%5]+12*(k/5|0))/12);tone(fr,fr*1.5,160,'triangle',.16);
   if(LIMITS&&!T.word&&hearts<RULES.tower.max&&++earned>=RULES.tower.earnEvery){earned=0;addHearts(1)}
   if(performance.now()>sayTo)$('tip').style.opacity=0;buzz(left?'ok':'win');hud();later();
-  if(!left){finish();save();winT=setTimeout(won,T.word?1500:1100)}
+  if(!left){finish();hud();save();winT=setTimeout(won,T.word?1500:1100)}
  }else{
   a.red=true;a.col=2;miss++;streak=0;runs[mode()]=0;keepFuse();paint(a,false);moves.push({a,t0:performance.now(),bump:Math.min(g+.3,1.6)});
   const fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');tone(150,70,240,'sawtooth',.12);
@@ -531,9 +542,9 @@ let openPack=-1;
 function tiles(c){const up=unlocked(),P=LV.chapters[c];let h='';for(let i=P.from;i<P.to;i++){const n=i+1,l=LV.levels[i],d=DONE[n],k=d||n>up?-1:alive('L'+n);
  h+=`<button data-k="L${n}" ${n>up&&!d?'disabled':''} class="${d?'done':n==up?'next':''}" aria-label="Level ${n}${d?`, ${nice(l.word)}, ${d} of 3 stars`:n>up?', locked':''}"><b class="${d?'w':''}">${d?nice(l.word):n}</b><span>${d?'★'.repeat(d):n>up?'Locked':k>0&&k<l.n?`${k} left`:`${l.n} arrows`}</span></button>`}return h}
 function menu(){if(arm)disarm();sayTo=0;$('tip').style.opacity=0;save();
- const up=unlocked();let stars=0,done=0,freed=0;for(const n in DONE)if(LV.levels[n-1]){stars+=DONE[n];done++;freed+=LV.levels[n-1].n}
+ const up=unlocked();let stars=0,done=0;for(const n in DONE)if(LV.levels[n-1]){stars+=DONE[n];done++}
  openPack=LV.levels[up-1].c;
- $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-x="1">Keep playing</button></div><p>${fmt(done)} of ${fmt(COUNT)} levels, ${fmt(stars)} stars, ${fmt(freed)} arrows freed</p><div class="row"><button data-r="1">Restart this ${T.word?'level':'tower'}</button><button data-m="1">Move progress</button>${season()||location.hash=='#candy'?`<button data-c="1">Candy canes ${candy?'on':'off'}</button>`:''}${[10000,1000,100,...SKY.map((b,i)=>'S'+(i+1))].filter(N=>String(N)!=T.key&&alive(N)>0&&alive(N)<sizeOf(String(N),isSky(N)?3:0)).map(N=>`<button data-k="${N}">Back to ${title(String(N))}, ${fmt(alive(N))} left</button>`).join('')}</div>`
+ $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-x="1">Keep playing</button></div><dl class="tot">${[['Points',points],['Arrows freed',freed],['Stars',stars]].map(([a,b])=>`<div><dt>${a}</dt><dd>${fmt(b)}</dd></div>`).join('')}</dl><p>${fmt(done)} of ${fmt(COUNT)} levels cleared. ${RULES.points.arrow} points an arrow, ${RULES.points.star} a star.</p><div class="row"><button data-r="1">Restart this ${T.word?'level':'tower'}</button><button data-m="1">Move progress</button>${season()||location.hash=='#candy'?`<button data-c="1">Candy canes ${candy?'on':'off'}</button>`:''}${[10000,1000,100,...SKY.map((b,i)=>'S'+(i+1))].filter(N=>String(N)!=T.key&&alive(N)>0&&alive(N)<sizeOf(String(N),isSky(N)?3:0)).map(N=>`<button data-k="${N}">Back to ${title(String(N))}, ${fmt(alive(N))} left</button>`).join('')}</div>`
   +`<h3>Giant towers</h3><div class="grid">${[100,1000,10000].map(N=>{const c=alive(N);return`<button data-k="${N}"><b>${N==10000?'10K':fmt(N)}</b><span>${c<0||c==N?'arrows':c?`${fmt(c)} left`:'Cleared'}</span></button>`}).join('')}</div><h3>Skyscrapers</h3><div class="grid">${SKY.map((b,i)=>{const k='S'+(i+1),c=alive(k),open=DONE[b.at]||c>=0||location.hash=='#sky';return`<button data-k="${k}" ${open?'':'disabled'} class="${c==0?'done':''}" style="--tint:#ffc414" aria-label="Skyscraper ${i+1}${open?'':`, unlocks at level ${b.at}`}"><b>${i+1}</b><span>${!open?'Level '+b.at:c==0?'Cleared':c>0&&c<b.n?fmt(c)+' left':fmt(b.n)+' arrows'}</span></button>`}).join('')}</div><h3>Word packs</h3>`
   +LV.chapters.map(([name,col,size],c)=>{const P=LV.chapters[c];let d=0;for(let i=P.from;i<P.to;i++)if(DONE[i+1])d++;return`<section style="--tint:${col}"><button class="pack" data-p="${c}" aria-expanded="${c==openPack}"><i style="width:${100*d/size}%"></i><b>${name}</b><span>${P.from>=up&&!d?'Locked':`${d} of ${size}`}</span></button><div class="grid">${c==openPack?tiles(c):''}</div></section>`}).join('')+'<p class="links"><a href="https://honestechceo.github.io/10karrow/privacy.html" target="_blank" rel="noopener">Privacy policy</a><a href="https://honestechceo.github.io/10karrow/support.html" target="_blank" rel="noopener">Support</a></p></div>';
  $('levels').hidden=false;$('levels').scrollTop=0;const at=$('levels').querySelector('.next');if(at&&up>6)at.scrollIntoView({block:'center'})}
@@ -544,7 +555,7 @@ $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;
    "ARROWS1." + base64url of: checksum (4 bytes), header length (2), header JSON, then the raw bit lists the header points to */
 const KEYS_ALL=()=>[...Object.keys(SIZES),...SKY.map((b,i)=>'S'+(i+1)),...LV.levels.map((l,i)=>'L'+(i+1))],sizeOf=(k,v=0)=>isLv(k)?(LV.levels[+k.slice(1)-1].lay[v]||{n:0}).n:isSky(k)?SKY[+k.slice(1)-1].n:SIZES[k]&&v<2?+k:0;
 const sumOf=b=>{let h=2166136261;for(const x of b)h=Math.imul(h^x,16777619);return h>>>0},bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),b64=b=>{let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t)};
-function exportCode(){save();const head={at:T.key,done:LV.levels.map((l,i)=>DONE[i+1]||0).join('').replace(/0+$/,''),s:[]},blobs=[];
+function exportCode(){save();const head={at:T.key,done:LV.levels.map((l,i)=>DONE[i+1]||0).join('').replace(/0+$/,''),s:[],st:[points,freed]},blobs=[];
  let wraps=0;for(const k of KEYS_ALL()){const c=alive(k);if(c<0||(isLv(k)&&!c))continue;
   const s=JSON.parse(store.get('arrows:'+k)),v=s.v|0;if(c==sizeOf(k,v)||bytes(s.al).length!=Math.ceil(sizeOf(k,v)/8))continue;wraps=Math.max(wraps,v);const red=bytes(s.rd),any=red.some(x=>x);head.s.push([k,s.seed,s.miss|0,s.secs|0,any?1:0,...(v?[v]:[])]);blobs.push(bytes(s.al));if(any)blobs.push(red)}
  const h=new TextEncoder().encode(JSON.stringify(head)),body=[h.length>>8,h.length&255,...h];for(const b of blobs)for(const x of b)body.push(x);
@@ -560,10 +571,11 @@ function importCode(text){
  clearTimeout(saveT);save();
  for(const [k,c,s] of take){const mine=alive(k);if(isLv(k)&&DONE[+k.slice(1)])continue;if(mine<0||c<mine){store.set('arrows:'+k,JSON.stringify(s));got.push([k,c])}}
  let lv=0;for(let i=1;i<=String(head.done).length;i++){const d=+String(head.done)[i-1];if(d&&isLv('L'+i)&&num(d,3)&&d>(DONE[i]||0)){if(!DONE[i])lv++;DONE[i]=d}}store.set('arrows:done',JSON.stringify(DONE));
+ {const q=Array.isArray(head.st)&&num(head.st[0],1e12)&&num(head.st[1],1e12)?{p:head.st[0],a:head.st[1]}:pastWork();points=Math.max(points,q.p);freed=Math.max(freed,q.a)}keepStats();
  const at=String(head.at),go=got.some(g=>g[0]==at)?at:lv&&isLv(at)?'L'+unlocked():got.length&&!isLv(got[0][0])?got[0][0]:T.key;
  load(go,!alive(go)&&isLv(go));return{towers:got.filter(g=>!isLv(g[0])),levels:lv,any:got.length+lv>0}}
 function transfer(){
- sheet('Move your progress','Copy your code here, then paste it in the app or on your other phone. It carries your towers, levels and stars.',[]);
+ sheet('Move your progress','Copy your code here, then paste it in the app or on your other phone. It carries your towers, levels, stars and points.',[]);
  $('sb').innerHTML=`<button class="main" data-t="copy">Copy my code</button><h3>Have a code?</h3><textarea id="code" aria-label="Transfer code" placeholder="Paste your code here" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><button data-t="add">Add this progress</button><button data-t="x">Close</button><p id="msg" role="status"></p>`;
  $('sb').onclick=async e=>{const t=e.target.dataset.t,box=$('code'),say=x=>$('msg').textContent=x;if(!t)return;
   if(t=='x'){$('sheet').hidden=true;return}
@@ -575,10 +587,10 @@ function transfer(){
   sheet(r.any?'Progress added':'Nothing to add',r.any?(list.length?list.join('. ')+'.':'Your level is right where you left it.'):'This phone is already as far along as that code.',[['Play','',()=>{},true]])}}
 function won(){if(left)return;
  if(T.word){const n=T.lvl+1,last=n==COUNT;const ppc=Math.min(fit()*.9,VH*.3/T.h);sway=performance.now()+700;go({...home(),yaw:T.word?near(0,cam.yaw):0,pit:0,ppc,y:-VH*.2/ppc},700);
-  sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}.`,
+  sheet(last?'You finished every word':'Level '+n+' cleared',`${T.word}: ${T.N} arrows in ${clock(secs)}, ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,
    [...(SKY.some(b=>b.at==n)&&alive('S'+n/40)<0?[['Climb skyscraper '+n/40,'New',()=>load('S'+n/40)]]:[]),[last?'Pick a level':'Next level','',last?menu:()=>load('L'+(n+1),!alive('L'+(n+1))),true],[miss?'Replay for 3 stars':'Replay','',()=>load(T.key,true)]],true,starsFor(miss));return}
- if(T.sky){sheet('Skyscraper '+T.sky+' cleared',`${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}.`,[['Back to the words','',()=>load('L'+unlocked(),!alive('L'+unlocked())),true],['Levels','',menu]]);return}
- sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
+ if(T.sky){sheet('Skyscraper '+T.sky+' cleared',`${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,[['Back to the words','',()=>load('L'+unlocked(),!alive('L'+unlocked())),true],['Levels','',menu]]);return}
+ sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
 $('menu').onclick=menu;$('hint').onclick=useHint;$('fuse').onclick=tapFuse;
 const sb=()=>{$('snd').setAttribute('aria-label','Sound');$('snd').setAttribute('aria-pressed',sound)};$('snd').onclick=()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb()};
 
@@ -641,13 +653,13 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEve
 async function boot(){
  if(PREF){const pull=async()=>{const {keys}=await PREF.keys();await Promise.all(keys.filter(k=>k.startsWith('arrows:')&&store.get(k)===null).map(async k=>{const {value}=await PREF.get({key:k});if(value!=null)try{localStorage.setItem(k,value)}catch(e){}}))};
   try{await Promise.race([pull(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
- sound=store.get('arrows:sound')!=='0';setCandy();sb();size();readDone();readFuse();
+ sound=store.get('arrows:sound')!=='0';setCandy();sb();size();readDone();readFuse();readStats();
  let k=store.get('arrows:at');if(!k){const o=store.get('arrows:tower')||store.get('arrows:last');k=SIZES[o]&&alive(o)>0&&alive(o)<+o?o:'L1'}if(!isLv(k)&&!SIZES[k]&&!isSky(k))k='L1';if(isLv(k)&&DONE[+k.slice(1)]&&alive(k)<=0)k='L'+unlocked();load(k,!alive(k));requestAnimationFrame(frame)}
 boot();
 // website only: people leave the game open for days, so when they come back, save and load the newest version
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>

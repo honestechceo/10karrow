@@ -33,6 +33,10 @@ Each level in `web/levels.js` lists a seed for every layout it has had. Never ch
 
 20 buildings with setbacks and ledges, 600 to 4,400 arrows. One unlocks every 40 word levels, starting at level 40. Saves use the keys `S1` to `S20`. Add `#sky` to the website address to unlock them all for a look.
 
+## Points
+
+10 per arrow, 5 per arrow blown up by a fuse, 250 per new star (`RULES.points`). Lifetime totals live in `arrows:stats`. Players from before points are credited once from their saved progress (`pastWork`).
+
 ## Hearts and hints
 
 Only in the iPhone app, because the website has no video ads. Try them in a browser by adding `#hearts` to the address. All the numbers are in `RULES` in `web/index.html`, and a live update can change them. Until the ad network is connected (`window.ArrowAds`), refills are free.
