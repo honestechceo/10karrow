@@ -64,6 +64,9 @@ Only in the iPhone app, because the website has no video ads. Try them in a brow
 - Product IDs are `com.honestech.tenthousandarrows.` plus `sockets200`, `sockets1200`, `sockets3000` (Consumable) and `starter` (Non-Consumable, so it can be restored).
 - `plugins/ads/.../ArrowsShopPlugin.swift` is StoreKit 2, `app/shop.js` connects it to the game. Apple is told a purchase is finished only after the game has saved it, and each one is saved under Apple's number for it, so it can't get lost or count twice.
 
+## Music
+Three songs made by Juan in Suno, December 17, 2026: `music-menu.mp3` (Menu Mashup), `music-word.mp3` (Puzzle Warmth, words and towers) and `music-rush.mp3` (Chase the Red Dot, Time attack). `SONGS` in `web/index.html` holds each loop's start and end in seconds and its loudness. Each file runs half a second past its loop end with the music from the loop start, so the join can't be heard. Only the song that is playing is kept in memory. The Sound button has separate switches for music and effects (`arrows:music`, `arrows:sound`).
+
 ## Live updates
 
 Every push to `main` that changes `web/` or `app/` also publishes a live update. The iPhone app downloads it in the background and switches the next time the game restarts, with no App Store review. A broken update rolls back by itself.
