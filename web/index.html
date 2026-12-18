@@ -381,11 +381,11 @@ function cube(out,c,x,y,z,w,h,d,col,turn=0){const C=Math.cos(turn),S=Math.sin(tu
  for(const [q,k] of [[[[-1,0,1],[1,0,1],[1,1,1],[-1,1,1]],.92],[[[-1,0,-1],[1,0,-1],[1,1,-1],[-1,1,-1]],.7],[[[1,0,1],[1,0,-1],[1,1,-1],[1,1,1]],.8],[[[-1,0,1],[-1,0,-1],[-1,1,-1],[-1,1,1]],.8],[[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],1]]){const v=rgb(col,k),p=q.map(a=>P(...a));for(const i of [0,1,2,0,2,3])out.push(...p[i],v,0)}}
 const HUES=['#1f7ae0','#f29a0c','#e0302c','#1fa653','#7a50dc'].map(h=>rgb(h));
 // the person's pictures: flat art that always turns to the player. Each file is a 3 x 2 sheet of poses, all the same size and lined up at the belt. Missing ones fall back to the first, and that one to the blocky person below
-const ART={help:'rescue-help-poses.webp',happy:'rescue-happy-poses.webp',fly:'rescue-fly-poses.webp'},PIC={};let P2=null,bPic,u2={};
+const ART={help:'rescue-help-poses.webp',happy:'rescue-happy-poses.webp',fly:'rescue-fly-poses.webp',fire:'fire-poses.webp',smoke:'smoke-puffs.webp'},PIC={};let P2=null,bPic,u2={};
 function loadArt(){for(const k in ART)if(ART[k]){const i=new Image();i.onload=()=>{try{if(!P2){P2=gl.createProgram();
    gl.attachShader(P2,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;void main(){v=t;gl_Position=m*vec4(p,1.);}'));
-   gl.attachShader(P2,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D s;void main(){vec4 c=texture2D(s,v);if(c.a<.06)discard;gl_FragColor=c;}'));
-   gl.bindAttribLocation(P2,0,'p');gl.bindAttribLocation(P2,1,'t');gl.linkProgram(P2);u2={m:gl.getUniformLocation(P2,'m')};bPic=gl.createBuffer()}
+   gl.attachShader(P2,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D s;uniform float o;void main(){vec4 c=texture2D(s,v);if(c.a<.06)discard;gl_FragColor=c*o;}'));
+   gl.bindAttribLocation(P2,0,'p');gl.bindAttribLocation(P2,1,'t');gl.linkProgram(P2);u2={m:gl.getUniformLocation(P2,'m'),o:gl.getUniformLocation(P2,'o')};bPic=gl.createBuffer()}
   // sized to powers of two so it can be shrunk smoothly
   const c=document.createElement('canvas');c.width=c.height=1024;c.getContext('2d').drawImage(i,0,0,1024,1024);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   PIC[k]={t};dirty=true}catch(e){}};i.src=ART[k]}}
@@ -396,7 +396,7 @@ const CHEER=[[2,1],[2,1],[0,0],[0,0],[0,0],[3,1],[1,0],[1,0],[1,0],[2,1],[4,0],[
 let air=0,shot=null; // air: the parachute pose. shot: what to draw this frame: [sheet, feet, rock, hop, stretch, pose, mirrored]
 function drawPic(){if(!shot)return;const [k,c,rock,hop,st,i,flip]=shot,a=PIC[k]||PIC.help,f=k=='fly'&&PIC.fly,u=TALL/(f?492:482),h=500*u*st,w=200*u/Math.sqrt(st),y0=f?TALL-h:-4*u,C=Math.cos(rock),S=Math.sin(rock),V=[],n=PIC[k]?i:0,U=n%3,W=n/3|0;
  for(const [x,y] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){const q=y0+y*h,X=x*w*C-q*S,Y=x*w*S+q*C;V.push(c[0]+B.r[0]*X,c[1]+hop+Y,c[2]+B.r[2]*X,(U+.5+(flip?-x:x)*.495)/3,(W+.998-y*.996)/2)}
- gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(B.M));gl.bindTexture(gl.TEXTURE_2D,a.t);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
+ gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(B.M));gl.uniform1f(u2.o,1);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);gl.useProgram(P);shot=null}
 // a little mechanic in a cap, waving for help (or cheering)
 function person(out,at_,now,turn,happy,fly,k=0){const t=now/1e3;
@@ -418,8 +418,29 @@ function chute(out,c,turn,now){const n=10;
   for(const [p,k] of [[P(a,3.4,6.2),w],[P(b,3.4,6.2),w],[P(b,2.2,7.7),w],[P(a,3.4,6.2),w],[P(b,2.2,7.7),w],[P(a,2.2,7.7),w],[P(a,2.2,7.7),v],[P(b,2.2,7.7),v],[P(0,0,8.2),v]])out.push(...p,k,0);
   if(i%2==0){const p=P(a,3.4,6.2),q=[c[0],c[1]+2.6,c[2]];for(const z of [p,q,[q[0]+.09,q[1],q[2]],p,[q[0]+.09,q[1],q[2]],[p[0]+.09,p[1],p[2]]])out.push(...z,rgb('#d0d0d4'),0)}}}
 // flames stand on the outline of the building at the height the fire has reached
+// with the pictures: see-through flames along the walls, so every arrow can still be read: most of the fire goes under the arrows, and only a light pass over them, and smoke that rises behind the building
+const UNDER=.5,OVER=.2,HAZE=.42;let blaze=null; // blaze: {y, size, now}, what drawFire draws this frame
+// the outside walls at one height, as straight runs: middle, direction along, direction out, length
+function wallsAt(f){if(T.rim&&T.rimAt==f)return T.rim;const {hm,X,Z}=T,up=(x,z)=>x>=0&&z>=0&&x<X&&z<Z&&hm[z*X+x]>f,R=[];
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const A=dx?X:Z,L=dx?Z:X,ok=(p,q)=>dx?up(p,q)&&!up(p+dx,q):up(q,p)&&!up(q,p+dz);
+  for(let p=0;p<A;p++)for(let q=0;q<L;q++)if(ok(p,q)){const q0=q;while(q+1<L&&ok(p,q+1))q++;const len=q-q0+1,m=(q0+q+1)/2,e=p+((dx||dz)>0?1:0);R.push({c:dx?[e-X/2,0,m-Z/2]:[m-X/2,0,e-Z/2],u:dx?[0,0,1]:[1,0,0],n:[dx,0,dz],len})}}
+ T.rimAt=f;return T.rim=R}
+function quads(tex,V,o){if(!V.length)return;gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(B.M));gl.uniform1f(u2.o,o);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,V.length/5);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(P)}
+const BOX=[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]];
+// front: the walls that face the player. They are drawn over the person on the roof, the rest behind
+function drawFire(front,under){if(!blaze)return;const {y,size,now}=blaze,t=calm?0:now,V=[];
+ if(!front&&!under&&PIC.smoke){const r=B.r||[1,0,0],b=[r[2],-r[0]],far=T.rad[0]*.9,S=[],N=7; // b points away from the player
+  const out=b[0]*B.e[0]+b[1]*B.e[2]>0?-1:1;
+  for(let i=0;i<N;i++){const k=((t/5200+i/N)%1+1)%1,x=(rnd(i*3.1)-.5)*2*T.rad[0]*.9+(calm?0:Math.sin(k*5+i)*.8),w=(2.2+k*3.2)*Math.min(1,k*5,(1-k)*3.5)*(size<1?size*.6+.4:1),Y=mix(y,Math.max(T.h+5,y+9),k),q=i%4;
+   for(const [X,H] of BOX)S.push(r[0]*(x+X*w)+b[0]*out*far,Y+(H*2-1)*w,r[2]*(x+X*w)+b[1]*out*far,(q%2+.5+X*.495)/2,((q>>1)+.995-H*.99)/2)}
+  quads(PIC.smoke.t,S,HAZE)}
+ if(size<=0)return;for(const R of wallsAt(Math.min(T.h-1,Math.floor(y)))){const c=[R.c[0]+R.n[0]*.3,R.c[2]+R.n[2]*.3];if((R.n[0]*(B.e[0]-c[0])+R.n[2]*(B.e[2]-c[1])>0)!=front&&!under)continue;
+  const n=Math.max(1,Math.round(R.len/2.1)),step=R.len/n;for(let i=0;i<n;i++){const g=Math.abs(R.c[0]*7+R.c[2]*13+R.n[0]*3+R.n[2]*5)*4+i*5.3,a=(i+.5)*step-R.len/2,w=step*.72+.28,hh=(2.9+rnd(g)*1.1+(calm?0:Math.sin(t*.009+g)*.35))*Math.min(1.15,.55+step*.22)*size,k=Math.floor(t/95+g*1.7)%6,m=rnd(g+3)<.5?-1:1;
+   for(const [X,H] of BOX){const p=a+X*w;V.push(c[0]+R.u[0]*p,y-.45+H*hh,c[1]+R.u[2]*p,(k%3+.5+X*m*.49)/3,((k/3|0)+.994-H*.985)/2)}}}
+ quads(PIC.fire.t,V,(under?UNDER:OVER)*(hinted&&hinted.alive||arm?.4:LOOK&&SK.base[0]>.5?.65:1))} // hints and some styles are fire colors too, so the fire steps back for them
 const FIRE=['#ff5a1f','#ff8a1f','#ffb01f'];
-function flames(out,y,now,size){if(size<=0)return;const {hm,X,Z}=T,f=Math.min(T.h-1,Math.floor(y)),h=(x,z)=>x<0||z<0||x>=X||z>=Z?0:hm[z*X+x];
+function flames(out,y,now,size){if(PIC.fire){blaze=size>0||saveAt&&now<saveAt+1500?{y,size,now}:null;return}if(size<=0)return;const {hm,X,Z}=T,f=Math.min(T.h-1,Math.floor(y)),h=(x,z)=>x<0||z<0||x>=X||z>=Z?0:hm[z*X+x];
  for(let z=0;z<Z;z++)for(let x=0;x<X;x++){if(h(x,z)<=f)continue;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(h(x+dx,z+dz)>f)continue;const n=x*7+z*13+dx*3+dz*5,k=Math.sin(now*.011+n*1.7)*.5+.5,m=Math.sin(now*.017+n*2.9)*.5+.5,H=(1.1+k*2.1+rnd(n)*.9)*size,cx=x+.5+dx*.62-X/2,cz=z+.5+dz*.62-Z/2,ux=dz,uz=dx,lean=(m-.5)*.8;
    for(const [w,hh,c,o] of [[.72,H,rgb(FIRE[n%2&1]),0],[.4,H*.58,rgb('#ffe066'),.07]]){const X0=cx+dx*o,Z0=cz+dz*o,v=[[X0-ux*w,y-.5,Z0-uz*w],[X0+ux*w,y-.5,Z0+uz*w],[X0+ux*lean,y+hh,Z0+uz*lean]];for(const q of v)out.push(...q,c,0)}}}}
 // little squares: the spark on a fuse, and the pieces of an arrow that was blown up
@@ -972,9 +993,9 @@ function frame(now){
  if(foc>=0){ // the other letters are faint, and gone once the view turns far enough for them to be in the way
   const g=.3*clamp((Math.abs(Math.cos(cam.yaw)*Math.cos(cam.pit))-.72)/.2,0,1);if(g>.01)T.L.forEach((l,i)=>{if(i!=foc)drawLetter(l,g)});gl.clear(gl.DEPTH_BUFFER_BIT);drawLetter(T.L[foc],0)
  }else{gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
- draw(bEdge,nEdge,gl.LINES);draw(bArr,nArr,gl.TRIANGLES,true)}
+ draw(bEdge,nEdge,gl.LINES);if(blaze)drawFire(true,true);draw(bArr,nArr,gl.TRIANGLES,true)}
  if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,bDyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);draw(bDyn,dyn.length/5,gl.TRIANGLES,true)}
- drawPic();
+ if(blaze)drawFire(false);drawPic();if(blaze){drawFire(true);blaze=null}
 }
 // iOS can drop the graphics context while the app is in the background: save, then start clean
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEventListener('webglcontextrestored',()=>location.reload());
