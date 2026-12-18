@@ -947,11 +947,17 @@ function won(){if(left)return;
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points${LOOK&&cgain?` and ${sockets(cgain)}`:''}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
 $('menu').onclick=()=>T.res&&left&&!lost?pause():menu();$('hint').onclick=useHint;$('fuse').onclick=tapFuse;if(LOOK)$('drill').onclick=tapDrill;
 /* ---------- music: three songs, each [file, loop start, loop end, loudness]. The file runs a little past the loop end, so the join never clicks */
-const SONGS={menu:['music-menu.mp3',13.8583447,49.1174603,.34],word:['music-word.mp3',26.2091383,98.1893424,.24],rush:['music-rush.mp3',29.1739456,73.9799093,.34]};
+const SONGS={menu:['music-menu.mp3',13.8583447,49.1174603,.34],rush:['music-rush.mp3',29.1739456,73.9799093,.34]};
+// the songs for words and towers: each plays to its end, then the next one starts. [file, name]
+const LIST=[['song-puzzle-warmth.mp3','Puzzle Warmth'],['song-late-night-focus.mp3','Late Night Focus'],['song-dimoli.mp3','Dimoli'],['song-vinyl-street-lullaby.mp3','Vinyl Street Lullaby'],['song-afternoon-focus.mp3','Afternoon Focus'],['song-late-night-jazz.mp3','Late Night Jazz'],['song-dusty-head-nod.mp3','Dusty Head Nod'],['song-rainy-tokyo-afternoon.mp3','Rainy Tokyo Afternoon'],['song-late-night-lofi.mp3','Late Night Lo-Fi']];
+LIST.forEach((q,i)=>SONGS['l'+i]=[q[0],0,0,.24]); // 0,0: no loop
+// every visit starts one song further on
+let track=(t=>(t>=0?t+1:Math.random()*LIST.length|0)%LIST.length)(parseInt(store.get('arrows:track')??-1));
+const toTrack=i=>{track=i%LIST.length;delete cueAt['l'+track];store.set('arrows:track',track)};
 let music=true,song=null,loading='',touched=APP;const noSong={};
-const wantSong=()=>!$('home').hidden||!$('levels').hidden?'menu':T&&T.res&&left&&!lost?'rush':'word';
+const wantSong=()=>!$('home').hidden||!$('levels').hidden?'menu':T&&T.res&&left&&!lost?'rush':'l'+track;
 // where a song has got to, so it goes on from there after a break
-const spotIn=q=>{const S=SONGS[q.k];let x=q.from+(ac.currentTime-q.t0);if(x>S[2])x=S[1]+(x-S[1])%(S[2]-S[1]);return x};
+const spotIn=q=>{const S=SONGS[q.k];let x=q.from+(ac.currentTime-q.t0);if(S[2]&&x>S[2])x=S[1]+(x-S[1])%(S[2]-S[1]);return x};
 let cueAt={},tape=null; // cueAt: song -> seconds. tape: the last song, decoded
 function hushSong(ms){if(!song)return;const q=song;song=null;try{cueAt[q.k]=spotIn(q);q.g.gain.setTargetAtTime(0,ac.currentTime,ms/3e3)}catch(e){}setTimeout(()=>{try{q.n.stop();q.n.disconnect();q.g.disconnect()}catch(e){}},ms)}
 // an iPhone cuts an app's sound when the screen locks, the app is left, a call comes in or an ad plays, and what it cut often never starts again,
@@ -961,11 +967,11 @@ function dropEngine(){if(!ac)return;if(song)try{cueAt[song.k]=spotIn(song)}catch
 // is the engine's clock moving? If not for about a second, start over, and wait longer before each new try
 function checkEngine(){if(!ac||!(music||sound))return;if(ac.state=='running'&&ac.currentTime>ticked+.01){ticked=ac.currentTime;stuck=0;patience=4;return}ticked=ac.currentTime;if(ac.state!='running')ac.resume().catch(()=>{});if(++stuck>=patience){patience=Math.min(40,patience*2);dropEngine()}}
 // runs a few times a second: works out what should be playing, and fades to it
-async function tune(){if(!touched)return;if(document.hidden||watching){dropEngine();return}checkEngine();const k=music?wantSong():'';
+async function tune(){if(!touched)return;if(document.hidden||watching){dropEngine();return}checkEngine();if(song&&song.k=='l'+track&&spotIn(song)>=song.n.buffer.duration-.05){song=null;toTrack(track+1)}const k=music?wantSong():'';
  if(song&&song.k!=k)hushSong(k?900:250);if(!k||noSong[k]>Date.now())return;
  try{const A=engine();
-  if(!song&&loading!=k){loading=k;const S=SONGS[k];let b=tape&&tape.k==k?tape.b:null;if(!b)try{b=await A.decodeAudioData(await(await fetch(S[0])).arrayBuffer());tape={k,b}}catch(e){noSong[k]=Date.now()+4e3;return}finally{if(loading==k)loading=''}loading='';
-   if(song||!music||document.hidden||watching||A!=ac||wantSong()!=k)return;const n=A.createBufferSource(),g=A.createGain(),from=k=='rush'?0:cueAt[k]||0;n.buffer=b;n.loop=true;n.loopStart=S[1];n.loopEnd=S[2];g.gain.value=0;n.connect(g).connect(A.destination);n.start(0,from);song={k,n,g,from,t0:A.currentTime}}
+  if(!song&&loading!=k){loading=k;const S=SONGS[k];let b=tape&&tape.k==k?tape.b:null;if(!b)try{b=await A.decodeAudioData(await(await fetch(S[0])).arrayBuffer());tape={k,b}}catch(e){noSong[k]=Date.now()+4e3;if(k=='l'+track)toTrack(track+1);return}finally{if(loading==k)loading=''}loading='';
+   if(song||!music||document.hidden||watching||A!=ac||wantSong()!=k)return;const n=A.createBufferSource(),g=A.createGain(),from=k=='rush'?0:cueAt[k]||0;n.buffer=b;if(S[2]){n.loop=true;n.loopStart=S[1];n.loopEnd=S[2]}g.gain.value=0;n.connect(g).connect(A.destination);n.start(0,from);song={k,n,g,from,t0:A.currentTime};if(k=='l'+track&&store.get('arrows:track')!=String(track))store.set('arrows:track',track)}
   if(song){const S=SONGS[song.k];song.g.gain.setTargetAtTime(S[3]*($('sheet').hidden||$('sheet').className=='low'?1:.5),ac.currentTime,.35);song.n.playbackRate.setTargetAtTime(song.k=='rush'&&timeLeft<=Math.max(10,T.limit*.15)?1.12:1,ac.currentTime,.4)}}catch(e){}}
 const back_=()=>{if(!document.hidden){for(const k in noSong)delete noSong[k];patience=4;stuck=0}tune()};
 setInterval(tune,300);document.addEventListener('visibilitychange',back_);for(const e of ['pageshow','focus'])addEventListener(e,back_);addEventListener('pagehide',dropEngine);
@@ -973,7 +979,7 @@ setInterval(tune,300);document.addEventListener('visibilitychange',back_);for(co
 for(const e of ['pointerup','touchend','keydown'])addEventListener(e,()=>{if(!touched){touched=true;tune();return}if(!(music||sound)||document.hidden||watching)return;if(ac&&(ac.state!='running'||stuck>1)){patience=4;dropEngine()}if(!ac){engine();tune()}},true);
 const readMusic=()=>{const m=store.get('arrows:music');music=m===null?sound:m!=='0'};
 const sb=()=>{for(const b of [$('snd'),$('hsnd')])if(b){b.setAttribute('aria-label','Sound and music');b.setAttribute('aria-pressed',sound||music)}};
-function sounds(back=()=>{}){sheet('Sound','',[['Music',music?'On':'Off',()=>{music=!music;store.set('arrows:music',music?1:0);sb();tune();sounds(back)}],['Sound effects',sound?'On':'Off',()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb();if(sound)tone(660,990,120,'triangle',.12);sounds(back)}],['Done','',back,true]])}
+function sounds(back=()=>{}){const on=music&&wantSong()=='l'+track;sheet('Sound',on?'Playing: '+LIST[track][1]:'',[...(on?[['Next song','',()=>{toTrack(track+1);tune();sounds(back)}]]:[]),['Music',music?'On':'Off',()=>{music=!music;store.set('arrows:music',music?1:0);sb();tune();sounds(back)}],['Sound effects',sound?'On':'Off',()=>{sound=!sound;store.set('arrows:sound',sound?1:0);sb();if(sound)tone(660,990,120,'triangle',.12);sounds(back)}],['Done','',back,true]])}
 $('snd').onclick=()=>sounds();
 
 /* ---------- touch: tap or flick an arrow, drag to turn, pinch to zoom ---------- */
@@ -1057,6 +1063,6 @@ boot();
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RESCUES,buildRescue,buildTower:build,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},SONGS,get bank(){return bank},get song(){return song&&{k:song.k,g:song.g.gain.value,r:song.n.playbackRate.value,s:ac.state,at:spotIn(song)}},get diff(){return diff},get BEST(){return BEST},setDiff,diffs,wantOf,gotPack,coins,earn,shop,styles,giftReady,get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},get foc(){return foc},focus,openIn,hint,tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RESCUES,buildRescue,buildTower:build,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},SONGS,get bank(){return bank},LIST,get track(){return track},jump(x){song.from=x-(ac.currentTime-song.t0)},get song(){return song&&{k:song.k,g:song.g.gain.value,r:song.n.playbackRate.value,s:ac.state,at:spotIn(song)}},get diff(){return diff},get BEST(){return BEST},setDiff,diffs,wantOf,gotPack,coins,earn,shop,styles,giftReady,get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},get foc(){return foc},focus,openIn,hint,tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>
