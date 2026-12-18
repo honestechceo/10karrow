@@ -1,0 +1,23 @@
+# Sets up the socket packs in App Store Connect. Run by hand. It only adds what is missing and never submits anything.
+name: Socket packs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUNDLE_ID: com.honestech.tenthousandarrows
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          export ASC_KEY_PATH="$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          body=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/\\n//g' -e 's/-----[A-Z ]*-----//g' | tr -d ' \r\n\t')
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s\n' "$body" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$ASC_KEY_PATH"
+          python3 -u .github/packs.py
