@@ -25,9 +25,13 @@ Saves carry `v`, the layout they were started with, and always rebuild from it:
 - `0` (or missing): flat. Word levels 1 to 10, and every game saved before wrapping.
 - `1`: some arrows bend around an edge onto the next side. All new towers, and word levels saved on the evening of December 16, 2026.
 - `3`: skyscrapers. Their shapes, sizes and arrow counts (`STYLES`, `SKY`, `SKYN`) are frozen too.
-- `2`: arrows cover the front, back and edges of the word. Word levels from 11 on.
+- `2`: **Hard**. Arrows cover the front, back and edges of the word.
+- `4`: **Medium**. Arrows on the front and the back.
+- `5`: **Easy**. Arrows on the front. The first ten words use `0` for this.
 
-Each level in `web/levels.js` lists a seed for every layout it has had. Never change a released seed or the code that uses it (`carve`, `weave`, `walls`, `letters`). Transfer codes say `ARROWS1` to `ARROWS4` for the newest layout inside, so an older app refuses a code it can't read.
+Players pick Easy, Medium or Hard on the main menu, the Levels screen or the pause card (`arrows:diff`). New players start on Easy, and anyone who played before there was a choice stays on Hard. A word in progress keeps its layout. Clearing a word on any difficulty opens the next one, and `arrows:best` remembers the hardest clear, which pays more sockets (`RULES.coins.level`).
+
+Each level in `web/levels.js` lists a seed for every layout it has had. Never change a released seed or the code that uses it (`carve`, `weave`, `walls`, `letters`). Transfer codes say `ARROWS1` to `ARROWS6` for the newest layout inside, so an older app refuses a code it can't read.
 
 ## Skyscrapers
 
