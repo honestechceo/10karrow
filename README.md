@@ -35,7 +35,7 @@ Each level in `web/levels.js` lists a seed for every layout it has had. Never ch
 
 ## Time attack
 
-30 rescues (`RESCUES`, keys `R1` to `R30`). The fire's height is the clock. Layouts are new every try and are not saved; only stars and best times are, in `arrows:rescue`. The mechanic has three pictures, listed in `ART`: calling for help, parachuting and cheering (`web/rescue-*.webp`). Costs are in `RULES.rescue`, and `pace` sets the seconds per arrow.
+30 rescues (`RESCUES`, keys `R1` to `R30`). The fire's height is the clock. Layouts are new every try and are not saved; only stars and best times are, in `arrows:rescue`. The mechanic has three sheets of poses, listed in `ART`: calling for help, parachuting and cheering (`web/rescue-*-poses.webp`, 3 x 2 poses each). `WAVE` and `CHEER` are the order they play in. Costs are in `RULES.rescue`, and `pace` sets the seconds per arrow.
 
 ## Points
 

@@ -80,7 +80,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 .look #card{position:relative;background:#fff;color:var(--ink);box-shadow:0 8px 0 #1b24502b}.look #card p{color:var(--dim)}.look #stars{color:var(--gold)!important}.look #stars i{color:#d5daea}
 .look #card button{background:#e9eef8;color:var(--ink)}.look #card button small{color:var(--dim)}.look #card button.main,.look #home #hgo{background:var(--red);color:#fff;box-shadow:0 5px 0 #951318;justify-content:center;font:400 20px/1.1 "Archivo Black","Arial Black",sans-serif}.look #card button.main:active,.look #home #hgo:active{transform:translateY(4px);box-shadow:0 1px 0 #951318}
 .look #card textarea{background:#f4f6fb;color:var(--ink);border-color:#c5cce0}.look #card textarea:focus{border-color:var(--ink)}.look #card #msg{color:var(--ink)}
-#pal{position:absolute;right:14px;bottom:100%;height:min(116px,14.500vh);margin-bottom:-10px;pointer-events:none;transform-origin:50% 100%}.look #pal{animation:pal .5s cubic-bezier(.3,1.600,.5,1) .25s backwards}@keyframes pal{0%{transform:translateY(60%) scale(.5);opacity:0}}
+#pal{aspect-ratio:4/5;background:url(rescue-happy-poses.webp) 0 0/300% 200%;position:absolute;right:2px;bottom:100%;height:min(116px,14.500vh);margin-bottom:-10px;pointer-events:none;transform-origin:50% 100%}.look #pal{animation:pal .5s cubic-bezier(.3,1.600,.5,1) .25s backwards,cheer 5s step-end .9s infinite}@keyframes cheer{0%{background-position:0 0}16%{background-position:100% 0}24%{background-position:50% 0}44%{background-position:0 100%}52%{background-position:100% 0}60%{background-position:50% 100%}80%{background-position:100% 100%}}@keyframes pal{0%{transform:translateY(60%) scale(.5);opacity:0}}
 #oops{position:fixed;right:-6px;bottom:0;height:min(270px,36vh);pointer-events:none;transform:translateY(105%)}#oops.on{animation:oops 1.300s ease-in-out}@keyframes oops{18%,78%{transform:none}32%,56%{transform:rotate(-3deg)}44%,66%{transform:rotate(2deg)}}
 #drill{color:#6d7396}#drill.has{color:#b01c20}#drill.arm{background:var(--red);color:#fff}#drill.won{animation:pop .7s}#dp{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red);transition:width .2s}#db{position:absolute;top:5px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;text-align:center}.look footer{padding-left:10px;padding-right:10px}.look footer div{gap:4px}.look footer button{width:clamp(50px,16.800vw,84px);font-size:clamp(12px,3.300vw,13px)}.look #hb,.look #fb{right:8px}
 #gun{position:fixed;left:0;top:0;pointer-events:none;transform-origin:0 0}#gun img{display:block;max-width:none}
@@ -373,30 +373,38 @@ const rgb=(h,s=1)=>{const c=hex(h).map(x=>Math.min(63,Math.round(x*s*63)));retur
 function cube(out,c,x,y,z,w,h,d,col,turn=0){const C=Math.cos(turn),S=Math.sin(turn),P=(a,b,e)=>{const X=x+a*w/2,Z=z+e*d/2;return[c[0]+X*C+Z*S,c[1]+y+b*h,c[2]+Z*C-X*S]};
  for(const [q,k] of [[[[-1,0,1],[1,0,1],[1,1,1],[-1,1,1]],.92],[[[-1,0,-1],[1,0,-1],[1,1,-1],[-1,1,-1]],.7],[[[1,0,1],[1,0,-1],[1,1,-1],[1,1,1]],.8],[[[-1,0,1],[-1,0,-1],[-1,1,-1],[-1,1,1]],.8],[[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],1]]){const v=rgb(col,k),p=q.map(a=>P(...a));for(const i of [0,1,2,0,2,3])out.push(...p[i],v,0)}}
 const HUES=['#1f7ae0','#f29a0c','#e0302c','#1fa653','#7a50dc'].map(h=>rgb(h));
-// the person's pictures: flat art that always turns to the player. Missing ones fall back to the first, and that one to the blocky person below
-const ART={help:'rescue-help.webp',happy:'rescue-happy.webp',fly:'rescue-fly.webp'},PIC={};let P2=null,bPic,u2={};
+// the person's pictures: flat art that always turns to the player. Each file is a 3 x 2 sheet of poses, all the same size and lined up at the belt. Missing ones fall back to the first, and that one to the blocky person below
+const ART={help:'rescue-help-poses.webp',happy:'rescue-happy-poses.webp',fly:'rescue-fly-poses.webp'},PIC={};let P2=null,bPic,u2={};
 function loadArt(){for(const k in ART)if(ART[k]){const i=new Image();i.onload=()=>{try{if(!P2){P2=gl.createProgram();
    gl.attachShader(P2,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec2 t;uniform mat4 m;varying vec2 v;void main(){v=t;gl_Position=m*vec4(p,1.);}'));
    gl.attachShader(P2,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D s;void main(){vec4 c=texture2D(s,v);if(c.a<.06)discard;gl_FragColor=c;}'));
    gl.bindAttribLocation(P2,0,'p');gl.bindAttribLocation(P2,1,'t');gl.linkProgram(P2);u2={m:gl.getUniformLocation(P2,'m')};bPic=gl.createBuffer()}
   // sized to powers of two so it can be shrunk smoothly
-  const c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(i,0,0,512,512);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  PIC[k]={t,w:i.width/i.height};dirty=true}catch(e){}};i.src=ART[k]}}
-const TALL=5.4,STRAP=[-0.165,0.166],swing=now=>calm?0:Math.sin(now*.0021)*.12;// STRAP: where the parachute ties on, as a share of his height from the middle
-let shot=null; // what to draw this frame: [picture, feet, rock, hop, stretch]
-function drawPic(){if(!shot)return;const [k,c,rock,hop,st]=shot,a=PIC[k]||PIC.help,h=TALL*st,w=TALL*a.w/Math.sqrt(st)/2,C=Math.cos(rock),S=Math.sin(rock),V=[];
- for(const [x,y] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){const X=x*w*C-y*h*S,Y=x*w*S+y*h*C;V.push(c[0]+B.r[0]*X,c[1]+hop+Y,c[2]+B.r[2]*X,(x+1)/2,1-y)}
+  const c=document.createElement('canvas');c.width=c.height=1024;c.getContext('2d').drawImage(i,0,0,1024,1024);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  PIC[k]={t};dirty=true}catch(e){}};i.src=ART[k]}}
+const TALL=5.4,swing=now=>calm?0:Math.sin(now*.0021)*.12,
+ STRAPS=[[-.177,.165],[-.289,.226],[-.226,.28],[-.215,.283],[-.256,.272]];// where the parachute ties on in each of its poses, as a share of his height from the middle
+// cheering, one beat after another: [pose, jumping]
+const CHEER=[[2,1],[2,1],[0,0],[0,0],[0,0],[3,1],[1,0],[1,0],[1,0],[2,1],[4,0],[4,0],[4,0],[3,1],[5,0],[5,0]],WAVE=[0,1,0,1,0,3,3,3,4,4,4,1,0,1];
+let air=0,shot=null; // air: the parachute pose. shot: what to draw this frame: [sheet, feet, rock, hop, stretch, pose, mirrored]
+function drawPic(){if(!shot)return;const [k,c,rock,hop,st,i,flip]=shot,a=PIC[k]||PIC.help,f=k=='fly'&&PIC.fly,u=TALL/(f?492:482),h=500*u*st,w=200*u/Math.sqrt(st),y0=f?TALL-h:-4*u,C=Math.cos(rock),S=Math.sin(rock),V=[],n=PIC[k]?i:0,U=n%3,W=n/3|0;
+ for(const [x,y] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){const q=y0+y*h,X=x*w*C-q*S,Y=x*w*S+q*C;V.push(c[0]+B.r[0]*X,c[1]+hop+Y,c[2]+B.r[2]*X,(U+.5+(flip?-x:x)*.495)/3,(W+.998-y*.996)/2)}
  gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(B.M));gl.bindTexture(gl.TEXTURE_2D,a.t);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);gl.useProgram(P);shot=null}
 // a little mechanic in a cap, waving for help (or cheering)
-function person(out,at_,now,turn,happy,fly){const t=now/1e3;
- if(PIC.help){shot=[fly?'fly':happy?'happy':'help',at_,fly?swing(now):calm?0:Math.sin(t*9)*.055,calm||fly?0:Math.abs(Math.sin(t*(happy?7:4.5)))*(happy?.8:.3),calm||fly?1:1+Math.sin(t*9)*.018];return}
+function person(out,at_,now,turn,happy,fly,k=0){const t=now/1e3;
+ if(PIC.help){if(fly){air=calm||k<.28?0:k<.5?1:k<.84?2+(t*1.5|0)%2:4;shot=['fly',at_,swing(now),0,1,air];return}
+  const wob=calm?1:1+Math.sin(t*9)*.012,beat=t/.42,q=beat%1;
+  if(happy){const [i,j]=calm?[0,0]:CHEER[(beat|0)%CHEER.length];shot=['happy',at_,0,j?4*q*(1-q)*1.5:0,j?1:wob,i];return}
+  // the last seconds: he runs from one edge of the roof to the other
+  if(!calm&&started&&!lost&&timeLeft<Math.max(10,T.limit*.15)){const R=clamp(Math.min(T.top[2],T.top[3])/2-.6,.5,2.2),x=Math.sin(t*2.6)*R,r=B.r||[1,0,0];shot=['help',[at_[0]+r[0]*x,at_[1],at_[2]+r[2]*x],Math.sin(t*13)*.05,Math.abs(Math.sin(t*13))*.35,1,2,Math.cos(t*2.6)<0];return}
+  const i=calm?0:WAVE[(t/.36|0)%WAVE.length];shot=['help',at_,calm?0:Math.sin(t*9)*.03,0,wob,i];return}
  const s=Math.sin(t*(happy?11:8)),hop=happy?Math.abs(Math.sin(t*6))*.7:0,c=[at_[0],at_[1]+hop,at_[2]],q=(x,y,z,w,h,d,k)=>cube(out,c,x,y,z,w,h,d,k,turn);
  for(const i of [-1,1]){q(i*.36,0,.1,.56,.34,.8,'#8a5a2b');q(i*.34,.34,0,.5,1.1,.55,'#3b4a66');q(i*(.95+.12*s*i),2.05,0,.36,1.25,.4,'#e8b48c');q(i*.86,1.75,0,.4,.5,.5,'#c8232c')}
  q(0,1.4,0,1.3,1.1,.72,'#c8232c');q(0,1.4,.02,.34,1.1,.74,'#1b1b1e');q(0,2.5,0,1,.95,.9,'#e8b48c');q(-.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(0,2.66,.44,happy?.44:.24,happy?.12:.2,.06,'#7a2a22');q(0,3.35,0,1.12,.34,1.02,'#26262b');q(0,3.35,.62,1,.12,.5,'#26262b')}
 function chute(out,c,turn,now){const n=10;
  // with the picture: swing with him, and run every line to the strap in his nearer hand
- if(PIC.fly&&now!=null){const a=swing(now),C=Math.cos(a),S=Math.sin(a),r=B.r||[1,0,0],U=(x,y)=>[c[0]+r[0]*(x*C-y*S),c[1]+x*S+y*C,c[2]+r[2]*(x*C-y*S)],tie=STRAP.map(x=>U(x*TALL,TALL*.985)),o=U(0,TALL+2.6),R0=3.7;
+ if(PIC.fly&&now!=null){const a=swing(now),C=Math.cos(a),S=Math.sin(a),r=B.r||[1,0,0],U=(x,y)=>[c[0]+r[0]*(x*C-y*S),c[1]+x*S+y*C,c[2]+r[2]*(x*C-y*S)],tie=STRAPS[air].map(x=>U(x*TALL,TALL*.985)),o=U(0,TALL+2.6),R0=3.7;
   for(let i=0;i<n;i++){const g=i/n*TAU+turn,h=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(q,R1,y)=>[o[0]+Math.cos(q)*R1-r[0]*S*y,o[1]+y,o[2]+Math.sin(q)*R1-r[2]*S*y];
    for(const [p,k] of [[P(g,R0,0),w],[P(h,R0,0),w],[P(h,R0*.65,1.6),w],[P(g,R0,0),w],[P(h,R0*.65,1.6),w],[P(g,R0*.65,1.6),w],[P(g,R0*.65,1.6),v],[P(h,R0*.65,1.6),v],[P(0,0,2.2),v]])out.push(...p,k,0);
    const e=P(g,R0,0),q=tie[(e[0]-o[0])*r[0]+(e[2]-o[2])*r[2]<0?0:1],m=.05;for(const z of [[-1,e],[1,e],[1,q],[-1,e],[1,q],[-1,q]])out.push(z[1][0]+r[0]*m*z[0],z[1][1],z[1][2]+r[2]*m*z[0],rgb('#d0d0d4'),0)}return}for(let i=0;i<n;i++){const a=i/n*TAU+turn,b=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(g,r,y)=>[c[0]+Math.cos(g)*r,c[1]+y,c[2]+Math.sin(g)*r];
@@ -743,7 +751,7 @@ function oops(){if(!LOOK||T.res)return;const o=$('oops');o.classList.remove('on'
 const GUNS={side:{h:170,w:191.0,x:2.3,y:32.3,rot:14},down:{h:230,w:95.1,x:47.5,y:227.2,rot:8},up:{h:230,w:77.0,x:38.5,y:2.8,rot:-8}};
 if(LOOK){const el=(h,at)=>{const d=document.createElement('template');d.innerHTML=h;at.append(d.content)};
  {const o=new Image();o.id='oops';o.alt='';o.src='look-oops.webp';document.querySelector('footer').before(o)}{const b=document.createElement('button');b.id='drill';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 7.500H6M6 5.500v4M6 4.500h11.500a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3H6zM12.500 10.500l1.500 8M18.500 10.500l1.500 8M12.500 18.500h9v2.500h-9zM12.800 13h-2"/></svg><span id="dl">Drill</span><b id="db" hidden></b><i id="dp"></i>';$('fuse').after(b)}
- {const d=document.createElement('div');d.id='gun';d.hidden=true;for(const k in GUNS){const i=new Image(GUNS[k].w,GUNS[k].h);i.src=`look-drill-${k}.webp`;i.alt='';i.id='gun-'+k;d.append(i)}document.querySelector('header').before(d)}{const c=document.createElement('canvas');c.id='fx';$('sheet').before(c)}el('<img id="pal" src="rescue-happy.webp" alt="" hidden>',$('card'));
+ {const d=document.createElement('div');d.id='gun';d.hidden=true;for(const k in GUNS){const i=new Image(GUNS[k].w,GUNS[k].h);i.src=`look-drill-${k}.webp`;i.alt='';i.id='gun-'+k;d.append(i)}document.querySelector('header').before(d)}{const c=document.createElement('canvas');c.id='fx';$('sheet').before(c)}el('<div id="pal" aria-hidden="true" hidden></div>',$('card'));
  document.querySelector('.logo').innerHTML='<img src="look-logo.webp" alt="10,000 Arrows">';
  const h=document.createElement('div');h.id='hero';h.innerHTML='<img src="look-hero.webp" alt="">';$('hgo').before(h);$('hlv').firstChild.textContent='Levels';const b=document.createElement('button');b.id='hst';b.innerHTML='<b>Style</b><span></span>';b.onclick=()=>styles(home_);$('hlv').after(b);el(`<button id="hshop">${COIN}<b>0</b><span>Shop</span></button>`,h);$('hshop').onclick=()=>shop();el('<div id="plus" aria-hidden="true"></div>',document.body)}
 const skinArt=k=>{const q=SKINS[k],c='rgb('+q.base.map(x=>Math.round(x*255))+')',d='M16 46V20H60';return`<svg viewBox="0 0 84 60" aria-hidden="true"><path d="${d}" style="stroke:${c};stroke-width:${q.line?11:8}"/>${q.line?`<path d="${d}" style="stroke:${q.line};stroke-width:11;stroke-dasharray:3 5;stroke-linecap:butt"/>`:''}<path d="M58 7L80 20L58 33Z" style="fill:${c};stroke:none"/>${q.head?`<circle cx="16" cy="46" r="12" style="fill:${c};stroke:none"/><path d="M10.500 40.500L21.500 51.500M21.500 40.500L10.500 51.500" style="stroke:#fff;stroke-width:4"/>`:''}</svg>`};
@@ -919,7 +927,7 @@ function frame(now){
   const s=26*t+120*t*t;if(s>m.end)return false;emit(dyn,slide(a,s),m.fuse?3:LOOK?HUES[a.id%HUES.length]:a.red?2:1,clamp((m.end-s)/15,.05,1)*1.15,m.wind?.57:.08,m.wind?-14-t*24:0);return true});
  if(G&&G.hold&&G.a.alive)preview(dyn,G.a,now);
  if(T.res){const [bx,bz,bw,bd,bh]=T.top,top=[bx+bw/2,bh,bz+bd/2],turn=B.yw??cam.yaw;
-  if(saveAt&&now>saveAt){const k=clamp((now-saveAt)/3600,0,1),R0=T.rad[0]+4,out=Math.min(1,k*3),c=[mix(top[0],Math.sin(turn)*R0+Math.cos(turn)*Math.sin(k*9)*1.2,out),(PIC.fly&&!PIC.happy?mix(top[1]+2,top[1]*.42,k)+(calm?0:Math.sin(now*.0016)*.35):Math.max(0,top[1]*(1-k)+(k<.1?k*30:3*(1-k)))),mix(top[2],Math.cos(turn)*R0-Math.sin(turn)*Math.sin(k*9)*1.2,out)];const up=k<1||PIC.fly&&!PIC.happy;person(dyn,c,now,turn,true,up);if(up)chute(dyn,c,turn,now);
+  if(saveAt&&now>saveAt){const k=clamp((now-saveAt)/3600,0,1),R0=T.rad[0]+4,out=Math.min(1,k*3),c=[mix(top[0],Math.sin(turn)*R0+Math.cos(turn)*Math.sin(k*9)*1.2,out),(PIC.fly&&!PIC.happy?mix(top[1]+2,top[1]*.42,k)+(calm?0:Math.sin(now*.0016)*.35):Math.max(0,top[1]*(1-k)+(k<.1?k*30:3*(1-k)))),mix(top[2],Math.cos(turn)*R0-Math.sin(turn)*Math.sin(k*9)*1.2,out)];const up=k<1||PIC.fly&&!PIC.happy;person(dyn,c,now,turn,true,up,k);if(up)chute(dyn,c,turn,now);
    if(k>=1&&!landed){landed=true;if(!pts.size&&!$('sheet').hidden){const w=winRoom();go({...cam,t:2.4,ppc:Math.min(17,w.h/8),y:w.y},700)}}}
   else person(dyn,top,now,turn,!left);
   flames(dyn,T.h*(1-timeLeft/T.limit),now,left?1:clamp(1-(now-(saveAt||now))/900,0,1))}
