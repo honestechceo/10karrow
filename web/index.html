@@ -80,7 +80,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 .look #card{position:relative;background:#fff;color:var(--ink);box-shadow:0 8px 0 #1b24502b}.look #card p{color:var(--dim)}.look #stars{color:var(--gold)!important}.look #stars i{color:#d5daea}
 .look #card button{background:#e9eef8;color:var(--ink)}.look #card button small{color:var(--dim)}.look #card button.main,.look #home #hgo{background:var(--red);color:#fff;box-shadow:0 5px 0 #951318;justify-content:center;font:400 20px/1.1 "Archivo Black","Arial Black",sans-serif}.look #card button.main:active,.look #home #hgo:active{transform:translateY(4px);box-shadow:0 1px 0 #951318}
 .look #card textarea{background:#f4f6fb;color:var(--ink);border-color:#c5cce0}.look #card textarea:focus{border-color:var(--ink)}.look #card #msg{color:var(--ink)}
-#pal{aspect-ratio:4/5;background:url(rescue-happy-poses.webp) 0 0/300% 200%;position:absolute;right:2px;bottom:100%;height:min(116px,14.500vh);margin-bottom:-10px;pointer-events:none;transform-origin:50% 100%}.look #pal{animation:pal .5s cubic-bezier(.3,1.600,.5,1) .25s backwards,cheer 5s step-end .9s infinite}@keyframes cheer{0%{background-position:0 0}16%{background-position:100% 0}24%{background-position:50% 0}44%{background-position:0 100%}52%{background-position:100% 0}60%{background-position:50% 100%}80%{background-position:100% 100%}}@keyframes pal{0%{transform:translateY(60%) scale(.5);opacity:0}}
+#pal{aspect-ratio:4/5;position:absolute;right:2px;bottom:100%;height:min(116px,14.500vh);margin-bottom:-10px;pointer-events:none;transform-origin:50% 100%}
 #oops{position:fixed;right:-6px;bottom:0;height:min(270px,36vh);pointer-events:none;transform:translateY(105%)}#oops.on{animation:oops 1.300s ease-in-out}@keyframes oops{18%,78%{transform:none}32%,56%{transform:rotate(-3deg)}44%,66%{transform:rotate(2deg)}}
 #drill{color:#6d7396}#drill.has{color:#b01c20}#drill.arm{background:var(--red);color:#fff}#drill.won{animation:pop .7s}#dp{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--red);transition:width .2s}#db{position:absolute;top:5px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;line-height:20px;text-align:center}.look footer{padding-left:10px;padding-right:10px}.look footer div{gap:4px}.look footer button{width:clamp(50px,16.800vw,84px);font-size:clamp(12px,3.300vw,13px)}.look #hb,.look #fb{right:8px}
 #gun{position:fixed;left:0;top:0;pointer-events:none;transform-origin:0 0}#gun img{display:block;max-width:none}
@@ -109,7 +109,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 .look #home button{margin:0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #1b245026;min-height:62px;padding:8px 14px}.look #home span{color:var(--dim);font-size:14px}.look #home #hgo{grid-column:1/-1;min-height:72px;gap:12px}.look #home #hgo b{font:inherit;font-size:25px}.look #home #hgo span{color:#fff;font:600 16px/1.2 -apple-system,"Helvetica Neue",Arial,sans-serif}.look #home #hta,.look #home #hlv,.look #home #hst{flex-direction:column;align-items:center;justify-content:center;gap:2px}.look #home b{font-size:16px}.look #home #hta,.look #home #hlv,.look #home #hst{padding:8px 4px;text-align:center}.look #home #hta span,.look #home #hlv span,.look #home #hst span{font-size:13px}
 .look #levels{background:var(--peg)}.look #levels p{color:var(--dim)}.look #levels p b,.look .links a{color:var(--ink)}.look .top button{background:var(--ink);color:#fff}.look .row button,.look .pack,.look .grid button{background:#fff;color:var(--ink);box-shadow:0 3px 0 #1b24501c}.look .pack span,.look .grid span{color:var(--dim)}.look .grid .next{background:var(--red);color:#fff}.look .grid .next span{color:#fff}.look .grid .done{background:var(--tint);color:#10162f}.look .grid .done span{color:#10162f}.look .grid button:disabled{background:#ffffff80;color:#666d8e;box-shadow:none}.look .grid button:disabled span{color:#666d8e}
 @media(max-height:640px){.look .logo img{max-height:25vh}.look #home #hgo{min-height:60px}.look #home>div{gap:9px}#skins{grid-template-columns:repeat(3,1fr);gap:7px}.look #card #skins button{min-height:80px;padding:6px 2px;font-size:13px;text-align:center}#skins svg{width:64px;height:42px}}
-@media(prefers-reduced-motion:reduce){#hero>img,.look #pal{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#hero>img{animation:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="Puzzle board. Tap an arrow to free it, drag to turn the view."></canvas>
 <div id="flash"></div>
@@ -388,30 +388,92 @@ function loadArt(){for(const k in ART)if(ART[k]){const i=new Image();i.onload=()
    gl.bindAttribLocation(P2,0,'p');gl.bindAttribLocation(P2,1,'t');gl.linkProgram(P2);u2={m:gl.getUniformLocation(P2,'m'),o:gl.getUniformLocation(P2,'o')};bPic=gl.createBuffer()}
   // sized to powers of two so it can be shrunk smoothly
   const c=document.createElement('canvas');c.width=c.height=1024;c.getContext('2d').drawImage(i,0,0,1024,1024);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  PIC[k]={t};dirty=true}catch(e){}};i.src=ART[k]}}
-const TALL=5.4,swing=now=>calm?0:Math.sin(now*.0021)*.12,
- STRAPS=[[-.177,.165],[-.289,.226],[-.226,.28],[-.215,.283],[-.256,.272]];// where the parachute ties on in each of its poses, as a share of his height from the middle
-// cheering, one beat after another: [pose, jumping]
-const CHEER=[[2,1],[2,1],[0,0],[0,0],[0,0],[3,1],[1,0],[1,0],[1,0],[2,1],[4,0],[4,0],[4,0],[3,1],[5,0],[5,0]],WAVE=[0,1,0,1,0,3,3,3,4,4,4,1,0,1];
-let air=0,shot=null; // air: the parachute pose. shot: what to draw this frame: [sheet, feet, rock, hop, stretch, pose, mirrored]
-function drawPic(){if(!shot)return;const [k,c,rock,hop,st,i,flip]=shot,a=PIC[k]||PIC.help,f=k=='fly'&&PIC.fly,u=TALL/(f?492:482),h=500*u*st,w=200*u/Math.sqrt(st),y0=f?TALL-h:-4*u,C=Math.cos(rock),S=Math.sin(rock),V=[],n=PIC[k]?i:0,U=n%3,W=n/3|0;
- for(const [x,y] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]]){const q=y0+y*h,X=x*w*C-q*S,Y=x*w*S+q*C;V.push(c[0]+B.r[0]*X,c[1]+hop+Y,c[2]+B.r[2]*X,(U+.5+(flip?-x:x)*.495)/3,(W+.998-y*.996)/2)}
- gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(B.M));gl.uniform1f(u2.o,1);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
- gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);gl.useProgram(P);shot=null}
+  {const q=document.createElement('canvas');q.width=240;q.height=200;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,240,200);let al=null;try{const d=g.getImageData(0,0,240,200).data;al=new Uint8Array(48000).map((_,n)=>d[n*4+3])}catch(e){}PIC[k]={t,al}}dirty=true}catch(e){}};i.src=ART[k]}}
+const TALL=5.4,swing=now=>calm?0:Math.sin(now*.0021)*.12;
+/* ---------- the mechanic's skeleton. Every pose is bent over 18 bones, so he moves from one drawing into the next instead of jumping ----------
+   JOINTS: where the joints are in each drawing (400 x 500): belt, neck, cap, then shoulder, elbow, hand (left of the picture, right of it), then knee, ankle, boot (left, right), and where the parachute ties on */
+const JOINTS={help:['202,275 202,160 195,15 150,185 108,128 78,72 250,185 285,125 312,70 145,375 140,440 135,475 238,375 238,440 250,475','200,298 180,185 145,42 130,205 75,215 35,152 222,190 270,172 280,95 135,370 115,440 110,475 255,375 228,440 248,465','202,292 215,182 215,32 155,190 110,195 125,120 250,205 295,215 310,148 145,385 85,375 62,375 240,385 245,440 280,445','200,310 218,205 215,38 145,215 105,180 158,92 258,215 315,180 288,92 140,385 115,440 108,475 265,365 250,440 275,465','200,315 218,212 225,48 150,215 118,250 175,182 260,220 278,278 350,255 140,380 125,440 122,475 268,375 258,440 285,465'],
+fly:['202,292 202,180 195,42 152,205 125,160 110,70 250,205 270,160 285,70 145,375 135,425 128,465 250,375 255,425 270,465 113,0 283,0','198,297 195,195 178,63 145,205 95,195 82,112 235,200 275,180 288,112 125,375 95,372 72,370 245,390 200,400 190,440 58,0 312,0','200,322 208,230 210,97 180,230 125,220 120,142 255,230 305,225 305,142 105,340 105,385 70,400 235,375 200,420 170,445 89,0 338,0','200,292 212,210 225,80 180,212 125,200 122,130 262,212 320,205 315,130 90,325 95,365 55,385 225,345 195,400 165,430 94,0 339,0','202,310 205,228 208,97 170,230 118,225 120,165 255,230 305,225 292,165 118,340 128,400 110,440 238,360 240,420 232,462 74,0 334,0'],
+happy:['202,300 202,185 195,38 145,205 110,165 103,65 245,205 285,240 262,205 145,390 140,445 130,480 240,390 240,445 255,480','198,302 198,198 185,50 145,215 108,175 65,95 240,215 275,175 312,95 145,395 140,445 130,480 240,395 240,445 258,480','202,304 195,198 170,50 145,215 105,180 55,100 235,205 275,160 285,75 150,400 105,405 85,430 265,395 215,410 212,450','202,288 198,180 188,40 145,195 115,160 125,65 240,200 265,245 288,205 145,385 135,440 132,475 265,350 240,380 235,420','200,295 198,185 180,37 140,205 110,255 100,320 240,210 282,245 265,205 145,390 140,440 130,480 240,390 240,440 255,480','188,283 190,175 180,37 135,195 100,150 98,62 225,200 265,220 242,190 130,380 132,440 120,480 220,380 225,440 240,480']};
+// bones: from joint, to joint, thickness, drawing order (arms over head over body over legs). Joints 17 and 18 are the hips
+const BONES=[[0,1,40,2],[1,2,46,3],[1,3,0],[3,4,20,4],[4,5,19,4],[1,6,0],[6,7,20,4],[7,8,19,4],[0,17,20,1],[17,9,26,1],[9,10,24,1],[10,11,24,1],[0,18,20,1],[18,12,26,1],[12,13,24,1],[13,14,24,1],[5,15,9,0],[8,16,9,0]],
+ ALONG=[[0,1,2,3,4,5,6,7,16,17],[1],[2,3,4,16],[3,4,16],[4,16],[5,6,7,17],[6,7,17],[7,17],[8,9,10,11],[9,10,11],[10,11],[11],[12,13,14,15],[13,14,15],[14,15],[15],[16],[17]],poses={};
+const solve=S=>{const J=[[S.x,S.y]];for(let b=0;b<18;b++){const B=BONES[b],f=J[B[0]];J[B[1]]=[f[0]+Math.cos(S.a[b])*S.l[b],f[1]+Math.sin(S.a[b])*S.l[b]]}return J};
+// one drawing cut into small squares, each tied to the bones near it
+function rigOf(id){if(poses[id])return poses[id];const [k,i]=[id.slice(0,-1),+id.slice(-1)],Y=k=='fly'?492:496,J=JOINTS[k][i].split(' ').map(q=>{const [x,y]=q.split(',');return[x-200,Y-y]});
+ if(!J[15]){J[15]=[J[5][0],J[5][1]+9];J[16]=[J[8][0],J[8][1]+9]}J[17]=[J[0][0]-24,J[0][1]-18];J[18]=[J[0][0]+24,J[0][1]-18];
+ const S={x:J[0][0],y:J[0][1],a:[],l:[]};for(const [f,t] of BONES){const x=J[t][0]-J[f][0],y=J[t][1]-J[f][1];S.a.push(Math.atan2(y,x));S.l.push(Math.hypot(x,y))}
+ const al=PIC[k].al,G=5,nx=80,ny=100,ink=(x,y)=>x<0||y<0||x>=nx||y>=ny?0:al?al[((i/3|0)*100+y)*240+i%3*80+x]:255,full=(x,y)=>{for(let q=-1;q<2;q++)for(let p=-1;p<2;p++)if(ink(x+p,y+q)>3)return true;return false};
+ // body parts: 0 body, 1 head, 2 and 3 arms, 4 and 5 legs. A hand that touches his head in the drawing must not drag it along, so each square follows only the bones of its own part
+ const part=[0,1,0,2,2,0,3,3,0,4,4,4,0,5,5,5,2,3],may=[[0,1,3,6,8,9,12,13],[0,1],[0,3,4,16],[0,6,7,17],[0,8,9,10,11],[0,12,13,14,15]],far=(px,py,b)=>{const [f,t,r]=BONES[b],A=J[f],C=J[t],ux=C[0]-A[0],uy=C[1]-A[1],q=clamp(((px-A[0])*ux+(py-A[1])*uy)/(ux*ux+uy*uy),0,1);return Math.hypot(px-A[0]-ux*q,py-A[1]-uy*q)/r};
+ const at_={},V=[],W=[],Q=[],vert=(x,y,g)=>{const n=(y*81+x)*6+g;if(at_[n]!=null)return at_[n];const px=x*G-200,py=Y-y*G,w=new Float32Array(18);let sum=0;for(const b of may[g])if(b<16||k=='fly')sum+=w[b]=1/(.02+far(px,py,b)**6);for(const b of may[g])w[b]/=sum;
+  V.push(px,py,(i%3+clamp(x/nx,.004,.996))/3,((i/3|0)+clamp(y/ny,.003,.997))/2);const u=[];for(let b=0;b<18;b++)if(w[b]>.004)u.push(b,w[b]);W.push(u);return at_[n]=W.length-1};
+ const own=(x,y)=>{let m=1e9,g=0;for(let b=0;b<18;b++)if(BONES[b][2]&&(b<16||k=='fly')){const d=far(x*G+2.5-200,Y-y*G-2.5,b);if(d<m){m=d;g=part[b]}}return g},O=new Int8Array(nx*ny).fill(-1),rank=[2,3,4,4,1,1],sides=(n,f)=>{const x=n%nx;if(x)f(n-1);if(x<nx-1)f(n+1);if(n>=nx)f(n-nx);if(n<nx*(ny-1))f(n+nx)};
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(ink(x,y)>110)O[y*nx+x]=own(x,y);
+ // a scrap that is cut off from the rest of its part really belongs to what it touches: a bit of cap beside a fist
+ for(let pass=0;pass<2;pass++){const seen=new Uint8Array(nx*ny),L=[[],[],[],[],[],[]];for(let n=0;n<O.length;n++)if(O[n]>=0&&!seen[n]){const g=O[n],q=[n];seen[n]=1;for(let h=0;h<q.length;h++)sides(q[h],m=>{if(!seen[m]&&O[m]==g){seen[m]=1;q.push(m)}});L[g].push(q)}
+  for(const c of L){c.sort((a,b)=>b.length-a.length);for(const q of c.slice(1)){const v=[0,0,0,0,0,0];for(const n of q)sides(n,m=>{if(O[m]>=0&&O[m]!=O[n])v[O[m]]++});const g=v.indexOf(Math.max(...v));if(v[g]&&!(k=='fly'&&O[q[0]]>1&&O[q[0]]<4))for(const n of q)O[n]=g}}}
+ // the soft edge goes with the nearest solid square
+ for(let r=0;r<4;r++){const P_=O.slice();for(let n=0;n<O.length;n++)if(O[n]<0&&full(n%nx,n/nx|0)){let g=-1;sides(n,m=>{if(g<0&&P_[m]>=0)g=P_[m]});if(g>=0)O[n]=g}}
+ const put=(x,y,g)=>{const a=vert(x,y,g),b=vert(x+1,y,g),c=vert(x,y+1,g),d=vert(x+1,y+1,g);Q.push([rank[g],[a,b,c,c,b,d]])};
+ // where a limb joins the body, both sides overlap a little so no gap can open
+ O.forEach((g,n)=>{if(g<0)return;const x=n%nx,y=n/nx|0,S_=new Set([g]);for(let q=-3;q<4;q++)for(let p=-3;p<4;p++){const X=x+p,Z=y+q,h=X<0||Z<0||X>=nx||Z>=ny?-1:O[Z*nx+X];if(h>=0&&h!=g)S_.add(!h||!g?h:far(x*G-197,Y-y*G-3,0)<1.5?0:g)}for(const h of S_)put(x,y,h)});
+ Q.sort((a,b)=>a[0]-b[0]);const ix=gl.createBuffer(),I=new Uint16Array(Q.flatMap(q=>q[1]));gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);
+ return poses[id]={S,J,V,W,ix,n:I.length,k}}
+const turnBy=(S,b,d)=>{for(const q of ALONG[b])S.a[q]+=d},near1=(a,b)=>b+Math.atan2(Math.sin(a-b),Math.cos(a-b));
+const mixS=(A,C,k)=>({x:mix(A.x,C.x,k),y:mix(A.y,C.y,k),a:A.a.map((q,i)=>{const t=near1(C.a[i],q);return mix(q,t,k)}),l:A.l.map((q,i)=>mix(q,C.l[i],k))});
+// keeps a boot where it stands while the body moves: bends the knee to fit
+function plant(S,b,to){const J=solve(S),h=J[BONES[b][0]],x=to[0]-h[0],y=to[1]-h[1],d=Math.hypot(x,y),p=S.l[b],q=S.l[b+1],z=Math.max(1,d/(p+q)*1.0001),P_=p*z,Q_=q*z,A=Math.atan2(y,x),bend=Math.sin(near1(S.a[b+1],S.a[b])-S.a[b])>=0?1:-1,foot=S.a[b+2],c=Math.acos(clamp((P_*P_+d*d-Q_*Q_)/(2*P_*d),-1,1));
+ S.a[b]=A-bend*c;S.l[b]=P_;const kx=h[0]+Math.cos(S.a[b])*P_,ky=h[1]+Math.sin(S.a[b])*P_;S.a[b+1]=Math.atan2(to[1]-ky,to[0]-kx);S.l[b+1]=Q_;S.a[b+2]=foot}
+// what he is doing: on his way from one pose (or from wherever he was) to the next
+function Puppet(){this.b='';this.a='';this.t0=0;this.ms=1;this.from=null}
+Puppet.prototype={
+ k(now){return clamp((now-this.t0)/this.ms,0,1)},
+ now_(now){const x=this.k(now),k=x>=1?1:1+1.9*(x-1)**3+.9*(x-1)**2;return this.from&&x<1?mixS(this.from,rigOf(this.b).S,k):mixS(rigOf(this.b).S,rigOf(this.b).S,0)},
+ go(id,now,ms=340){if(this.b==id)return;if(this.b){this.from=this.now_(now);if(this.k(now)>.5||!this.a)this.a=this.b}else this.from=null;this.b=id;this.t0=now;this.ms=this.from?ms:1},
+ // put(x,y) places a point of him; M is the camera
+ draw(S,now,put,M){const x=this.k(now),J=solve(S),two=x<1&&this.from&&this.a&&this.a!=this.b;if(two)paintPose(this.a,J,put,M,Math.min(1,2-2*x));paintPose(this.b,J,put,M,two?Math.min(1,2*x):1);return J}};
+function paintPose(id,J,put,M,o){if(o<=.01)return;const R=rigOf(id),n=R.W.length,m=[];
+ BONES.forEach(([f,t],b)=>{const A=R.J[f],C=R.J[t],P_=J[f],Q_=J[t],l=Math.hypot(C[0]-A[0],C[1]-A[1])||1,L=Math.hypot(Q_[0]-P_[0],Q_[1]-P_[1])||1,ux=(C[0]-A[0])/l,uy=(C[1]-A[1])/l,vx=(Q_[0]-P_[0])/L,vy=(Q_[1]-P_[1])/L,z=L/l;
+  const a=vx*z*ux+vy*uy,c=vx*z*uy-vy*ux,d=vy*z*ux-vx*uy,e=vy*z*uy+vx*ux;m.push([a,c,d,e,P_[0]-a*A[0]-c*A[1],P_[1]-d*A[0]-e*A[1]])});
+ const D=new Float32Array(n*5);for(let i=0;i<n;i++){const x=R.V[i*4],y=R.V[i*4+1],w=R.W[i];let X=0,Y=0;for(let b=0;b<w.length;b+=2){const q=w[b+1],T_=m[w[b]];X+=q*(T_[0]*x+T_[1]*y+T_[4]);Y+=q*(T_[2]*x+T_[3]*y+T_[5])}const p=put(X,Y);D[i*5]=p[0];D[i*5+1]=p[1];D[i*5+2]=p[2];D[i*5+3]=R.V[i*4+2];D[i*5+4]=R.V[i*4+3]}
+ gl.useProgram(P2);gl.uniformMatrix4fv(u2.m,false,new Float32Array(M));gl.uniform1f(u2.o,o);gl.bindTexture(gl.TEXTURE_2D,PIC[R.k].t);gl.bindBuffer(gl.ARRAY_BUFFER,bPic);gl.bufferData(gl.ARRAY_BUFFER,D,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,R.ix);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawElements(gl.TRIANGLES,R.n,gl.UNSIGNED_SHORT,0);gl.depthMask(true);gl.disable(gl.BLEND);gl.useProgram(P)}
+// small moves on top of a pose, so he is never still: w waving arms, h shaking head, p pumping the raised fist, s swaying
+const LIFE={help0:{w:1,s:1},help1:{w:.8,s:1},help3:{h:1,s:.8},help4:{w:.35,h:.6,s:.8},happy0:{p:1,s:1},happy1:{w:.7,s:1},happy4:{p:.5,s:1},happy5:{p:1,s:1}};
+function liven(S,u,t,c,ground){const A=LIFE[u.a]||{},C=LIFE[u.b]||{},k=u.from?u.k(t*1e3):1,g=n=>mix(A[n]||0,C[n]||0,k),w=g('w'),h=g('h'),p=g('p'),s=g('s'),J=ground?solve(S):0;
+ S.y-=c*27+(1-Math.cos(t*8.4))*4*s;S.x+=Math.sin(t*4.2)*4*s;turnBy(S,0,-Math.sin(t*4.2)*.035*s+c*.05);{const z=Math.sin(t*4.2-.6)*.06*s*(1-h)+Math.sin(t*13)*.06*h;turnBy(S,1,z);turnBy(S,2,z*h);turnBy(S,5,z*h)}
+ turnBy(S,3,Math.sin(t*8.4)*.13*w+Math.sin(t*9.5)*.1*p+c*.28);turnBy(S,4,Math.sin(t*8.4-.8)*.3*w+Math.sin(t*9.5-.7)*.2*p);turnBy(S,6,-Math.sin(t*8.4+.9)*.13*w-c*.28);turnBy(S,7,-Math.sin(t*8.4+.1)*.3*w-Math.sin(t*9.5)*.07*p);
+ if(ground){plant(S,9,J[10]);plant(S,13,J[13])}}
+// cheering: [pose, seconds, jump]. A jump bends the knees, flies, and lands softly in the next pose
+const CHEER=[[2,.95,1],[1,1.5],[3,.95,1],[0,1.5],[2,.95,1],[5,1.4],[4,1.2]],PANIC=[[0,1.5],[1,1.3],[3,1.4],[4,1.3]],cycle=(L,t)=>{let x=t%L.reduce((a,q)=>a+q[1],0);for(let i=0;;i++){if(x<L[i][1])return[L[i],x/L[i][1],L[(i+1)%L.length]];x-=L[i][1]}},bump=(x,a,b)=>x<=a||x>=b?0:Math.sin(Math.PI*(x-a)/(b-a))**2;
+function cheer(u,now){const t=now/1e3,[q,x,next]=cycle(CHEER,(now-u.since)/1e3);let hop=0,c=0;if(q[2]){const y=clamp((x-.2)/.6,0,1);hop=4*y*(1-y);c=bump(x,0,.3)+bump(x,.74,1.05)*.8;if(!u.b||x>.16&&x<.6)u.go('happy'+q[0],now,260);else if(x>=.6)u.go('happy'+next[0],now,300)}else u.go('happy'+q[0],now);
+ const S=u.now_(now);liven(S,u,t,c,!hop);return[S,hop]}
+let air=null,act=null,shot=null; // air: where the parachute ties on now. shot: what to draw this frame: [person, bones, feet, rock, hop, mirror]
+function drawPic(){if(!shot)return;const [u,S,c,rock,hop,flip]=shot,z=TALL/482,C=Math.cos(rock),N=Math.sin(rock),r=B.r||[1,0,0];u.draw(S,performance.now(),(X,Y)=>{const x=X*z*flip,y=Y*z;return[c[0]+r[0]*(x*C-y*N),c[1]+hop+x*N+y*C,c[2]+r[2]*(x*C-y*N)]},B.M);shot=null}
+// the same man on the win card: he stands behind its top edge
+const pal=new Puppet();let palAt=0;const palOn=()=>LOOK&&PIC.happy&&!$('pal').hidden&&!$('sheet').hidden;
+function drawPal(now){if(!palOn()){palAt=0;pal.b='';return}if(!palAt){palAt=now;pal.since=now+350;pal.b=pal.a='';pal.from=null}const q=$('pal').getBoundingClientRect(),e=clamp((now-palAt-250)/420,0,1),up=1+2.2*(e-1)**3+1.2*(e-1)**2,z=q.height/482,X0=q.left+q.width/2,Y0=q.bottom-4;let S,hop=0;
+ if(calm||now<pal.since){pal.go('happy0',now);S=pal.now_(now)}else[S,hop]=cheer(pal,now);gl.disable(gl.DEPTH_TEST);pal.draw(S,now,(x,y)=>[X0+x*z,Y0-(y+hop*70)*z*(calm?1:up)+(calm?0:(1-up)*20),0],[2/VW,0,0,0,0,-2/VH,0,0,0,0,1,0,-1,1,0,1]);gl.enable(gl.DEPTH_TEST)}
 // a little mechanic in a cap, waving for help (or cheering)
 function person(out,at_,now,turn,happy,fly,k=0){const t=now/1e3;
- if(PIC.help){if(fly){air=calm||k<.28?0:k<.5?1:k<.84?2+(t*1.5|0)%2:4;shot=['fly',at_,swing(now),0,1,air];return}
-  const wob=calm?1:1+Math.sin(t*9)*.012,beat=t/.42,q=beat%1;
-  if(happy){const [i,j]=calm?[0,0]:CHEER[(beat|0)%CHEER.length];shot=['happy',at_,0,j?4*q*(1-q)*1.5:0,j?1:wob,i];return}
+ if(PIC.help&&PIC.happy&&PIC.fly){if(!act||act.key!=T)act=Object.assign(new Puppet(),{key:T,since:now,mode:'',face:1});const u=act,mode=fly?'fly':happy?'happy':'help';if(u.mode!=mode){u.mode=mode;u.since=now}
+  if(fly){u.go('fly'+(calm?0:k<.26?0:k<.48?1:k<.66?2:k<.84?3:4),now,520);const S=u.now_(now);if(!calm){const q=Math.sin(t*3.1);turnBy(S,9,.16*q);turnBy(S,10,.14*Math.sin(t*3.1-.9));turnBy(S,13,-.14*q);turnBy(S,14,-.14*Math.sin(t*3.1-.9));turnBy(S,1,.05*Math.sin(t*2.3))}
+   const J=solve(S);air=[15,16].map(i=>J[i][0]*TALL/482);shot=[u,S,at_,swing(now),0,1];return}
+  if(happy){if(calm){u.go('happy0',now);shot=[u,u.now_(now),at_,0,0,1];return}const [S,hop]=cheer(u,now);shot=[u,S,at_,0,hop*1.6,1];u.face=1;return}
   // the last seconds: he runs from one edge of the roof to the other
-  if(!calm&&started&&!lost&&timeLeft<Math.max(10,T.limit*.15)){const R=clamp(Math.min(T.top[2],T.top[3])/2-.6,.5,2.2),x=Math.sin(t*2.6)*R,r=B.r||[1,0,0];shot=['help',[at_[0]+r[0]*x,at_[1],at_[2]+r[2]*x],Math.sin(t*13)*.05,Math.abs(Math.sin(t*13))*.35,1,2,Math.cos(t*2.6)<0];return}
-  const i=calm?0:WAVE[(t/.36|0)%WAVE.length];shot=['help',at_,calm?0:Math.sin(t*9)*.03,0,wob,i];return}
+  if(!calm&&started&&!lost&&timeLeft<Math.max(10,T.limit*.15)){const W=clamp(Math.min(T.top[2],T.top[3])/2-.6,.5,2.2),q=t*2.1,x=Math.sin(q)*W,r=B.r||[1,0,0],p=t*13,m=(1-Math.cos(p))/2,w=(1-Math.cos(p+Math.PI))/2,sw=Math.sin(p);u.go('help2',now,260);const S=u.now_(now),e=u.k(now),H=rigOf('help2').S;
+   // legs trade places: one drawing holds the back leg and the front leg, and each leg swings between the two
+   for(const [b,y,f] of [[9,m,sw],[13,w,-sw]])for(let i=0;i<3;i++){const g=mix(H.a[9+i],near1(H.a[13+i],H.a[9+i]),y)-(i?.55*Math.max(0,f):0);S.a[b+i]=mix(S.a[b+i],near1(g,S.a[b+i]),e);S.l[b+i]=mix(S.l[b+i],mix(H.l[9+i],H.l[13+i],y),e)}
+   turnBy(S,0,-.06+.04*Math.sin(p*2));turnBy(S,1,.06*Math.sin(p*2-.7));turnBy(S,3,.22*sw);turnBy(S,4,.3*Math.sin(p-.8));turnBy(S,6,.22*sw);turnBy(S,7,.3*Math.sin(p-.8));
+   shot=[u,S,[at_[0]+r[0]*x,at_[1],at_[2]+r[2]*x],0,.12+Math.abs(Math.sin(p+.8))*.32,(Math.cos(q)<0?-1:1)*Math.max(.45,Math.min(1,Math.abs(Math.cos(q))*7))];return}
+  const [q]=cycle(PANIC,(now-u.since)/1e3);u.go('help'+(calm?0:q[0]),now,380);const S=u.now_(now);if(!calm)liven(S,u,t,0,true);shot=[u,S,at_,0,0,1];return}
  const s=Math.sin(t*(happy?11:8)),hop=happy?Math.abs(Math.sin(t*6))*.7:0,c=[at_[0],at_[1]+hop,at_[2]],q=(x,y,z,w,h,d,k)=>cube(out,c,x,y,z,w,h,d,k,turn);
  for(const i of [-1,1]){q(i*.36,0,.1,.56,.34,.8,'#8a5a2b');q(i*.34,.34,0,.5,1.1,.55,'#3b4a66');q(i*(.95+.12*s*i),2.05,0,.36,1.25,.4,'#e8b48c');q(i*.86,1.75,0,.4,.5,.5,'#c8232c')}
  q(0,1.4,0,1.3,1.1,.72,'#c8232c');q(0,1.4,.02,.34,1.1,.74,'#1b1b1e');q(0,2.5,0,1,.95,.9,'#e8b48c');q(-.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(.22,2.9,.44,.14,.18,.08,'#1b1b1e');q(0,2.66,.44,happy?.44:.24,happy?.12:.2,.06,'#7a2a22');q(0,3.35,0,1.12,.34,1.02,'#26262b');q(0,3.35,.62,1,.12,.5,'#26262b')}
 function chute(out,c,turn,now){const n=10;
  // with the picture: swing with him, and run every line to the strap in his nearer hand
- if(PIC.fly&&now!=null){const a=swing(now),C=Math.cos(a),S=Math.sin(a),r=B.r||[1,0,0],U=(x,y)=>[c[0]+r[0]*(x*C-y*S),c[1]+x*S+y*C,c[2]+r[2]*(x*C-y*S)],tie=STRAPS[air].map(x=>U(x*TALL,TALL*.985)),o=U(0,TALL+2.6),R0=3.7;
+ if(PIC.fly&&now!=null){const a=swing(now),C=Math.cos(a),S=Math.sin(a),r=B.r||[1,0,0],U=(x,y)=>[c[0]+r[0]*(x*C-y*S),c[1]+x*S+y*C,c[2]+r[2]*(x*C-y*S)],tie=(air||[-.9,.9]).map(x=>U(x,TALL*.985)),o=U(0,TALL+2.6),R0=3.7;
   for(let i=0;i<n;i++){const g=i/n*TAU+turn,h=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(q,R1,y)=>[o[0]+Math.cos(q)*R1-r[0]*S*y,o[1]+y,o[2]+Math.sin(q)*R1-r[2]*S*y];
    for(const [p,k] of [[P(g,R0,0),w],[P(h,R0,0),w],[P(h,R0*.65,1.6),w],[P(g,R0,0),w],[P(h,R0*.65,1.6),w],[P(g,R0*.65,1.6),w],[P(g,R0*.65,1.6),v],[P(h,R0*.65,1.6),v],[P(0,0,2.2),v]])out.push(...p,k,0);
    const e=P(g,R0,0),q=tie[(e[0]-o[0])*r[0]+(e[2]-o[2])*r[2]<0?0:1],m=.05;for(const z of [[-1,e],[1,e],[1,q],[-1,e],[1,q],[-1,q]])out.push(z[1][0]+r[0]*m*z[0],z[1][1],z[1][2]+r[2]*m*z[0],rgb('#d0d0d4'),0)}return}for(let i=0;i<n;i++){const a=i/n*TAU+turn,b=(i+1)/n*TAU+turn,v=rgb(i%2?'#ffffff':'#ff5a36'),w=rgb(i%2?'#dcdce0':'#d9442a'),P=(g,r,y)=>[c[0]+Math.cos(g)*r,c[1]+y,c[2]+Math.sin(g)*r];
@@ -847,7 +909,7 @@ function rescueMenu(){if(arm)disarm();save();let up=1;while(up<RESCUES.length&&S
  $('levels').innerHTML=`<div><div class="top"><h2>Time attack</h2><button data-h="1">Main menu</button></div><p>Someone is stuck on the roof and fire is climbing the building. Clear every arrow in time to save them. A mistake costs ${RULES.rescue.miss} seconds and a hint costs ${RULES.rescue.hint}.</p><div class="grid">${RESCUES.map((r,i)=>{const n=i+1,d=SAVED[n];return`<button data-k="R${n}" ${n>up?'disabled':''} class="${d?'done':n==up?'next':''}" style="--tint:#ff9a3c" aria-label="Rescue ${n}${d?`, saved, ${d.s} of 3 stars, best time ${mmss(d.t)}`:n>up?', locked':''}"><b>${n}</b><span>${d?'★'.repeat(d.s)+' '+mmss(d.t):n>up?'Locked':'Rescue'}</span></button>`}).join('')}</div></div>`;
  $('levels').hidden=false;$('levels').scrollTop=0}
 /* ---------- sheet ---------- */
-function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';for(const i of ['keeper','giftman'])if($(i))$(i).remove();$('stars').hidden=!stars;if(LOOK){$('pal').hidden=!low||!!T.res;if(low)party()}$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=words(h);$('sp').textContent=words(p);const b=$('sb');b.textContent='';
+function sheet(h,p,btns,low,stars){$('sheet').className=low?'low':'';for(const i of ['keeper','giftman'])if($(i))$(i).remove();$('stars').hidden=!stars;if(LOOK){dirty=true;$('pal').hidden=!low||!!T.res;if(low)party()}$('sb').onclick=null;if(stars)$('stars').innerHTML=starHTML(stars);$('sh').textContent=words(h);$('sp').textContent=words(p);const b=$('sb');b.textContent='';
  for(const [label,note,fn,main] of btns){const e=document.createElement('button');e.textContent=label;if(main)e.className='main';if(note){const s=document.createElement('small');s.textContent=note;e.append(s)}e.onclick=()=>{$('sheet').hidden=true;fn()};b.append(e)}
  $('sheet').hidden=false}
 const clock=s=>{s=Math.round(s);const h=s/3600|0,m=(s%3600)/60|0;return h?`${h} h ${m} min`:m?`${m} min ${s%60} s`:`${s} s`};
@@ -972,7 +1034,7 @@ function frame(now){
  if(fly){const k=clamp((now-fly.t0)/fly.ms,0,1),q=ease(k);for(const p of KEYS)cam[p]=mix(fly.from[p],fly.to[p],q);cam.ppc=fly.from.ppc*(fly.to.ppc/fly.from.ppc)**q;if(k>=1)fly=null;dirty=true}
  if(!pts.size&&(Math.abs(vel[0])+Math.abs(vel[1])>.01)){turn(vel[0]*dt,vel[1]*dt);const k=.988**dt;vel=[vel[0]*k,vel[1]*k];if(Math.hypot(...vel)<.02)vel=[0,0]}
  if(sway&&!calm&&!fly&&!pts.size&&now>sway&&$('sheet').className=='low'&&!$('sheet').hidden){cam.yaw=T.m==2?(now-sway)/1500:.5*Math.sin((now-sway)/1100);cam.pit=.18*Math.sin((now-sway)/1700);dirty=true}
- if(moves.length||hinted||pops.length||(G&&G.hold))dirty=true;if(!dirty)return;dirty=false;
+ if(moves.length||hinted||pops.length||(G&&G.hold))dirty=true;if(palOn()&&!calm)dirty=true;if(!dirty)return;dirty=false;
  if(pops.length){pops=pops.filter(p=>{const k=(now-p.t0)/420;p.l.z=k<=0||k>=1?0:Math.sin(Math.PI*k)*Math.min(4,T.h*.16);return k<1});upload(true)}
  const dyn=[];moves=moves.filter(m=>{const t=Math.max(0,now-m.t0)/1e3,a=m.a,f=T.F[a.f];
   if(m.boom){if(now<m.t0)return true;if(!m.lit){m.lit=true;paint(a,false);if(m.snd)boom(m.snd)}if(t>.6)return false;burst(dyn,a,t);return true}
@@ -995,7 +1057,7 @@ function frame(now){
  }else{gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);draw(bBody,nBody,gl.TRIANGLES);gl.disable(gl.POLYGON_OFFSET_FILL);
  draw(bEdge,nEdge,gl.LINES);if(blaze)drawFire(true,true);draw(bArr,nArr,gl.TRIANGLES,true)}
  if(dyn.length){gl.bindBuffer(gl.ARRAY_BUFFER,bDyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dyn),gl.DYNAMIC_DRAW);draw(bDyn,dyn.length/5,gl.TRIANGLES,true)}
- if(blaze)drawFire(false);drawPic();if(blaze){drawFire(true);blaze=null}
+ if(blaze)drawFire(false);drawPic();if(blaze){drawFire(true);blaze=null}drawPal(performance.now());
 }
 // iOS can drop the graphics context while the app is in the background: save, then start clean
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save()});cv.addEventListener('webglcontextrestored',()=>location.reload());
