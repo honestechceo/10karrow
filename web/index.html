@@ -393,7 +393,7 @@ const TALL=5.4,swing=now=>calm?0:Math.sin(now*.0021)*.12;
 /* ---------- the mechanic. Always one whole drawing, never cut or bent. He feels alive from what the whole body does: crouch, jump, land, bounce and lean.
    A change of pose happens at the bottom of a squash, where the eye doesn't catch it ---------- */
 const TIES=[[-87,83],[-142,112],[-111,138],[-106,139],[-126,134]], // where the parachute ties on in each of its poses
- CHEER=[[2,.95,1],[1,1.5],[3,.95,1],[0,1.5],[2,.95,1],[5,1.5]],PANIC=[[0,1.2],[1,1.1],[0,.9],[3,1.4],[4,1.3]],cycle=(L,t)=>{let x=t%L.reduce((a,q)=>a+q[1],0);for(let i=0;;i++){if(x<L[i][1])return[L[i],x/L[i][1],L[(i+1)%L.length]];x-=L[i][1]}};
+ CHEER=[[0,1],[1,.95,1],[2,.2],[3,.26],[4,.22],[3,.26],[4,.22],[3,.6],[5,.9],[1,.95,1],[2,.45]],PANIC=[[0,1.2],[1,1.1],[0,.9],[3,1.4],[4,1.3]],cycle=(L,t)=>{let x=t%L.reduce((a,q)=>a+q[1],0);for(let i=0;;i++){if(x<L[i][1])return[L[i],x/L[i][1],L[(i+1)%L.length]];x-=L[i][1]}};
 function Actor(){this.id='';this.old='';this.t0=-1e9;this.since=0}
 // at once, or (soft) with a little dip
 Actor.prototype.go=function(id,now,soft){if(this.id==id)return;this.old=this.id;this.id=id;this.t0=soft&&this.old?now:-1e9};
@@ -401,10 +401,10 @@ Actor.prototype.look=function(now){const x=(now-this.t0)/260;if(x>=1||calm)retur
 // draws a pose. tall: squash and stretch, lean: around his boots, or around his hands under the parachute. put(x,y) places a point of him
 function stamp(id,tall,lean,flip,put,M){const k=id.slice(0,-1),i=+id.slice(-1),f=k=='fly',wide=1+(1-tall)*.75,C=Math.cos(lean),S=Math.sin(lean),V=[],u=i%3,v=i/3|0;
  for(const [X,H] of BOX){const x=X*199*wide*flip,y=f?492-(1-H)*498*tall:(H*498-3)*tall,p=put(x*C-y*S,x*S+y*C);V.push(p[0],p[1],p[2],(u+.5+X*.4975)/3,(v+.998-H*.996)/2)}quads(PIC[k].t,V,1,M)}
-// cheering: [pose, seconds, jump]. Gives back [pose, tall, lean, height of the jump]
+// cheering: [pose, seconds, jump]. The short ones follow each other like frames of a cartoon: he lands, stands up, dips and stands again. Gives back [pose, tall, lean, height of the jump]
 function cheer(u,now){const t=now/1e3,[q,x,next]=cycle(CHEER,(now-u.since)/1e3);if(!u.id)u.go('happy0',now);if(q[2]){const y=clamp((x-.2)/.58,0,1),hop=4*y*(1-y);let tall=1;
   if(x<.2)tall=1-.17*Math.sin(x/.2*Math.PI/2);else if(y<1){u.go('happy'+q[0],now);tall=y<.16?mix(.83,1.07,y/.16):mix(1.07,.98,(y-.16)/.84)}else{u.go('happy'+next[0],now);const z=(x-.78)/.22;tall=1-.16*Math.cos(z*Math.PI*1.5)*(1-z)}return[u.id,tall,0,hop]}
- u.go('happy'+q[0],now,true);const [id,a]=u.look(now),w=Math.min(1,x*6,(1-x)*6);return[id,a-.03*w*Math.abs(Math.sin(t*6.5)),.035*w*Math.sin(t*6.5),0]}
+ u.go('happy'+q[0],now,q[1]>.8);const [id,a]=u.look(now),w=q[1]<.6?0:Math.min(1,x*6,(1-x)*6);return[id,a-.03*w*Math.abs(Math.sin(t*6.5)),.035*w*Math.sin(t*6.5),0]}
 let air=null,act=null,shot=null; // air: where the parachute ties on now. shot: what to draw this frame: [pose, tall, lean, feet, rock, hop, mirror]
 function drawPic(){if(!shot)return;const [id,tall,lean,c,rock,hop,flip]=shot,z=TALL/482,C=Math.cos(rock),N=Math.sin(rock),r=B.r||[1,0,0];stamp(id,tall,lean,flip,(X,Y)=>{const x=X*z,y=Y*z;return[c[0]+r[0]*(x*C-y*N),c[1]+hop+x*N+y*C,c[2]+r[2]*(x*C-y*N)]},B.M);shot=null}
 // the same man on the win card: he stands behind its top edge
