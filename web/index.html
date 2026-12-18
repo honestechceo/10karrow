@@ -99,7 +99,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 #plus{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 130px);display:flex;justify-content:center;align-items:center;gap:6px;font:400 24px/1 "Archivo Black","Arial Black",sans-serif;color:var(--ink);text-shadow:0 0 6px #fff,0 0 6px #fff;pointer-events:none;opacity:0}#plus.on{animation:plus 1.300s ease-out}@keyframes plus{0%{opacity:0;transform:translateY(16px) scale(.7)}20%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:#ffffff24;margin:0 0 12px}.pick button{min-height:44px;border-radius:14px;font-weight:700;font-size:16px}.pick button[aria-pressed=true]{background:#fff;color:#000}
 #home #hdf{grid-column:1/-1}#home .pick button{display:block;min-height:44px;margin:0;padding:0;text-align:center;border-radius:14px;background:none;box-shadow:none}#home .pick button[aria-pressed=true]{background:#fff;color:#000}.look .pick{background:#fff;box-shadow:0 3px 0 #1b24501c}.look #home .pick{margin:0}.look .pick button,.look #home .pick button{color:var(--ink);font-size:16px;min-height:44px;padding:0;background:none;box-shadow:none}.look .pick button[aria-pressed=true],.look #home .pick button[aria-pressed=true]{background:var(--ink);color:#fff}
-#levels .lv{font-style:normal;font-size:12px;opacity:.8}
+#levels .marks b{font-size:15px;letter-spacing:0;overflow-wrap:anywhere}#levels .lv{font-style:normal;font-size:12px;opacity:.8}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .look #home{background:#6fc0f2 url(look-garage.webp) 50% 100%/cover no-repeat;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);place-items:stretch center}.look #home>div{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto minmax(130px,1fr) auto auto auto;gap:12px;min-height:100%}
 .look #home .tot{grid-column:1/-1;order:-2;margin:0;gap:8px}.look .tot div,.look #home .tot div{background:#fff;padding:8px 6px;box-shadow:0 3px 0 #1b24501c}.look .tot dt,.look #home .tot dt{color:var(--dim);font-size:13px}.look .tot dd{color:var(--ink)}.look .tot div:last-child dd{color:#a45a00}
@@ -125,7 +125,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 // The garage look. Add #old to the website's address to see the black one it replaced
 const LOOK=location.hash!='#old';if(LOOK)document.documentElement.classList.add('look');
 const $=id=>document.getElementById(id),cv=$('c'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SIZES={100:{w:4,h:11},1000:{w:10,h:47},10000:{w:26,h:186}};
+const SIZES={100:{w:4,h:11},500:{w:8,h:30},1000:{w:10,h:47},2500:{w:15,h:78},5000:{w:20,h:120},10000:{w:26,h:186}};
 // inside the iPhone app: Preferences mirrors every save, Haptics does the taps
 const CAP=window.Capacitor,APP=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PREF=APP?CAP.registerPlugin('Preferences'):null,HAP=APP?CAP.registerPlugin('Haptics'):null;
 /* iPhone app: a second copy of all progress that survives deleting the app (plugins/ads, ArrowsKeep). It is only written after
@@ -239,7 +239,7 @@ function carve(f,fi,A,r){
 }
 /* ---------- skyscrapers: a building is a height for every square of its floor plan, made of stacked boxes [width, depth, height, x, z].
    Saves are keyed S1, S2...; never reorder them or change a shape, a size or a released arrow count. ---------- */
-const SKYN=[600,700,800,700,1000,900,1200,1500,1300,1600,1600,1300,1800,1600,2200,2800,2500,2900,2700,4400]; // arrows in each building
+const SKYN=[600,700,800,700,1000,900,1200,1500,1300,1600,1600,1300,1800,1600,2200,2800,2500,2900,2700,4400,450,650,720,900,1050,1150,1200,1650,1800,1950,2600,2800]; // arrows in each building
 const STYLES=[
  [[22,22,16],[18,18,36],[13,13,62],[8,8,82],[3,3,100]],
  [[26,14,22],[14,26,22],[18,10,44],[10,18,44],[10,10,78],[4,4,94]],
@@ -248,10 +248,25 @@ const STYLES=[
  [[18,18,8],[10,10,60],[7,7,92],[3,3,118]],
  [[26,18,14],[20,18,30,3],[13,18,48,6.5],[7,18,68,9.5]],
  [[26,26,12],[16,16,62],[5,5,34,-9.5,-9.5],[5,5,34,9.5,-9.5],[5,5,34,-9.5,9.5],[5,5,34,9.5,9.5],[8,8,84]],
- [[30,30,10],[9,9,36,-9,-9],[9,9,48,9,-9],[9,9,60,9,9],[9,9,72,-9,9]]];
+ [[30,30,10],[9,9,36,-9,-9],[9,9,48,9,-9],[9,9,60,9,9],[9,9,72,-9,9]],
+ // the landmarks
+ [[30,12,6],[24,12,14,3],[18,12,22,6],[12,12,30,9],[6,12,38,12]],
+ [[34,34,5],[28,28,11],[22,22,17],[16,16,23],[10,10,29],[4,4,35]],
+ [[24,24,18],[7,7,32,-12,-12],[7,7,32,12,-12],[7,7,32,-12,12],[7,7,32,12,12],[10,10,44]],
+ [[20,20,7],[10,10,56],[14,14,50],[12,12,64],[5,5,74]],
+ [[34,16,18],[6,6,48,-12,-3],[6,6,56,-2,-3],[6,6,64,8,-3],[8,8,26,11,3]],
+ [[28,28,22],[5,28,34,-11.5],[5,28,34,11.5],[28,5,34,0,-11.5],[28,5,34,0,11.5],[7,7,48,0,-10.5],[7,7,48,0,10.5],[7,7,48,-10.5],[7,7,48,10.5]],
+ [[30,5,18],[5,30,18],[12,12,66],[9,9,76],[5,5,86],[3,3,94]],
+ [[14,14,22],[10,10,30,12],[10,10,42,12,12],[10,10,54,0,12],[10,10,66,-12,12],[10,10,78,-12],[10,10,90,-12,-12]],
+ [[46,10,16],[8,14,70,-14],[8,14,70,14],[6,10,78,-14],[6,10,78,14]],
+ [[16,34,26],[34,14,26],[10,30,36],[30,9,36],[9,9,60,0,13],[9,9,84],[4,4,100]],
+ [[36,36,8],[32,32,24],[14,14,50],[20,20,40],[8,8,62],[6,6,36,-13,-13],[6,6,36,13,-13],[6,6,36,-13,13],[6,6,36,13,13]],
+ [[30,30,16],[24,24,44],[18,30,30],[30,18,30],[16,16,76],[10,10,104],[5,5,124]]];
 // [style, scale, arrows, color]
-const SKY=[[0,.8],[1,.85],[2,.95],[4,1],[3,.95],[5,1.05],[6,1],[7,1.05],[0,1.2],[1,1.25],[2,1.35],[4,1.4],[3,1.3],[5,1.4],[6,1.35],[7,1.4],[0,1.65],[1,1.7],[4,1.95],[6,1.9]]
- .map(([st,k],i)=>({st,k,n:SKYN[i],at:40*(i+1),tint:['#2f6bff','#14a39a','#8a4dff','#e0632f','#2f9e4f'][i%5]}));
+const SKY=[[0,.8],[1,.85],[2,.95],[4,1],[3,.95],[5,1.05],[6,1],[7,1.05],[0,1.2],[1,1.25],[2,1.35],[4,1.4],[3,1.3],[5,1.4],[6,1.35],[7,1.4],[0,1.65],[1,1.7],[4,1.95],[6,1.9],
+ // landmarks: [style, scale, name, opens at level]
+ [8,1,'Stairs',5],[9,1,'Pyramid',15],[11,1,'Lighthouse',25],[12,1,'Factory',35],[10,1,'Castle',50],[14,1.1,'Rocket',65],[13,1,'Crown',90],[16,1.1,'Bridge',110],[17,1.1,'Cathedral',140],[18,1.2,'Fortress',180],[15,1,'Spiral',230],[19,1.3,'Colossus',300]]
+ .map(([st,k,name,at],i)=>({st,k,name,n:SKYN[i],at:at||40*(i+1),tint:['#2f6bff','#14a39a','#8a4dff','#e0632f','#2f9e4f'][i%5]}));
 const isSky=k=>/^S\d+$/.test(k)&&!!SKY[+k.slice(1)-1];
 function buildSky(i,seed){const b=SKY[i],o=boxes(STYLES[b.st],b.k,b.n,seed);return{...o,key:'S'+(i+1),v:3,sky:i+1,tint:hex(b.tint)}}
 function boxes(shape,k,want,seed){
@@ -273,8 +288,10 @@ function boxes(shape,k,want,seed){
  return{N:A.length,seed,w:Math.max(X,Z)/3,h:H,F,A,made,rad,hm,X,Z,top:box[box.length-1]};
 }
 /* ---------- time attack: someone is on the roof, fire climbs the building, and every arrow has to go before it gets there ---------- */
-const RSHAPES=[[[7,7,13]],[[9,9,6],[6,6,15]],[[12,7,7],[6,6,16]],[[10,10,5],[7,7,11],[5,5,18]],[[14,7,5],[6,6,12,-4],[6,6,18,4]],[[11,11,6],[8,8,13],[5,5,21]]];
-const RESCUES=Array.from({length:30},(_,i)=>({shape:RSHAPES[i%6],k:1+.38*i/29,pace:2.7-1.3*i/29,tint:['#2f6bff','#8a4dff','#14a39a','#c2417c','#5b6cff','#2f9e4f'][i%6]}));
+const RSHAPES=[[[7,7,13]],[[9,9,6],[6,6,15]],[[12,7,7],[6,6,16]],[[10,10,5],[7,7,11],[5,5,18]],[[14,7,5],[6,6,12,-4],[6,6,18,4]],[[11,11,6],[8,8,13],[5,5,21]]],
+ // 31 on: bigger buildings with shapes of their own
+ RBIG=[[[16,16,10],[11,11,20],[7,7,30]],[[20,10,12],[7,9,28,-5.5],[7,9,28,5.5],[9,9,20]],[[17,17,9],[6,6,20,-5.5,-5.5],[6,6,20,5.5,5.5],[9,9,30]],[[15,15,14],[15,8,22],[7,7,32]],[[22,8,8],[8,22,8],[10,10,32]]];
+const RESCUES=Array.from({length:50},(_,i)=>({...(i<30?{shape:RSHAPES[i%6],k:1+.38*i/29,pace:2.7-1.3*i/29}:{shape:RBIG[i%5],k:1+.35*(i-30)/19,pace:1.65-.3*(i-30)/19}),tint:['#2f6bff','#8a4dff','#14a39a','#c2417c','#5b6cff','#2f9e4f'][i%6]}));
 const isRes=k=>/^R\d+$/.test(k)&&!!RESCUES[+k.slice(1)-1];
 let SAVED={};const readSaved=()=>{try{SAVED=JSON.parse(store.get('arrows:rescue'))||{}}catch(e){SAVED={}}};
 function buildRescue(i,seed){const b=RESCUES[i],o=boxes(b.shape,b.k,0,seed);return{...o,key:'R'+(i+1),v:3,sky:'R',res:i+1,tint:hex(b.tint),limit:Math.round((o.N*b.pace+12)/5)*5}}
@@ -518,7 +535,7 @@ const TAN=Math.tan(.54),ROLL=16;let VW=1,VH=1,dirty=true,fly=null,vel=[0,0];
 const cam={yaw:.62,t:0,ppc:15,x:0,y:0,z:0,pit:0},KEYS=['yaw','t','x','y','z','pit'];let B={};
 const fit=()=>Math.min(VW*.93/T.w,VH*.56/T.h,30),zoomed=()=>cam.ppc>fit()*1.15,zoomedWord=()=>T.word&&foc<0&&zoomed();
 const ppcMin=()=>T.res?4:T.word&&foc>=0&&!fly?letView(foc).ppc*.7:T.word?fit()*(sway?.3:.8):Math.min(VH/(T.h*1.15+3*T.w),VW/(T.w*4.2)),ppcMax=56;
-const home=()=>{if(T.word)return T.m?{yaw:T.m==2?near(-.48,cam.yaw):-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*(T.m==2?.94:.88)}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};if(T.res)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.52+2.6,ppc:Math.min(19,(VH-270)*.9/(T.h+9),VW*.68/(T.w*3))};if(T.sky)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.3,ppc:clamp(VW/30,12,24)};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
+const home=()=>{if(T.word)return T.m?{yaw:T.m==2?near(-.48,cam.yaw):-.4,t:0,x:0,y:0,pit:.3,ppc:fit()*(T.m==2?.94:.88)}:{yaw:0,t:0,x:0,y:0,pit:0,ppc:fit()};if(T.res)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.52+2.6,ppc:Math.max(T.res>30?11:0,Math.min(19,(VH-270)*.9/(T.h+9),VW*.68/(T.w*3)))};if(T.sky)return{yaw:.5,x:0,y:0,pit:0,t:T.h*.3,ppc:clamp(VW/30,12,24)};const ppc=clamp(Math.max(VW/26,Math.min(VW/T.w/4.4,VH/T.h/2)),14,24);return{yaw:.3,x:0,y:0,pit:0,t:T.h-Math.min(T.h*.45,VH/ppc*.13),ppc}};
 const radius=t=>{if(!T.sky)return 1.5*T.w;const y=clamp(t,0,T.h),i=Math.floor(y);return mix(T.rad[i],T.rad[Math.min(T.h,i+1)],y-i)},ext=()=>ROLL+radius(T.h),under=()=>T.sky?0:ext();
 /* Towers: cam.yaw is how far around the outside wall the view has walked (a full lap = 2 pi), not a plain angle.
    Up close the camera follows the cross-shaped outline and faces the wall in front of it, inner walls included;
@@ -618,7 +635,7 @@ let shown='';
 // the countdown: only the digits that changed roll in
 function hud(fresh){const n=fmt(left),old=shown.padStart(n.length),h=$('t');h.setAttribute('aria-label',n+' arrows left');
  if(n!=shown){h.innerHTML=[...n].map((c,i)=>`<span class="${c==','?'':'d'}${!fresh&&old.slice(-n.length)[i]!=c?' roll':''}" aria-hidden="true">${c}</span>`).join('');shown=n}
- $('wt').textContent=T.word?'Level '+(T.lvl+1):T.res?'Rescue '+T.res:T.sky?'Sky '+T.sky:'Tower';
+ $('wt').textContent=T.word?'Level '+(T.lvl+1):T.res?'Rescue '+T.res:T.sky?(SKY[T.sky-1].name||'Sky '+T.sky):'Tower';
  $('miss').classList.toggle('clock',!!T.res);if(T.res){showClock();$('miss').classList.remove('life')}else{$('miss').classList.remove('late');
  const num=LIMITS?hearts:miss;$('miss').classList.toggle('life',LIMITS);
  if(!fresh&&(LIMITS?+$('mn').textContent>num:+$('mn').textContent<num)){$('miss').classList.remove('hit');void $('miss').offsetWidth;$('miss').classList.add('hit')}
@@ -658,7 +675,7 @@ let DONE={},BEST={};const readDone=()=>{try{DONE=JSON.parse(store.get('arrows:do
  const d=store.get('arrows:diff');diff=d===null?store.get('arrows:at')===null&&!Object.keys(DONE).length?0:2:clamp(d|0,0,2)}; // whoever played before there was a choice stays on Hard
 // the hardest way word n was cleared: 1 easy, 2 medium, 3 hard. Before there was a choice, the first ten were front only
 const bestOf=n=>DONE[n]?BEST[n]||(n<=10?1:3):0;
-const title=k=>isSky(k)?'Skyscraper '+k.slice(1):fmt(+k)+' tower';
+const title=k=>isSky(k)?SKY[+k.slice(1)-1].name||'Skyscraper '+k.slice(1):fmt(+k)+' tower';
 const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
 function load(N,fresh){
  if(T&&unsaved)save();clearTimeout(saveT);clearTimeout(winT);N=String(N);let s=null;if(!fresh)try{s=JSON.parse(store.get('arrows:'+N))}catch(e){}
@@ -870,11 +887,12 @@ const unlocked=()=>{let n=1;while(n<=COUNT&&DONE[n])n++;return Math.min(n,COUNT)
 let openPack=-1;
 function tiles(c){const up=unlocked(),P=LV.chapters[c];let h='';for(let i=P.from;i<P.to;i++){const n=i+1,l=LV.levels[i],d=DONE[n],k=d||n>up?-1:alive('L'+n);
  h+=`<button data-k="L${n}" ${n>up&&!d?'disabled':''} class="${d?'done':n==up?'next':''}" aria-label="Level ${n}${d?`, ${nice(l.word)}, ${d} of 3 stars, ${LEVELS3[bestOf(n)-1]}`:n>up?', locked':''}"><b class="${d?'w':''}">${d?nice(l.word):n}</b><span>${d?'★'.repeat(d):n>up?'Locked':k>0&&k<partN(n)?`${k} left`:`${l.lay[wantOf(i)].n} arrows`}</span>${d?`<i class="lv">${LEVELS3[bestOf(n)-1]}</i>`:''}</button>`}return h}
+const tall=named=>SKY.map((b,i)=>{if(!!b.name!=named)return'';const k='S'+(i+1),c=alive(k),open=DONE[b.at]||c>=0||location.hash=='#sky';return`<button data-k="${k}" ${open?'':'disabled'} class="${c==0?'done':''}" style="--tint:#ffc414" aria-label="${title(k)}${open?'':`, unlocks at level ${b.at}`}"><b>${b.name||i+1}</b><span>${!open?'Level '+b.at:c==0?'Cleared':c>0&&c<b.n?fmt(c)+' left':fmt(b.n)+' arrows'}</span></button>`}).join('');
 function menu(){if(arm)disarm();sayTo=0;$('tip').style.opacity=0;save();
  const up=unlocked();let stars=0,done=0;for(const n in DONE)if(LV.levels[n-1]){stars+=DONE[n];done++}
  openPack=LV.levels[up-1].c;
- $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-h="1">Main menu</button></div><dl class="tot">${[['Points',points],['Arrows freed',freed],['Stars',stars]].map(([a,b])=>`<div><dt>${a}</dt><dd>${fmt(b)}</dd></div>`).join('')}</dl><p>${fmt(done)} of ${fmt(COUNT)} levels cleared. ${RULES.points.arrow} points an arrow, ${RULES.points.star} a star.</p><div class="row">${T.res||!left?'':'<button data-x="1">Keep playing</button>'}<button data-ta="1">Time attack</button><button data-m="1">Move progress</button>${LOOK?'<button data-sk="1">Style</button>':season()||location.hash=='#candy'?`<button data-c="1">Candy canes ${candy?'on':'off'}</button>`:''}${[10000,1000,100,...SKY.map((b,i)=>'S'+(i+1))].filter(N=>String(N)!=T.key&&alive(N)>0&&alive(N)<sizeOf(String(N),isSky(N)?3:0)).map(N=>`<button data-k="${N}">Back to ${title(String(N))}, ${fmt(alive(N))} left</button>`).join('')}</div>`
-  +`<h3>Giant towers</h3><div class="grid">${[100,1000,10000].map(N=>{const c=alive(N);return`<button data-k="${N}"><b>${N==10000?'10K':fmt(N)}</b><span>${c<0||c==N?'arrows':c?`${fmt(c)} left`:'Cleared'}</span></button>`}).join('')}</div><h3>Skyscrapers</h3><div class="grid">${SKY.map((b,i)=>{const k='S'+(i+1),c=alive(k),open=DONE[b.at]||c>=0||location.hash=='#sky';return`<button data-k="${k}" ${open?'':'disabled'} class="${c==0?'done':''}" style="--tint:#ffc414" aria-label="Skyscraper ${i+1}${open?'':`, unlocks at level ${b.at}`}"><b>${i+1}</b><span>${!open?'Level '+b.at:c==0?'Cleared':c>0&&c<b.n?fmt(c)+' left':fmt(b.n)+' arrows'}</span></button>`}).join('')}</div><h3 id="wp">Word packs</h3>${pick3()}`
+ $('levels').innerHTML=`<div><div class="top"><h2>Levels</h2><button data-h="1">Main menu</button></div><dl class="tot">${[['Points',points],['Arrows freed',freed],['Stars',stars]].map(([a,b])=>`<div><dt>${a}</dt><dd>${fmt(b)}</dd></div>`).join('')}</dl><p>${fmt(done)} of ${fmt(COUNT)} levels cleared. ${RULES.points.arrow} points an arrow, ${RULES.points.star} a star.</p><div class="row">${T.res||!left?'':'<button data-x="1">Keep playing</button>'}<button data-ta="1">Time attack</button><button data-m="1">Move progress</button>${LOOK?'<button data-sk="1">Style</button>':season()||location.hash=='#candy'?`<button data-c="1">Candy canes ${candy?'on':'off'}</button>`:''}${[10000,5000,2500,1000,500,100,...SKY.map((b,i)=>'S'+(i+1))].filter(N=>String(N)!=T.key&&alive(N)>0&&alive(N)<sizeOf(String(N),isSky(N)?3:0)).map(N=>`<button data-k="${N}">Back to ${title(String(N))}, ${fmt(alive(N))} left</button>`).join('')}</div>`
+  +`<h3>Giant towers</h3><div class="grid">${Object.keys(SIZES).map(Number).map(N=>{const c=alive(N);return`<button data-k="${N}"><b>${N==10000?'10K':fmt(N)}</b><span>${c<0||c==N?'arrows':c?`${fmt(c)} left`:'Cleared'}</span></button>`}).join('')}</div><h3>Landmarks</h3><div class="grid marks">${tall(true)}</div><h3>Skyscrapers</h3><div class="grid">${tall(false)}</div><h3 id="wp">Word packs</h3>${pick3()}`
   +LV.chapters.map(([name,col,size],c)=>{const P=LV.chapters[c];let d=0;for(let i=P.from;i<P.to;i++)if(DONE[i+1])d++;return`<section style="--tint:${col}"><button class="pack" data-p="${c}" aria-expanded="${c==openPack}"><i style="width:${100*d/size}%"></i><b>${name}</b><span>${P.from>=up&&!d?'Locked':`${d} of ${size}`}</span></button><div class="grid">${c==openPack?tiles(c):''}</div></section>`}).join('')+'<p class="links"><a href="https://honestechceo.github.io/10karrow/privacy.html" target="_blank" rel="noopener">Privacy policy</a><a href="https://honestechceo.github.io/10karrow/support.html" target="_blank" rel="noopener">Support</a></p></div>';
  $('levels').hidden=false;$('levels').scrollTop=0;const at=$('levels').querySelector('.next');if(at&&up>6)at.scrollIntoView({block:'center'})}
 $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -1026,6 +1044,6 @@ boot();
 if(!APP&&/^https?:$/.test(location.protocol)&&/github\.io$|^localhost$/.test(location.hostname)){let tag=null;
  const look=async()=>{try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('etag')||r.headers.get('last-modified'):null}catch(e){return null}};
  look().then(t=>tag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const t=await look();if(t&&tag&&t!=tag&&!pts.size){save();location.reload()}})}
-window.arrowGame={RESCUES,buildRescue,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},SONGS,get bank(){return bank},get song(){return song&&{k:song.k,g:song.g.gain.value,r:song.n.playbackRate.value,s:ac.state}},get diff(){return diff},get BEST(){return BEST},setDiff,diffs,wantOf,gotPack,coins,earn,shop,styles,giftReady,get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},get foc(){return foc},focus,openIn,hint,tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
+window.arrowGame={RESCUES,buildRescue,buildTower:build,get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get over(){return lost},pause,home_,readSaved,get points(){return points},get freed(){return freed},get gain(){return gain},SKY,buildSky,side,clear,RULES,get fuses(){return fuses},get run(){return runs[mode()]},blockers,aimFuse,tapFuse,giveFuse(){fuses=1;keepFuse()},SONGS,get bank(){return bank},get song(){return song&&{k:song.k,g:song.g.gain.value,r:song.n.playbackRate.value,s:ac.state}},get diff(){return diff},get BEST(){return BEST},setDiff,diffs,wantOf,gotPack,coins,earn,shop,styles,giftReady,get drills(){return drills},get bore(){return bore},set bore(v){bore=v},giveDrill(){drills=1;keepDrill()},get foc(){return foc},focus,openIn,hint,tapDrill,drillSet,get hearts(){return hearts},set waitTo(v){waitTo=v},wall,spot,walk,exportCode,importCode,transfer,buildWord,menu,LV,get DONE(){return DONE},readDone,get T(){return T},get left(){return left},get miss(){return miss},cam,build,gap,shoot,proj,at,pick,load,aim};
 }
 </script></body></html>

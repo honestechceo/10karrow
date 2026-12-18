@@ -1,6 +1,6 @@
 # 10,000 Arrows
 
-1,436 word levels in 75 packs. Each level is a word in block letters packed with arrows; a cleared letter lights up. Plus giant towers of 100, 1,000 and 10,000 arrows.
+1,436 word levels in 75 packs. Each level is a word in block letters packed with arrows; a cleared letter lights up. Plus giant towers of 100 to 10,000 arrows, 12 landmarks and 20 skyscrapers.
 
 - `web/index.html` is the game and `web/levels.js` holds the levels. Open `web/index.html` in a browser to play.
 - To add levels, add packs at the END of `scripts/words.txt` and run `scripts/make_levels.py`. Released levels keep their layout, and every new one is checked to be beatable.
@@ -39,7 +39,7 @@ Each level in `web/levels.js` lists a seed for every layout it has had. Never ch
 
 ## Time attack
 
-30 rescues (`RESCUES`, keys `R1` to `R30`). The fire's height is the clock. Layouts are new every try and are not saved; only stars and best times are, in `arrows:rescue`. The mechanic has three sheets of poses, listed in `ART`: calling for help, parachuting and cheering (`web/rescue-*-poses.webp`, 3 x 2 poses each). `PANIC` and `CHEER` are the order the poses play in. He is always one whole drawing: `stamp` squashes, stretches and leans it, and poses change at the bottom of a squash. Cutting or bending the drawings was tried and looked rubbery. The fire (`fire-poses.webp`) and smoke (`smoke-puffs.webp`) are drawn by `drawFire`: mostly under the arrows, with a light pass over them (`UNDER`, `OVER`), so every arrow stays readable. Costs are in `RULES.rescue`, and `pace` sets the seconds per arrow.
+50 rescues (`RESCUES`, keys `R1` to `R50`; the first 30 use `RSHAPES`, the rest are bigger and use `RBIG`). The fire's height is the clock. Layouts are new every try and are not saved; only stars and best times are, in `arrows:rescue`. The mechanic has three sheets of poses, listed in `ART`: calling for help, parachuting and cheering (`web/rescue-*-poses.webp`, 3 x 2 poses each). `PANIC` and `CHEER` are the order the poses play in. He is always one whole drawing: `stamp` squashes, stretches and leans it, and poses change at the bottom of a squash. Cutting or bending the drawings was tried and looked rubbery. The fire (`fire-poses.webp`) and smoke (`smoke-puffs.webp`) are drawn by `drawFire`: mostly under the arrows, with a light pass over them (`UNDER`, `OVER`), so every arrow stays readable. Costs are in `RULES.rescue`, and `pace` sets the seconds per arrow.
 
 ## Points
 
@@ -66,6 +66,9 @@ Only in the iPhone app, because the website has no video ads. Try them in a brow
 
 ## Music
 Three songs made by Juan in Suno, December 17, 2026: `music-menu.mp3` (Menu Mashup), `music-word.mp3` (Puzzle Warmth, words and towers) and `music-rush.mp3` (Chase the Red Dot, Time attack). `SONGS` in `web/index.html` holds each loop's start and end in seconds and its loudness. Each file runs half a second past its loop end with the music from the loop start, so the join can't be heard. Only the song that is playing is kept in memory. The Sound button has separate switches for music and effects (`arrows:music`, `arrows:sound`).
+
+## Landmarks
+`S21` to `S32` are skyscrapers with names (`SKY`: style, scale, name, level that opens it), shown in their own group on the Levels screen. Like the others, never reorder them or change a shape, a scale or a count in `SKYN`. New ones go at the end.
 
 ## Live updates
 
