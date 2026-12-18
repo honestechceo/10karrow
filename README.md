@@ -51,7 +51,7 @@ Only in the iPhone app, because the website has no video ads. Try them in a brow
 
 ## Fuses and candy canes
 
-30 arrows in a row with no mistake on a word level, or 50 on a tower, earns a fuse (`RULES.fuse`, up to 5 held). Light it on a stuck arrow and it blows up everything in its path. The candy cane look turns on by itself from December 1 to January 6, with a switch on the Levels screen; `#candy` previews it any time of year.
+30 arrows in a row with no mistake on a word level, or 50 on a tower, earns a fuse (`RULES.fuse`, up to 8 held). Light it on a stuck arrow and it blows up everything in its path. The candy cane look turns on by itself from December 1 to January 6, with a switch on the Levels screen; `#candy` previews it any time of year.
 
 ## Sockets and the shop
 10mm sockets are the game's money, and for now they can only be earned. Amounts and prices are in `RULES.coins`.
@@ -66,6 +66,12 @@ Only in the iPhone app, because the website has no video ads. Try them in a brow
 
 ## Music
 Songs made by Juan in Suno, December 17 and 18, 2026. Two play in one place and repeat: `music-menu.mp3` (Menu Mashup) and `music-rush.mp3` (Chase the Red Dot, Time attack). `SONGS` in `web/index.html` holds their loop start and end in seconds and their loudness; each file runs half a second past its loop end with the music from the loop start, so the join can't be heard. Words and towers have a playlist, `LIST`: nine `song-*.mp3` (80 kbps, all at -17 LUFS), each played to its end, then the next. A new visit starts one song further on (`arrows:track`), and the Sound button shows the song's name and has Next song. To add one: put the file in `web/` and a line in `LIST`. Only the song that is playing is kept in memory. iPhones cut a web app's sound when it is left and often don't give it back, so the sound engine is closed on the way out (`dropEngine`), made new on the way back, and checked all the time (`checkEngine`). Songs go on from where they were. The Sound button has separate switches for music and effects (`arrows:music`, `arrows:sound`).
+
+## Nuts and wrenches
+A nut holds a screw that is already in the puzzle until it is taken off with a wrench, so no released layout changes. Words from level 12 on (some have none, the most is 3), buildings and towers have them, never Time attack. They are placed only when a puzzle is started (`placeNuts`), so a game in progress from before has none; a save lists the ones still on (`nt`). Every number is in `RULES.wrench`: 2 to start, one for 40 in a row, 5 at most, 40 sockets in the shop. It can't end a game: when nothing else can move and there is no wrench, one is free (`freeWrench`). Fuses and drills take nuts along. `arrows:wrench` {n, r}, `arrows:nut` once explained.
+
+## Backgrounds
+`WALLS`, on the Style screen, bought with sockets and kept in `bank.own` as `wall-...`. The player's photo is shrunk to 1600 px and kept on the phone under `wall:photo`, outside the `arrows:` keys, so it is in no keychain copy or transfer code. The website uses a file picker. The app only offers it when the native picker `ArrowsPhoto` is there: the web file picker's Take Photo would crash an app without a camera permission text.
 
 ## Landmarks
 `S21` to `S32` are skyscrapers with names (`SKY`: style, scale, name, level that opens it), shown in their own group on the Levels screen. Like the others, never reorder them or change a shape, a scale or a count in `SKYN`. New ones go at the end.
