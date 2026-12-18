@@ -88,7 +88,7 @@ jobs:
           (xcrun simctl launch --console-pty "$DEV" "$BUNDLE_ID" > "$RUNNER_TEMP/app.log" 2>&1 &) ; sleep 50
           xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/app.png"
           sips -Z 900 -s format jpeg -s formatOptions 55 "$RUNNER_TEMP/app.png" --out "$RUNNER_TEMP/app.jpg" > /dev/null; echo "SCREEN $(base64 -i "$RUNNER_TEMP/app.jpg" | tr -d '\n')"
-          grep -aE "\[ads\]|\[page\]|rror|Termin|atal|\[error\]" "$RUNNER_TEMP/app.log" | cut -c1-400 | head -40 || true
+          grep -aE "\[ads\]|\[shop\]|\[page\]|rror|Termin|atal|\[error\]" "$RUNNER_TEMP/app.log" | cut -c1-400 | head -40 || true
           echo "--- start of the log"; head -c 4500 "$RUNNER_TEMP/app.log"
           shot() { xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/$1.png" 2> /dev/null; sips -Z 900 -s format jpeg -s formatOptions 55 "$RUNNER_TEMP/$1.png" --out "$RUNNER_TEMP/$1.jpg" > /dev/null; echo "$2 $(base64 -i "$RUNNER_TEMP/$1.jpg" | tr -d '\n')"; }
           # Progress has to survive deleting the app: give it some, let it run, delete it, install it again
@@ -106,6 +106,8 @@ jobs:
           echo "before deleting:"; grep -a "\[keep\]" "$RUNNER_TEMP/keep1.log" | cut -c1-200 || true
           echo "after installing again:"; grep -a "\[keep\]" "$RUNNER_TEMP/keep2.log" | cut -c1-200 || true
           if grep -qa "brought back" "$RUNNER_TEMP/keep2.log"; then echo "::notice::Progress survives deleting the app."; else echo "::error::Progress was lost when the app was deleted."; exit 1; fi
+          # the App Store can't sell anything here, but the shop has to be able to ask it
+          if grep -qaE "\[shop\] ([0-9]+ packs|no prices)" "$RUNNER_TEMP/app.log"; then echo "::notice::The shop can talk to Apple: $(grep -am1 "\[shop\]" "$RUNNER_TEMP/app.log" | cut -c1-200)"; else echo "::error::The shop never asked Apple for prices."; exit 1; fi
           if xcrun simctl spawn "$DEV" launchctl list | grep -q "$BUNDLE_ID"; then echo "::notice::The app starts and stays open."; else echo "::error::The app closed by itself."; tail -60 "$RUNNER_TEMP/app.log"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: steps.mode.outputs.upload != 'true' && !cancelled()

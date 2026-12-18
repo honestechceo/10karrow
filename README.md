@@ -55,6 +55,11 @@ Only in the iPhone app, because the website has no video ads. Try them in a brow
 - **Spent on:** hints, fuses, drills, full hearts, 20 more seconds in a rescue, and four extra styles (`cost` in `SKINS`). Everything that was free before still is.
 - **Saved** in `arrows:bank` as total earned and total spent. Transfer codes keep the larger of each, so using a code twice never adds sockets.
 
+## Selling sockets
+`PACKS` in `web/index.html` says what each pack holds. The prices live in App Store Connect, and a pack shows up in the shop only when Apple has a price for it, so the website never shows any.
+- Product IDs are `com.honestech.tenthousandarrows.` plus `sockets200`, `sockets1200`, `sockets3000` (Consumable) and `starter` (Non-Consumable, so it can be restored).
+- `plugins/ads/.../ArrowsShopPlugin.swift` is StoreKit 2, `app/shop.js` connects it to the game. Apple is told a purchase is finished only after the game has saved it, and each one is saved under Apple's number for it, so it can't get lost or count twice.
+
 ## Live updates
 
 Every push to `main` that changes `web/` or `app/` also publishes a live update. The iPhone app downloads it in the background and switches the next time the game restarts, with no App Store review. A broken update rolls back by itself.
