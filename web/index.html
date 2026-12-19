@@ -691,9 +691,10 @@ let DONE={},BEST={};const readDone=()=>{try{DONE=JSON.parse(store.get('arrows:do
 const bestOf=n=>DONE[n]?BEST[n]||(n<=10?1:3):0;
 const title=k=>isSky(k)?SKY[+k.slice(1)-1].name||'Skyscraper '+k.slice(1):fmt(+k)+' tower';
 const isLv=k=>/^L\d+$/.test(k)&&+k.slice(1)>=1&&+k.slice(1)<=COUNT;
+let rushNow='rush2'; // Time attack has two songs that take turns, one a run
 function load(N,fresh){
  if(T&&unsaved)save();clearTimeout(saveT);clearTimeout(winT);N=String(N);let s=null;if(!fresh)try{s=JSON.parse(store.get('arrows:'+N))}catch(e){}
- if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],w=wantOf(i),k=s?s.v|0:w,was=s&&l.lay[k]&&s.seed===l.lay[k].seed&&(k==w||alive(N)>0&&alive(N)<l.lay[k].n);T=buildWord(i,undefined,undefined,was?k:w);if(!was)s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else if(isRes(N))T=buildRescue(+N.slice(1)-1,Math.random()*1e9|0);else if(isSky(N))T=buildSky(+N.slice(1)-1,s?s.seed:Math.random()*1e9|0);else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
+ if(isLv(N)){const i=+N.slice(1)-1;const l=LV.levels[i],w=wantOf(i),k=s?s.v|0:w,was=s&&l.lay[k]&&s.seed===l.lay[k].seed&&(k==w||alive(N)>0&&alive(N)<l.lay[k].n);T=buildWord(i,undefined,undefined,was?k:w);if(!was)s=null;T.tint=hex(LV.chapters[T.c][1]);$('card').style.setProperty('--tint',LV.chapters[T.c][1])}else if(isRes(N)){rushNow=rushNow=='rush'?'rush2':'rush';T=buildRescue(+N.slice(1)-1,Math.random()*1e9|0)}else if(isSky(N))T=buildSky(+N.slice(1)-1,s?s.seed:Math.random()*1e9|0);else{if(s&&!s.v&&!s.miss&&alive(N)==+N)s=null;T=build(+N,s?s.seed:Math.random()*1e9|0,s?!!s.v:true)}
  pops=[];sway=0;gun=null;foc=-1;cam.z=0;clearTimeout(focT);focT=0;arm=false;target=null;route=[];sayTo=0;clearTimeout(sayT);fuseHud();$('sheet').hidden=true;$('levels').hidden=true;miss=0;secs=0;streak=0;moves=[];hinted=null;
  if(s)try{const b=x=>atob(x),al=b(s.al),rd=b(s.rd);for(const a of T.A){const bit=1<<(a.id&7);if(!(al.charCodeAt(a.id>>3)&bit)){a.alive=false;clear(a)}else if(rd.charCodeAt(a.id>>3)&bit){a.red=true;a.col=2}}miss=s.miss|0;secs=s.secs|0}catch(e){}
  cgain=0,gain=s?s.g|0:0;LIMITS=HEARTS&&!T.res;lost=false;revived=false;started=false;saveAt=0;lastTick=99;timeLeft=T.limit||0;$('home').hidden=true;{const m=rule().max;hearts=s&&Number.isInteger(s.h)?clamp(s.h,0,m):m;earned=s&&s.he|0;waitTo=s&&+s.hw||0;if(hearts<=0&&!T.word&&!waitTo)waitTo=Date.now()+RULES.tower.waitMin*6e4;clearInterval(sheetT)}
@@ -1024,15 +1025,15 @@ function won(){if(left)return;
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points${LOOK&&cgain?` and ${sockets(cgain)}`:''}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
 $('menu').onclick=()=>T.res&&left&&!lost?pause():menu();$('hint').onclick=useHint;$('fuse').onclick=tapFuse;if(LOOK)$('drill').onclick=tapDrill;
 /* ---------- music: three songs, each [file, loop start, loop end, loudness]. The file runs a little past the loop end, so the join never clicks */
-const SONGS={menu:['music-menu.mp3',13.8583447,49.1174603,.34],rush:['music-rush.mp3',29.1739456,73.9799093,.34]};
+const SONGS={menu:['music-menu.mp3',13.8583447,49.1174603,.34],rush:['music-rush.mp3',29.1739456,73.9799093,.34],rush2:['song-vintage-villainy.mp3',.05,113,.34]},isRush=k=>k=='rush'||k=='rush2';
 // the songs for words and towers: each plays to its end, then the next one starts. [file, name]
-const LIST=[['song-puzzle-warmth.mp3','Puzzle Warmth'],['song-late-night-focus.mp3','Late Night Focus'],['song-dimoli.mp3','Dimoli'],['song-vinyl-street-lullaby.mp3','Vinyl Street Lullaby'],['song-vintage-villainy.mp3','Vintage Villainy'],['song-afternoon-focus.mp3','Afternoon Focus'],['song-late-night-jazz.mp3','Late Night Jazz'],['song-dusty-head-nod.mp3','Dusty Head Nod'],['song-rainy-tokyo-afternoon.mp3','Rainy Tokyo Afternoon'],['song-vintage-villainy-2.mp3','Vintage Villainy 2'],['song-late-night-lofi.mp3','Late Night Lo-Fi']];
+const LIST=[['song-puzzle-warmth.mp3','Puzzle Warmth'],['song-late-night-focus.mp3','Late Night Focus'],['song-dimoli.mp3','Dimoli'],['song-vinyl-street-lullaby.mp3','Vinyl Street Lullaby'],['song-afternoon-focus.mp3','Afternoon Focus'],['song-late-night-jazz.mp3','Late Night Jazz'],['song-dusty-head-nod.mp3','Dusty Head Nod'],['song-rainy-tokyo-afternoon.mp3','Rainy Tokyo Afternoon'],['song-vintage-villainy-2.mp3','Vintage Villainy'],['song-late-night-lofi.mp3','Late Night Lo-Fi']];
 LIST.forEach((q,i)=>SONGS['l'+i]=[q[0],0,0,.24]); // 0,0: no loop
 // every visit starts one song further on
 let track=(t=>(t>=0?t+1:Math.random()*LIST.length|0)%LIST.length)(parseInt(store.get('arrows:track')??-1));
 const toTrack=i=>{track=i%LIST.length;delete cueAt['l'+track];store.set('arrows:track',track)};
 let music=true,song=null,loading='',touched=APP;const noSong={};
-const wantSong=()=>!$('home').hidden||!$('levels').hidden?'menu':T&&T.res&&left&&!lost?'rush':'l'+track;
+const wantSong=()=>!$('home').hidden||!$('levels').hidden?'menu':T&&T.res&&left&&!lost?rushNow:'l'+track;
 // where a song has got to, so it goes on from there after a break
 const spotIn=q=>{const S=SONGS[q.k];let x=q.from+(ac.currentTime-q.t0);if(S[2]&&x>S[2])x=S[1]+(x-S[1])%(S[2]-S[1]);return x};
 let cueAt={},tape=null; // cueAt: song -> seconds. tape: the last song, decoded
@@ -1048,8 +1049,8 @@ async function tune(){if(!touched)return;if(document.hidden||watching){dropEngin
  if(song&&song.k!=k)hushSong(k?900:250);if(!k||noSong[k]>Date.now())return;
  try{const A=engine();
   if(!song&&loading!=k){loading=k;const S=SONGS[k];let b=tape&&tape.k==k?tape.b:null;if(!b)try{b=await A.decodeAudioData(await(await fetch(S[0])).arrayBuffer());tape={k,b}}catch(e){noSong[k]=Date.now()+4e3;if(k=='l'+track)toTrack(track+1);return}finally{if(loading==k)loading=''}loading='';
-   if(song||!music||document.hidden||watching||A!=ac||wantSong()!=k)return;const n=A.createBufferSource(),g=A.createGain(),from=k=='rush'?0:cueAt[k]||0;n.buffer=b;if(S[2]){n.loop=true;n.loopStart=S[1];n.loopEnd=S[2]}g.gain.value=0;n.connect(g).connect(A.destination);n.start(0,from);song={k,n,g,from,t0:A.currentTime};if(k=='l'+track&&store.get('arrows:track')!=String(track))store.set('arrows:track',track)}
-  if(song){const S=SONGS[song.k];song.g.gain.setTargetAtTime(S[3]*($('sheet').hidden||$('sheet').className=='low'?1:.5),ac.currentTime,.35);song.n.playbackRate.setTargetAtTime(song.k=='rush'&&timeLeft<=Math.max(10,T.limit*.15)?1.12:1,ac.currentTime,.4)}}catch(e){}}
+   if(song||!music||document.hidden||watching||A!=ac||wantSong()!=k)return;const n=A.createBufferSource(),g=A.createGain(),from=isRush(k)?0:cueAt[k]||0;n.buffer=b;if(S[2]){n.loop=true;n.loopStart=S[1];n.loopEnd=S[2]}g.gain.value=0;n.connect(g).connect(A.destination);n.start(0,from);song={k,n,g,from,t0:A.currentTime};if(k=='l'+track&&store.get('arrows:track')!=String(track))store.set('arrows:track',track)}
+  if(song){const S=SONGS[song.k];song.g.gain.setTargetAtTime(S[3]*($('sheet').hidden||$('sheet').className=='low'?1:.5),ac.currentTime,.35);song.n.playbackRate.setTargetAtTime(isRush(song.k)&&timeLeft<=Math.max(10,T.limit*.15)?1.12:1,ac.currentTime,.4)}}catch(e){}}
 const back_=()=>{if(!document.hidden){for(const k in noSong)delete noSong[k];patience=4;stuck=0}tune()};
 setInterval(tune,300);document.addEventListener('visibilitychange',back_);for(const e of ['pageshow','focus'])addEventListener(e,back_);addEventListener('pagehide',dropEngine);
 // a touch may always start sound: use it if the engine is not going
