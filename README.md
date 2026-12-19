@@ -73,6 +73,9 @@ A nut holds a screw that is already in the puzzle until it is taken off with a w
 ## How screws are drawn
 Flat strips, lit as if they were round. `lean()` packs the way each corner faces into the thread number, the vertex shader unpacks it (`nv`), and the fragment shader adds light, highlight, threads and a dark edge. Bends are cut on the slant so no two pieces overlap. Flat styles (Classic, Blue, Hot pink) skip all of it. A style's `base` is its metal color; `light` gives it a white cross slot.
 
+## Locked cards
+Locked levels, landmarks, skyscrapers and rescues carry a padlock and say what opens them. A tap explains it and offers the level to play next (`locked`). The line under Landmarks and Skyscrapers names the next one (`nextUp`).
+
 ## Backgrounds
 `WALLS` (three drawn in CSS, and Juan's five shop pictures `wall-*.webp`, 720 px wide and softened so the screws stand out), on the Style screen, bought with sockets and kept in `bank.own` as `wall-...`. The player's photo is shrunk to 1600 px and kept on the phone under `wall:photo`, outside the `arrows:` keys, so it is in no keychain copy or transfer code. The website uses a file picker. The app only offers it when the native picker `ArrowsPhoto` is there: the web file picker's Take Photo would crash an app without a camera permission text.
 
