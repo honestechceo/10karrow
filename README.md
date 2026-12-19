@@ -76,6 +76,9 @@ Flat strips, lit as if they were round. `lean()` packs the way each corner faces
 ## Locked cards
 Locked levels, landmarks, skyscrapers and rescues carry a padlock and say what opens them. A tap explains it and offers the level to play next (`locked`). The line under Landmarks and Skyscrapers names the next one (`nextUp`).
 
+## Taps
+`pick` gives the screw under the finger. A neighbor is taken instead only within 3 px of its square (`EDGE`). A blocked screw with a free one within 8 px (`SOFT`) is a near thing: nothing flies and no heart is lost. In empty space a screw may be 12 px away (`TIP`). Measured with 1,500 taps a puzzle, the old rule (12 and 22 px) sent off the wrong screw for half the taps on a blocked one on the 500 tower.
+
 ## Backgrounds
 `WALLS` (three drawn in CSS, and Juan's five shop pictures `wall-*.webp`, 720 px wide and softened so the screws stand out), on the Style screen, bought with sockets and kept in `bank.own` as `wall-...`. The player's photo is shrunk to 1600 px and kept on the phone under `wall:photo`, outside the `arrows:` keys, so it is in no keychain copy or transfer code. The website uses a file picker. The app only offers it when the native picker `ArrowsPhoto` is there: the web file picker's Take Photo would crash an app without a camera permission text.
 
