@@ -35,7 +35,7 @@ Each level in `web/levels.js` lists a seed for every layout it has had. Never ch
 
 ## Skyscrapers
 
-20 buildings with setbacks and ledges, 600 to 4,400 arrows. One unlocks every 40 word levels, starting at level 40. Saves use the keys `S1` to `S20`. Add `#sky` to the website address to unlock them all for a look.
+20 buildings with setbacks and ledges, 600 to 4,400 arrows. One unlocks every 20 word levels, starting at level 20. Saves use the keys `S1` to `S20`. Add `#sky` to the website address to unlock them all for a look.
 
 ## Time attack
 
