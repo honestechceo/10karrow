@@ -1026,7 +1026,7 @@ $('menu').onclick=()=>T.res&&left&&!lost?pause():menu();$('hint').onclick=useHin
 /* ---------- music: three songs, each [file, loop start, loop end, loudness]. The file runs a little past the loop end, so the join never clicks */
 const SONGS={menu:['music-menu.mp3',13.8583447,49.1174603,.34],rush:['music-rush.mp3',29.1739456,73.9799093,.34]};
 // the songs for words and towers: each plays to its end, then the next one starts. [file, name]
-const LIST=[['song-puzzle-warmth.mp3','Puzzle Warmth'],['song-late-night-focus.mp3','Late Night Focus'],['song-dimoli.mp3','Dimoli'],['song-vinyl-street-lullaby.mp3','Vinyl Street Lullaby'],['song-afternoon-focus.mp3','Afternoon Focus'],['song-late-night-jazz.mp3','Late Night Jazz'],['song-dusty-head-nod.mp3','Dusty Head Nod'],['song-rainy-tokyo-afternoon.mp3','Rainy Tokyo Afternoon'],['song-late-night-lofi.mp3','Late Night Lo-Fi']];
+const LIST=[['song-puzzle-warmth.mp3','Puzzle Warmth'],['song-late-night-focus.mp3','Late Night Focus'],['song-dimoli.mp3','Dimoli'],['song-vinyl-street-lullaby.mp3','Vinyl Street Lullaby'],['song-vintage-villainy.mp3','Vintage Villainy'],['song-afternoon-focus.mp3','Afternoon Focus'],['song-late-night-jazz.mp3','Late Night Jazz'],['song-dusty-head-nod.mp3','Dusty Head Nod'],['song-rainy-tokyo-afternoon.mp3','Rainy Tokyo Afternoon'],['song-vintage-villainy-2.mp3','Vintage Villainy 2'],['song-late-night-lofi.mp3','Late Night Lo-Fi']];
 LIST.forEach((q,i)=>SONGS['l'+i]=[q[0],0,0,.24]); // 0,0: no loop
 // every visit starts one song further on
 let track=(t=>(t>=0?t+1:Math.random()*LIST.length|0)%LIST.length)(parseInt(store.get('arrows:track')??-1));
