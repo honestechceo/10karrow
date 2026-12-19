@@ -70,6 +70,9 @@ Songs made by Juan in Suno, December 17 and 18, 2026. Two play in one place and 
 ## Nuts and wrenches
 A nut holds a screw that is already in the puzzle until it is taken off with a wrench, so no released layout changes. Words from level 12 on (some have none, the most is 3), buildings and towers have them, never Time attack. They are placed only when a puzzle is started (`placeNuts`), so a game in progress from before has none; a save lists the ones still on (`nt`). Every number is in `RULES.wrench`: 2 to start, one for 40 in a row, 5 at most, 40 sockets in the shop. It can't end a game: when nothing else can move and there is no wrench, one is free (`freeWrench`). Fuses and drills take nuts along. The Wrench button in the bottom bar shows how many there are (hidden in Time attack), and Juan's picture `look-wrench.webp` turns the nut (`RING` is the middle of its ring end). `arrows:wrench` {n, r}, `arrows:nut` once explained.
 
+## How screws are drawn
+Flat strips, lit as if they were round. `lean()` packs the way each corner faces into the thread number, the vertex shader unpacks it (`nv`), and the fragment shader adds light, highlight, threads and a dark edge. Bends are cut on the slant so no two pieces overlap. Flat styles (Classic, Blue, Hot pink) skip all of it. A style's `base` is its metal color; `light` gives it a white cross slot.
+
 ## Backgrounds
 `WALLS` (three drawn in CSS, and Juan's five shop pictures `wall-*.webp`, 720 px wide and softened so the screws stand out), on the Style screen, bought with sockets and kept in `bank.own` as `wall-...`. The player's photo is shrunk to 1600 px and kept on the phone under `wall:photo`, outside the `arrows:` keys, so it is in no keychain copy or transfer code. The website uses a file picker. The app only offers it when the native picker `ArrowsPhoto` is there: the web file picker's Take Photo would crash an app without a camera permission text.
 
