@@ -79,8 +79,11 @@ Locked levels, landmarks, skyscrapers and rescues carry a padlock and say what o
 ## Taps
 `pick` gives the screw under the finger. A neighbor is taken instead only within 3 px of its square (`EDGE`). A blocked screw with a free one within 8 px (`SOFT`) is a near thing: nothing flies and no heart is lost. In empty space a screw may be 12 px away (`TIP`). Measured with 1,500 taps a puzzle, the old rule (12 and 22 px) sent off the wrong screw for half the taps on a blocked one on the 500 tower.
 
+## Colors and sets
+`SKINS`: `base` is the metal, `tone` the stripe of a two-color style, `bad` makes a mistake blue instead of red (for red styles), `light` a white cross slot. `SETS` pairs screws with a background for a fifth less; someone who has one half pays only for the other (`setCost`). All are bought with sockets and kept in `bank.own`.
+
 ## Backgrounds
-`WALLS` (three drawn in CSS, and Juan's five shop pictures `wall-*.webp`, 720 px wide and softened so the screws stand out), on the Style screen, bought with sockets and kept in `bank.own` as `wall-...`. The player's photo is shrunk to 1600 px and kept on the phone under `wall:photo`, outside the `arrows:` keys, so it is in no keychain copy or transfer code. The website uses a file picker. The app only offers it when the native picker `ArrowsPhoto` is there: the web file picker's Take Photo would crash an app without a camera permission text.
+`WALLS` (nine drawn in CSS, and Juan's five shop pictures `wall-*.webp`, 720 px wide and softened so the screws stand out), on the Style screen, bought with sockets and kept in `bank.own` as `wall-...`. The player's photo is shrunk to 1600 px and kept on the phone under `wall:photo`, outside the `arrows:` keys, so it is in no keychain copy or transfer code. The website uses a file picker. The app only offers it when the native picker `ArrowsPhoto` is there: the web file picker's Take Photo would crash an app without a camera permission text.
 
 ## Landmarks
 `S21` to `S32` are skyscrapers with names (`SKY`: style, scale, name, level that opens it), shown in their own group on the Levels screen. Like the others, never reorder them or change a shape, a scale or a count in `SKYN`. New ones go at the end.
