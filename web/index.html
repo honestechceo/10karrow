@@ -74,7 +74,7 @@ h2{margin:0 0 6px;font:400 27px/1.1 "Archivo Black","Arial Black",sans-serif}
 .look #where,.look #miss{margin:0}.look #stat{margin:4px auto 6px;padding:0 4px;color:var(--ink);opacity:1}.look #pts{color:var(--ink)}.look #stat #st{color:#a45a00}
 .look #bar{height:8px;max-width:none;background:#dfe5f2;border-radius:10px}.look #bar i{background:var(--red);border-radius:10px}
 .look #fuse.won,.look #miss.gain{animation-name:pop}@keyframes pop{30%{transform:scale(1.18);background:#ffe3a8}}.look footer{background:none}.look footer div{background:#fff;box-shadow:0 4px 0 #1b245021}.look #hint{background:var(--gold);color:var(--ink)}.look #fuse{color:#6d7396}.look #fuse.has{color:#b64a00}.look #fuse.arm{background:var(--red);color:#fff}.look #hb{background:var(--ink)}.look #snd[aria-pressed=false]{color:#6d7396}
-.look #lets button{background:#fff;color:var(--ink);box-shadow:0 3px 0 #1b245021}.look #lets small{color:var(--dim)}.look #lets [aria-pressed=true]{background:var(--ink);color:#fff}.look #lets [aria-pressed=true] small{color:#fff}.look #lets .ok{background:var(--tint);color:#10162f}.look #lets .ok small{color:#10162f}
+.look #lets button{background:#fff;color:var(--ink);box-shadow:0 3px 0 #1b245021}.look #lets small{color:var(--dim)}.look #lets [aria-pressed=true]{background:var(--ink);color:#fff}.look #lets [aria-pressed=true] small{color:#fff}.look #lets .ok{background:var(--tint);color:#10162f}.look #lets .ok small{color:#10162f}.look #lets .ok:not([aria-pressed=true]){background:#c9f2da}
 .look #tip{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 4px 0 #1b245021}
 .look #sheet{background:#1b2450a6}.look #sheet.low{background:none}.look #sheet.cover{background:var(--peg)}
 .look #card{position:relative;background:#fff;color:var(--ink);box-shadow:0 8px 0 #1b24502b}.look #card p{color:var(--dim)}.look #stars{color:var(--gold)!important}.look #stars i{color:#d5daea}
@@ -334,11 +334,18 @@ function buildWord(i,seed,cut,kind,H){
 }
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // block letters: a front, stepped sides and an outline; a cleared letter takes the chapter color
+// with a glow style a finished letter is switched on like a neon sign. Gives its colors (line, front, light side, dark side), or null while it is off
+function neon(l){if(!LOOK||!SK.glow||l.left)return null;const p=pops.find(p=>p.l==l),k=p?(performance.now()-p.t0)/420:1;if(k<=0)return null;
+ const c=SK.glow>1?hex(GLOWS[T.L.indexOf(l)%GLOWS.length]):SK.base,hot=k<1&&!calm?.55*(1-k):0,q=(s,w)=>{const r=c.map(x=>Math.min(63,Math.round(mix(x*s,1,Math.min(1,w+hot))*63)));return 10+r[0]*4096+r[1]*64+r[2]};return[q(1,.85),q(1,.1),q(.62,0),q(.42,0)]}
 function wordBody(body,ed){
  const {w,h,on,lt,L,F:[f]}=T,DEEP=T.m==2?-SLIM:T.m?-THICK:-Math.min(5,h*.2),has=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&on[y*w+x];
  const quad=(a,b,c,d,k)=>{for(const p of [a,b,c,c,b,d])body.push(...p,k)};
- for(const l of L){l.b0=body.length/4;l.e0=ed.length/4;const z=l.z,sh=k=>l.left?k*.16:5+(LOOK?Math.max(k,.5):k);
-  for(const n of l.cells){const x=n%w,y=n/w|0;
+ // the bright line of a lit letter: it runs just inside the outline, with a small square where an inside corner would leave a gap
+ const R=.2,tube=(x,y,c,z)=>{const bar=(a,b,A,B)=>{for(const u of T.m==2?[z+.03,DEEP-.03]:[z+.03])quad(at(f,x+a,y+b,u),at(f,x+A,y+b,u),at(f,x+a,y+B,u),at(f,x+A,y+B,u),c)},l=has(x-1,y),r=has(x+1,y),t=has(x,y-1),d=has(x,y+1);
+  if(!l)bar(0,0,R,1);if(!r)bar(1-R,0,1,1);if(!t)bar(0,0,1,R);if(!d)bar(0,1-R,1,1);
+  if(l&&t&&!has(x-1,y-1))bar(0,0,R,R);if(r&&t&&!has(x+1,y-1))bar(1-R,0,1,R);if(l&&d&&!has(x-1,y+1))bar(0,1-R,R,1);if(r&&d&&!has(x+1,y+1))bar(1-R,1-R,1,1)};
+ for(const l of L){l.b0=body.length/4;l.e0=ed.length/4;const z=l.z,N=neon(l),sh=k=>N?N[k>.9?1:k>.6?2:3]:l.left?k*.16:5+(LOOK?Math.max(k,.5):k);
+  for(const n of l.cells){const x=n%w,y=n/w|0;if(N)tube(x,y,N[0],z);
    if(!has(x-1,y)){let X=x;while(has(X,y))X++;quad(at(f,x,y,z),at(f,X,y,z),at(f,x,y+1,z),at(f,X,y+1,z),sh(.92));if(T.m==2)quad(at(f,x,y,DEEP),at(f,X,y,DEEP),at(f,x,y+1,DEEP),at(f,X,y+1,DEEP),sh(.8))}
    for(const [dx,dy,a,b,k] of [[-1,0,[0,0],[0,1],.5],[1,0,[1,0],[1,1],.5],[0,-1,[0,0],[1,0],.72],[0,1,[0,1],[1,1],.36]])if(!has(x+dx,y+dy)){
     const A=[x+a[0],y+a[1]],B=[x+b[0],y+b[1]];quad(at(f,...A,z),at(f,...B,z),at(f,...A,DEEP),at(f,...B,DEEP),sh(k));ed.push(...at(f,...A,z+.02),4,...at(f,...B,z+.02),4);if(T.m==2)ed.push(...at(f,...A,DEEP-.02),4,...at(f,...B,DEEP-.02),4)}}l.bn=body.length/4-l.b0;l.en=ed.length/4-l.e0}
