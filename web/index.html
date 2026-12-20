@@ -1051,7 +1051,7 @@ function won(){if(left)return;
  sheet('Every arrow is free',`You cleared ${fmt(T.N)} arrows in ${clock(secs)} with ${miss} ${miss==1?'mistake':'mistakes'}. +${fmt(gain)} points${LOOK&&cgain?` and ${sockets(cgain)}`:''}.`,[['New tower','',()=>load(T.N,true),true],['Levels','',menu]])}
 $('menu').onclick=()=>T.res&&left&&!lost?pause():menu();$('hint').onclick=useHint;$('fuse').onclick=tapFuse;if(LOOK)$('drill').onclick=tapDrill;
 /* ---------- music: three songs, each [file, loop start, loop end, loudness]. The file runs a little past the loop end, so the join never clicks */
-const SONGS={menu:['music-menu.mp3',13.8583447,49.1174603,.34],rush:['music-rush.mp3',29.1739456,73.9799093,.34],rush2:['song-vintage-villainy.mp3',.05,113,.34]},isRush=k=>k=='rush'||k=='rush2';
+const SONGS={menu:['song-afternoon-study-session.mp3',.05,157.4,.2],rush:['music-rush.mp3',29.1739456,73.9799093,.34],rush2:['song-vintage-villainy.mp3',.05,113,.34]},isRush=k=>k=='rush'||k=='rush2';
 // the songs for words and towers: each plays to its end, then the next one starts. [file, name]
 const LIST=[['song-puzzle-warmth.mp3','Puzzle Warmth'],['song-late-night-focus.mp3','Late Night Focus'],['song-dimoli.mp3','Dimoli'],['song-vinyl-street-lullaby.mp3','Vinyl Street Lullaby'],['song-afternoon-focus.mp3','Afternoon Focus'],['song-late-night-jazz.mp3','Late Night Jazz'],['song-dusty-head-nod.mp3','Dusty Head Nod'],['song-rainy-tokyo-afternoon.mp3','Rainy Tokyo Afternoon'],['song-vintage-villainy-2.mp3','Vintage Villainy'],['song-late-night-lofi.mp3','Late Night Lo-Fi']];
 LIST.forEach((q,i)=>SONGS['l'+i]=[q[0],0,0,.24]); // 0,0: no loop
