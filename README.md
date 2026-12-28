@@ -1,6 +1,6 @@
 # 10,000 Arrows
 
-1,436 word levels in 75 packs. Each level is a word in block letters packed with arrows; a cleared letter lights up. Plus giant towers of 100 to 10,000 arrows, 12 landmarks and 20 skyscrapers.
+1,436 word levels in 75 packs. Each level is a word in block letters packed with arrows; a cleared letter lights up. Plus 40 shapes, giant towers of 100 to 20,000 arrows, 12 landmarks, 20 skyscrapers, Time attack, a daily puzzle and Zen mode. Players pick any route from the main menu.
 
 - `web/index.html` is the game and `web/levels.js` holds the levels. Open `web/index.html` in a browser to play.
 - To add levels, add packs at the END of `scripts/words.txt` and run `scripts/make_levels.py`. Released levels keep their layout, and every new one is checked to be beatable.
@@ -35,7 +35,19 @@ Each level in `web/levels.js` lists a seed for every layout it has had. Never ch
 
 ## Skyscrapers
 
-20 buildings with setbacks and ledges, 600 to 4,400 arrows. One unlocks every 20 word levels, starting at level 20. Saves use the keys `S1` to `S20`. Add `#sky` to the website address to unlock them all for a look.
+20 buildings with setbacks and ledges, 600 to 4,400 arrows. Each one opens the next (`ladder`, `skyOpen`): Skyscraper 1 is open from the start, and clearing one opens the one after it. A word level that used to open a building (every 20 levels, starting at 20) still opens it too, so nothing a player had open ever closes. Saves use the keys `S1` to `S20`. Add `#sky` to the website address to unlock them all for a look.
+
+## Routes
+
+The main menu's **Pick a route** opens `routes()`: Words, Shapes, Skyscrapers, Landmarks, Giant towers, Time attack, Daily puzzle and Zen mode. Each route has its own list (`menu(route)`) and its own ladder, so nobody has to play the words to reach anything else. Anything left half done shows a "Back to" button on that screen. `arrows:clr` lists every shape, building and tower cleared at least once, so starting one over never closes the next one.
+
+## Shapes
+
+`web/shapes.js` (made by `scripts/make_shapes.py`) holds 40 outlines: mechanic stuff, classic shapes, animals and holiday ones. They are filled with arrows like the words and follow Easy, Medium or Hard (layouts 5, 4, 2; the seed is the shape's seed plus the layout). Cube, Block pyramid, Ball and Donut are stacked blocks like the skyscrapers (`BOX3`, layout 3). Keys `P1` to `P40`; each opens the next. Never change a released shape, its size or its seed. New ones go at the end. Transfer codes carry shapes in their own list (`p`), after everything else, so an older game reading a new code skips them.
+
+## Daily puzzle and Zen mode
+
+The daily puzzle (`D`) is the same shape and layout for everyone on a date (`dayPick`, Medium) and changes at midnight. `arrows:daily` keeps the day streak; each day pays more sockets, up to a week. Zen mode (`Z`) has no hearts and no clock: a random shape and layout, then the next one.
 
 ## Time attack
 
@@ -86,7 +98,7 @@ Locked levels, landmarks, skyscrapers and rescues carry a padlock and say what o
 `WALLS` (nine drawn in CSS, and Juan's ten shop pictures `wall-*.webp`, 720 px wide and softened so the screws stand out), on the Style screen, bought with sockets and kept in `bank.own` as `wall-...`. The player's photo is shrunk to 1600 px and kept on the phone under `wall:photo`, outside the `arrows:` keys, so it is in no keychain copy or transfer code. The website uses a file picker. The app only offers it when the native picker `ArrowsPhoto` is there: the web file picker's Take Photo would crash an app without a camera permission text.
 
 ## Landmarks
-`S21` to `S32` are skyscrapers with names (`SKY`: style, scale, name, level that opens it), shown in their own group on the Levels screen. Like the others, never reorder them or change a shape, a scale or a count in `SKYN`. New ones go at the end.
+`S21` to `S32` are skyscrapers with names (`SKY`: style, scale, name, level that also opens it), with their own ladder and their own route. Like the others, never reorder them or change a shape, a scale or a count in `SKYN`. New ones go at the end.
 
 ## Live updates
 
@@ -94,7 +106,7 @@ Every push to `main` that changes `web/` or `app/` also publishes a live update.
 
 Changes to plugins (`package.json`), `capacitor.config.json`, anything in `ci/`, or `APP_VERSION` need a new App Store build; older builds ignore live updates made after that. Big new features should still go through App Review.
 
-Never change the layout code (`build`, `buildWord`, `carve`, `rng`, `SIZES`) or the seeds in `web/levels.js` for released levels: saved games rebuild from them.
+Never change the layout code (`build`, `buildWord`, `maskBody`, `boxes`, `carve`, `rng`, `SIZES`, `BOX3`) or the seeds in `web/levels.js` for released levels: saved games rebuild from them.
 
 ## The look
 
