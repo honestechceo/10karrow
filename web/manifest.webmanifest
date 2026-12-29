@@ -1,0 +1,29 @@
+{
+ "name": "10K Arrows",
+ "short_name": "10K Arrows",
+ "description": "Clear words, shapes, skyscrapers and giant towers of arrows.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "portrait",
+ "background_color": "#6fc0f2",
+ "theme_color": "#1b2450",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
