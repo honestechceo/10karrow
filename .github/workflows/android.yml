@@ -1,0 +1,103 @@
+# Builds the 10K Arrows Android app (Capacitor) on GitHub's Linux machines.
+#  - 10k-arrows.apk  : install it straight on an Android phone (sideload)
+#  - 10k-arrows.aab  : the file Google Play wants (Play Console → Test and release → Create new release)
+# On main both are attached to the "android" release (a pre-release, so it never replaces the
+# "latest" release that live updates read):
+#   https://github.com/honestechceo/10karrow/releases/download/android/10k-arrows.apk
+# Live updates reach the Android app too (same web files). Ads and purchases are iPhone only for now:
+# they switch themselves off, and hearts refill for free.
+# Repo secrets (Settings → Secrets and variables → Actions) for the signing key, the same ones as the 10mm repo if it has them. Keep that key forever:
+# every Play upload and every sideload update must be signed with the same key.
+#   ANDROID_KEYSTORE_B64       the .jks keystore file, base64
+#   ANDROID_KEYSTORE_PASSWORD  its password
+#   ANDROID_KEY_ALIAS          upload
+# Without them the build signs with a throwaway key (fine to try the game, not for Google Play).
+name: Android app
+on:
+  push:
+    branches: [main]
+    paths: ["ci-android/**", "package.json", "capacitor.config.json", "assets/**", "app/**", "plugins/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Capacitor (+ Android platform)
+        run: |
+          npm install --no-audit --no-fund
+          # installed here, not in package.json: package.json is part of the iPhone live-update fingerprint
+          CAP=$(node -p "require('./node_modules/@capacitor/core/package.json').version")
+          npm install --no-audit --no-fund --no-save "@capacitor/android@$CAP"
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
+      - name: Game files (www/)
+        run: |
+          node scripts/prepare-web.mjs
+          node scripts/live-version.mjs
+      - name: Make the Android project
+        run: |
+          VER=$(grep -oP 'APP_VERSION:\s*"\K[^"]+' .github/workflows/ios.yml)
+          CODE=$((100 + ${{ github.run_number }}))
+          echo "VER=$VER" >> "$GITHUB_ENV"; echo "CODE=$CODE" >> "$GITHUB_ENV"
+          npx cap add android
+          npx cap sync android
+          python3 ci-android/android_setup.py "$VER" "$CODE"
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_AL: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          KS="$RUNNER_TEMP/upload.jks"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PW" ]; then
+            printf '%s' "$KS_B64" | tr -d ' \r\n' | base64 -d > "$KS"
+            { echo "KS_PATH=$KS"; echo "KS_PASS=$KS_PW"; echo "KS_ALIAS=${KS_AL:-upload}"; echo "REAL_KEY=1"; } >> "$GITHUB_ENV"
+            echo "Signing with the upload key from the repo secrets."
+          else
+            keytool -genkeypair -keystore "$KS" -alias upload -keyalg RSA -keysize 2048 -validity 10000 -storepass throwaway -keypass throwaway -dname "CN=Test" >/dev/null
+            { echo "KS_PATH=$KS"; echo "KS_PASS=throwaway"; echo "KS_ALIAS=upload"; echo "REAL_KEY=0"; } >> "$GITHUB_ENV"
+            echo "::warning::ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD secrets aren't set, so this build is signed with a throwaway key. Fine for trying the APK; Google Play needs the real key."
+          fi
+      - name: Build APK and AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          cd ..
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/10k-arrows.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab out/10k-arrows.aab
+          ls -la out
+          echo "::notice::Android $VER ($CODE) built$( [ "$REAL_KEY" = 1 ] || echo ' with a throwaway key' )."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ env.VER }}-${{ env.CODE }}
+          path: out/*
+      - name: Publish to the "android" release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # never publish a throwaway-key APK: phones that install it couldn't update to the real one
+          if [ "$REAL_KEY" != 1 ]; then echo "::warning::Not published: add the ANDROID_* signing secrets first (the APK/AAB are in this run's artifacts)."; exit 0; fi
+          NOTES="Android $VER (build $CODE), commit ${GITHUB_SHA::7}. 10k-arrows.apk installs directly on an Android phone; 10k-arrows.aab is for Google Play."
+          if ! gh release view android >/dev/null 2>&1; then
+            gh release create android --prerelease --latest=false --title "Android app" --notes "$NOTES"
+          else
+            gh release edit android --prerelease --latest=false --notes "$NOTES"
+          fi
+          gh release upload android out/10k-arrows.apk out/10k-arrows.aab --clobber
+          echo "::notice::APK: https://github.com/${GITHUB_REPOSITORY}/releases/download/android/10k-arrows.apk"
